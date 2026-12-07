@@ -1,0 +1,91 @@
+'use strict';
+/* Order 08 · Tier 3 · Simple Water Filter (science experiment) — all six stations */
+RECIPES.push({
+  id: 'filter', tier: 3, icon: '🧪', color: '#2ec4b6', kind: 'lab',
+  title: 'Simple Water Filter', titleId: 'Saringan Air Sederhana',
+  goal: 'How to Make a Simple Water Filter',
+  flow: ['order', 'prep', 'cook', 'combo', 'fix', 'film'], twist: null,
+  blurb: 'Tomorrow is the science practical. Pak Yosef needs a clear, safe tutorial for 36 students.',
+  blurbId: 'Besok praktikum IPA. Pak Yosef butuh tutorial yang jelas dan aman untuk 36 siswa.',
+  customer: {
+    name: 'Pak Yosef', role: 'science teacher', g: 'm',
+    look: { skin: 4, hair: 'short', hairC: '#111', top: '#264653', outfit: 'coat', glasses: true },
+    order: 'Good morning! For tomorrow’s science practical, students will make a simple water filter from a plastic bottle. Please make a clear tutorial. And remember: the filtered water is for observation only. Nobody drinks it!',
+    orderId: 'Selamat pagi! Untuk praktikum IPA besok, siswa akan membuat saringan air sederhana dari botol plastik. Tolong buat tutorial yang jelas. Ingat: air hasil saringan hanya untuk diamati. Tidak ada yang meminumnya!',
+    q: {
+      q: 'What must students NOT do with the filtered water?', id: 'Apa yang TIDAK boleh dilakukan siswa dengan air hasil saringan?',
+      opts: [
+        { t: 'Drink it', ok: 1, why: 'Benar: “Nobody drinks it!” — air itu masih bisa mengandung kuman.' },
+        { t: 'Look at it', ok: 0, why: 'Justru air itu untuk diamati (observation).' },
+        { t: 'Compare it with the muddy water', ok: 0, why: 'Membandingkan boleh — itu bagian dari eksperimen.' },
+      ],
+    },
+  },
+  goals: [
+    { t: 'How to Make a Simple Water Filter', ok: 1, why: 'Judul “How to …” = goal procedure text.' },
+    { t: 'Clean Water Is a Human Right', ok: 0, why: 'Itu judul exposition (argumen).' },
+    { t: 'How Rain Is Formed', ok: 0, why: 'Itu judul explanation text (proses alam), bukan petunjuk membuat.' },
+    { t: 'Our Lab Trip to the River', ok: 0, why: 'Itu judul recount (pengalaman).' },
+  ],
+  matLabel: 'Materials', toolLabel: 'Equipment',
+  items: [
+    { n: 'plastic bottle', icon: '🥤', type: 'm', full: 'a 1.5-litre plastic bottle' },
+    { n: 'cotton wool', icon: '☁️', type: 'm', full: 'a ball of cotton wool' },
+    { n: 'activated charcoal', icon: '⚫', type: 'm', full: 'half a cup of activated charcoal' },
+    { n: 'fine sand', icon: '🏖️', type: 'm', full: 'a cup of fine sand' },
+    { n: 'small gravel', icon: '🪨', type: 'm', full: 'a cup of small gravel' },
+    { n: 'muddy water', icon: '🟤', type: 'm', full: '500 ml of muddy water' },
+    { n: 'scissors', icon: '✂️', type: 't', full: 'a pair of scissors' },
+    { n: 'glass jar', icon: '🫙', type: 't', full: 'a clear glass jar' },
+  ],
+  decoys: [
+    { n: 'sugar', icon: '🍚', why: 'Gula tidak menyaring air — malah membuat air kotor.' },
+    { n: 'frying pan', icon: '🍳', why: 'Ini eksperimen penyaringan; tidak ada yang digoreng.' },
+    { n: 'cooking oil', icon: '🛢️', why: 'Minyak akan mengotori air.' },
+  ],
+  qty: [
+    { t: 'half a cup of activated charcoal', bad: ['a half cups of activated charcoal', 'half a clove of activated charcoal'], why: 'Setengah gelas takar = half a cup of. “Clove” hanya untuk bawang putih.' },
+    { t: '500 ml of muddy water', bad: ['500 grams of muddy waters', '500 slices of muddy water'], why: 'Air diukur dengan ml/litre, dan “water” tidak diberi -s.' },
+  ],
+  steps: [
+    { t: 'Cut the plastic bottle in half carefully.', id: 'Potong botol plastik menjadi dua dengan hati-hati.', v: 'Cut', opts: ['Boil', 'Fry'], why: 'Memotong = cut.', adv: 'carefully', advWhy: 'hati-hati karena potongan plastik tajam.' },
+    { t: 'Turn the top half upside down and put it into the bottom half.', id: 'Balik bagian atas botol lalu masukkan ke bagian bawah.', v: 'Turn', opts: ['Peel', 'Drain'], why: 'Membalik posisi = turn.', adv: 'upside down', advWhy: 'posisi terbalik (adverb of manner).' },
+    { t: 'Push a ball of cotton wool into the neck of the bottle.', id: 'Masukkan segumpal kapas ke leher botol.', v: 'Push', opts: ['Fry', 'Stir'], why: 'Mendorong masuk = push.' },
+    { t: 'Add a layer of charcoal and then a layer of fine sand.', id: 'Tambahkan selapis arang, lalu selapis pasir halus.', v: 'Add', opts: ['Peel', 'Boil'], why: 'Menambahkan = add.', orderWhy: 'kapas di leher botol menjadi lapisan paling bawah.' },
+    { t: 'Put a layer of small gravel on top.', id: 'Letakkan selapis kerikil kecil di bagian paling atas.', v: 'Put', opts: ['Crack', 'Fry'], why: 'Menaruh/meletakkan = put.' },
+    { t: 'Pour the muddy water slowly into the filter.', id: 'Tuang air keruh perlahan ke dalam saringan.', v: 'Pour', opts: ['Glue', 'Chop'], why: 'Menuang cairan = pour.', adv: 'slowly', advWhy: 'pelan supaya lapisan tidak teraduk.' },
+    { t: 'Compare the filtered water with the muddy water.', id: 'Bandingkan air hasil saringan dengan air keruh.', v: 'Compare', opts: ['Fry', 'Fold'], why: 'Membandingkan dua hal = compare.' },
+  ],
+  advDecoys: [
+    { w: 'hungrily', why: 'Hungrily (dengan lapar) tidak masuk akal untuk eksperimen ini.' },
+    { w: 'last week', why: 'Last week = masa lampau, bukan instruksi.' },
+  ],
+  note: 'Safety: Do not drink the filtered water. It still contains germs.',
+  fix: {
+    by: '@salsa_osis', icon: '🧪',
+    note: 'Our group wrote this for the lab report. The teacher circled three mistakes 😬',
+    noteId: 'Kelompok kami menulis ini untuk laporan praktikum. Guru melingkari tiga kesalahan 😬',
+    lines: [
+      { t: 'How to Make a Simple Water Filter', head: true },
+      { t: 'Materials: a plastic bottle, cotton wool, charcoal, fine sand, gravel, muddy water.', head: true },
+      { t: 'First, push the cotton wool into the neck of the bottle.', e: { type: 'order', fix: '⬇ Swap it with the “cut” step below', opts: ['⬆ Move it above the title', '🗑️ Delete it — cotton is not needed'], why: 'Botol harus dipotong dulu sebelum kapas bisa dimasukkan ke lehernya.', swap: 3, to: 'Then, push the cotton wool into the neck of the bottle.', otherTo: 'First, cut the bottle in half carefully.' } },
+      { t: 'Then, cut the bottle in half.' },
+      { t: 'Next, add a layer of charcoal and a layer of fine sand.' },
+      { t: 'After that, add five kilograms of small gravel on top.', e: { type: 'qty', fix: 'After that, add a cup of small gravel on top.', opts: ['After that, add five cloves of small gravel on top.', 'After that, add five minutes of small gravel on top.'], why: 'Lima kilogram terlalu berat untuk botol 1,5 liter! “A cup of” masuk akal; clove dan minutes bukan satuan untuk kerikil.' } },
+      { t: 'Finally, you must to drinking the clean water.', e: { type: 'safety', fix: 'Finally, compare the filtered water with the muddy water. Do not drink it.', opts: ['Finally, you must drink the clean water.', 'Finally, drinking the filtered water.'], why: 'Air hasil saringan sederhana masih mengandung kuman — tidak boleh diminum. “You must to drinking” juga salah grammar.' } },
+    ],
+  },
+  film: {
+    q: 'Write 2–3 steps that show how to build the filter layers.', qId: 'Tulis 2–3 langkah menyusun lapisan saringan untuk caption videomu.',
+    keys: ['bottle', 'cotton', 'charcoal', 'sand', 'gravel', 'water', 'filter', 'layer'], starters: ['push', 'add', 'put', 'pour'],
+    model: 'First, push a ball of cotton wool into the neck of the bottle. Then, add a layer of charcoal and a layer of fine sand. Finally, pour the muddy water slowly into the filter.',
+  },
+  vocab: {
+    charcoal: { d: 'a black material made from burnt wood; it can clean water', id: 'arang', ex: 'Add a layer of activated charcoal.' },
+    gravel: { d: 'small stones', id: 'kerikil', ex: 'Put small gravel on top.' },
+    'cotton wool': { d: 'soft white cotton in a ball', id: 'kapas', ex: 'Push the cotton wool into the neck of the bottle.' },
+    layer: { d: 'one flat level of something on top of another', id: 'lapisan', ex: 'Add a layer of fine sand.' },
+    filter: { d: 'a device that removes dirt from water or air', id: 'saringan / filter', ex: 'Pour the water into the filter.' },
+    germs: { d: 'very small living things that can make you ill', id: 'kuman', ex: 'Filtered water can still contain germs.' },
+  },
+});

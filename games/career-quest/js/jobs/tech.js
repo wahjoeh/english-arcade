@@ -1,0 +1,113 @@
+'use strict';
+/* Job 6 · Tier 3 · unnamed recipient, online application */
+JOBS.push({
+  id: 'tech',
+  tier: 3,
+  title: 'IT Support Trainee',
+  company: 'Lintas Data Solutions',
+  logo: '💻',
+  color: '#2554c7',
+  sector: 'Information Technology',
+  type: 'full-time',
+  blurb: 'A growing tech company needs a patient problem-solver to help 120 staff with their computers.',
+  focus: 'explaining technical things simply · online application · formal email',
+  field: 'IT support and networks',
+  named: false,
+  recipient: 'The HR Department',
+  contact: { honor: 'Ms.', first: 'Rina', last: 'Kusuma', title: 'IT Manager', g: 'f', look: { skin: 0, hair: 'long', hairC: '#120f0d', top: '#2b2f3a', outfit: 'blazer', glasses: true } },
+  hr: { honor: 'Mr.', first: 'Arif', last: 'Hidayat', g: 'm', look: { skin: 3, hair: 'short', hairC: '#0e0b09', top: '#5c7fa8', outfit: 'shirt', beard: true } },
+  address: ['Lintas Data Solutions', 'Cendana Tech Park, Building C', 'Kota Cendana 40154'],
+  letterDate: '7 December 2026',
+  room: { wall: '#e2e9f7', floor: '#2f3a4f', decor: ['💻', '🖥️', '🔌'] },
+  ad: {
+    source: 'the Lintas Data careers page on 3 December 2026',
+    masthead: 'careers.lintasdata.co.id · posted 3 Dec 2026',
+    headline: 'Love solving problems? Join our IT team.',
+    intro: 'Lintas Data Solutions builds data software for schools and hospitals. Our IT team supports 120+ staff.',
+    lines: [
+      { id: 'pos', sec: 'Position', t: 'IT Support [[Trainee]] (F/t, 12-mth contract, poss. permanent)' },
+      { id: 'resp1', sec: 'Responsibilities', t: 'Help staff with computer, printer and network problems' },
+      { id: 'resp2', sec: 'Responsibilities', t: 'Install and update software on 120+ laptops' },
+      { id: 'resp3', sec: 'Responsibilities', t: 'Record support tickets and write short reports in English' },
+      { id: 'req1', sec: 'Requirements', t: 'SMA/SMK graduate (IT or science stream pref.)' },
+      { id: 'req2', sec: 'Requirements', t: 'Basic knowledge of Windows, MS Office and networks req.' },
+      { id: 'req3', sec: 'Requirements', t: 'Basic programming (HTML/Python) is a plus' },
+      { id: 'req4', sec: 'Requirements', t: 'Patient; able to explain technical things to non-technical people' },
+      { id: 'ben', sec: 'Benefits', t: 'Salary approx. Rp 5,000,000/mth; laptop; free online courses & certification' },
+      { id: 'apply', sec: 'How to apply', t: 'Upload your appl. letter and [[CV]] (PDF only) at careers.lintasdata.co.id' },
+      { id: 'dl', sec: 'Deadline', t: '31 December 2026' },
+    ],
+    questions: [
+      { q: 'Which line tells you that the job might continue after one year?', tr: 'Baris mana yang menunjukkan pekerjaan ini mungkin berlanjut setelah satu tahun?', a: 'pos' },
+      { q: 'Which line shows that you will need to write in English?', tr: 'Baris mana yang menunjukkan kamu perlu menulis dalam bahasa Inggris?', a: 'resp3' },
+      { q: 'Which line says programming is useful but not necessary?', tr: 'Baris mana yang menyatakan pemrograman berguna tetapi tidak wajib?', a: 'req3' },
+      { q: 'In what file format must you send your documents?', tr: 'Dalam format file apa dokumen harus dikirim?', a: 'apply' },
+    ],
+    abbr: [['poss.', 'possibly'], ['mth', 'month'], ['pref.', 'preferred'], ['req.', 'required'], ['approx.', 'approximately']],
+  },
+  cv: {
+    exp: { e_lab: 2, e_osis: 1, e_shop: 1, e_event: 1 },
+    skills: { s_code: 2, s_office: 2, s_english: 1, s_typing: 1 },
+  },
+  letter: {
+    body: [
+      { t: 'As a computer lab assistant at my school, I installed software, fixed printer problems and helped teachers with projectors.', ok: true, why: 'Pengalaman yang hampir sama dengan tugas di iklan.' },
+      { t: 'I have basic skills in HTML, CSS and Python, and I was a finalist in the City Computer Olympiad in 2025.', ok: true, why: 'Keterampilan "plus" di iklan + prestasi.' },
+      { t: 'I play computer games every day, so I know a lot about computers.', ok: false, why: 'Bermain game bukan pengalaman IT support.' },
+      { t: 'I\'ll fix ur computers super fast, no problem!', ok: false, why: '"I\'ll", "ur", "super", "no problem!" = informal.' },
+    ],
+    keywords: ['computer', 'computers', 'software', 'printer', 'printers', 'network', 'networks', 'laptop', 'laptops', 'problem', 'problems', 'technical', 'it', 'install', 'installed', 'fix', 'fixed', 'python', 'html', 'programming', 'support', 'patient'],
+    model: 'I believe I am suitable for this position because I have experience in solving computer problems and I can explain technical things clearly.',
+  },
+  call: {
+    day: 'Wednesday', date: '23 December', time: 'a quarter past ten in the morning', timeShort: '10.15 a.m.',
+    place: 'our office in Cendana Tech Park, Building C, on the fifth floor', bring: 'your ID card and a copy of your Computer Olympiad certificate',
+    quiz: {
+      when: ['Wednesday, 23 December', 'Wednesday, 13 December', 'Tuesday, 23 December'],
+      time: ['10.15 a.m.', '10.45 a.m.', '2.15 p.m.'],
+      place: ['Tech Park, Building C, 5th floor', 'Tech Park, Building D, 5th floor', 'Tech Park, Building C, 3rd floor'],
+      bring: ['ID card + Computer Olympiad certificate', 'ID card + your own laptop', 'TOEFL certificate + school report'],
+    },
+  },
+  interview: {
+    exp: 'solving computer problems in my school lab',
+    whyUs: {
+      q: 'Why are you interested in working at Lintas Data?',
+      tr: 'Mengapa Anda tertarik bekerja di Lintas Data?',
+      speak: true,
+      options: [
+        { t: 'Your company offers training and certification, and I want to build a career in IT while helping people solve real problems.', s: 2, why: 'Menyebut hal spesifik dari iklan + tujuan karier.' },
+        { t: 'Because IT jobs pay well.', s: 1, why: 'Jujur, tetapi tidak menunjukkan minat pada perusahaan.' },
+        { t: 'Because I can play games on your fast computers.', s: 0, why: 'Tidak profesional.' },
+      ],
+    },
+    situation: {
+      q: 'A manager calls you angrily because her laptop has stopped working just before an important online meeting. What would you do?',
+      tr: 'Seorang manajer menelepon dengan marah karena laptopnya mati tepat sebelum rapat online penting. Apa yang akan Anda lakukan?',
+      options: [
+        { t: 'I would stay calm, apologise for the problem and give her a spare laptop so she could join the meeting. After that, I would find out what was wrong.', s: 2, why: 'Tenang + solusi cepat + perbaikan setelahnya.' },
+        { t: 'I would try to fix her laptop as quickly as possible.', s: 1, why: 'Baik, tetapi rapatnya mungkin terlambat. Pikirkan solusi sementara.' },
+        { t: 'I would tell her to restart it and then hang up.', s: 0, why: 'Tidak sabar dan tidak membantu.' },
+      ],
+    },
+    extra: [{
+      q: 'How would you explain what a password manager is to someone who is not good with technology?',
+      tr: 'Bagaimana Anda menjelaskan password manager kepada orang yang tidak paham teknologi?',
+      options: [
+        { t: 'I would say it is like a safe box for your passwords: you only need to remember one strong password to open it.', s: 2, why: 'Perumpamaan sederhana yang mudah dipahami.' },
+        { t: 'It is software that manages passwords.', s: 1, why: 'Benar, tetapi tidak membantu orang awam memahaminya.' },
+        { t: 'I would tell them to search for it on Google.', s: 0, why: 'Tidak menjalankan tugas IT support.' },
+      ],
+    }],
+  },
+  offer: {
+    start: 'Monday, 11 January 2027',
+    pay: 'Your monthly salary will be approximately Rp 5,000,000.',
+    perks: 'You will receive a laptop, health insurance and free online courses with certification.',
+    replyBy: '6 January 2027',
+  },
+  vocab: {
+    'network': { d: 'a group of computers that are connected to each other', id: 'jaringan', ex: 'The office network is down.' },
+    'permanent': { d: 'lasting for a long time, without an end date', id: 'tetap, permanen', ex: 'a permanent job' },
+  },
+});

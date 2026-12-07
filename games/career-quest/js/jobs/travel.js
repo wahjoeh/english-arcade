@@ -1,0 +1,111 @@
+'use strict';
+/* Job 5 · Tier 3 · named contact, reference number */
+JOBS.push({
+  id: 'travel',
+  tier: 3,
+  title: 'Junior Tour Guide',
+  company: 'Nusantara Trails',
+  logo: '🧭',
+  color: '#1f7a8c',
+  sector: 'Tourism',
+  type: 'full-time',
+  blurb: 'Lead English-speaking tours of the old town, tea gardens and the volcano.',
+  focus: 'reference numbers · giving information · "First…, Then…" answers',
+  field: 'tourism and guiding international visitors',
+  named: true,
+  contact: { honor: 'Mrs.', first: 'Putu Ayu', last: 'Sari', title: 'Operations Manager', g: 'f', look: { skin: 2, hair: 'bun', hairC: '#120d0a', top: '#a5442e', outfit: 'batik' } },
+  hr: { honor: 'Mr.', first: 'Kevin', last: 'Wijaya', g: 'm', look: { skin: 0, hair: 'spiky', hairC: '#1c1a18', top: '#1f7a8c', outfit: 'shirt' } },
+  address: ['Nusantara Trails', 'Jl. Dago No. 45', 'Kota Cendana 40135'],
+  letterDate: '7 December 2026',
+  room: { wall: '#dcefee', floor: '#4f5b3a', decor: ['🗺️', '🌋', '📷'] },
+  ad: {
+    source: 'the Cendana Tourism Board job page on 6 December 2026',
+    masthead: 'Cendana Tourism Board › Jobs · 6 Dec 2026',
+    headline: 'Show the world our city!',
+    intro: 'Nusantara Trails runs small-group tours for international travellers. We need a confident young guide.',
+    lines: [
+      { id: 'pos', sec: 'Position', t: 'Junior Tour Guide, English-speaking (F/t, based in Kota Cendana)' },
+      { id: 'resp1', sec: 'Responsibilities', t: 'Lead day tours of the old town, tea plantations and the volcano for intl. guests' },
+      { id: 'resp2', sec: 'Responsibilities', t: 'Explain local history and culture in English; keep guests safe and comfortable' },
+      { id: 'req1', sec: 'Requirements', t: '[[Fluent]] spoken English req. (min. TOEFL 500 or equiv.)' },
+      { id: 'req2', sec: 'Requirements', t: 'Knowledge of local history and culture; confident, friendly and physically fit' },
+      { id: 'req3', sec: 'Requirements', t: 'Exp. in tourism or guiding pref.' },
+      { id: 'req4', sec: 'Requirements', t: 'Other foreign languages (e.g. Japanese, Mandarin) are an advantage' },
+      { id: 'ben', sec: 'Benefits', t: 'Rp 4,500,000/month + tips; free guide training & licence; travel insurance' },
+      { id: 'apply', sec: 'How to apply', t: 'Send your appl. letter and [[CV]], quoting ref. NT-JTG-12, to Mrs. Putu Ayu Sari, Operations Manager, Nusantara Trails, Jl. Dago No. 45, Kota Cendana 40135' },
+      { id: 'dl', sec: 'Deadline', t: '22 December 2026' },
+    ],
+    questions: [
+      { q: 'Which code should you write in your application?', tr: 'Kode apa yang harus kamu tulis di lamaranmu?', a: 'apply' },
+      { q: 'What is the minimum English test score?', tr: 'Berapa skor tes bahasa Inggris minimal?', a: 'req1' },
+      { q: 'Which line tells you where the tours go?', tr: 'Baris mana yang menyebutkan tujuan tur?', a: 'resp1' },
+      { q: 'Which line says your Japanese could help you get the job?', tr: 'Baris mana yang menunjukkan bahasa Jepangmu bisa membantu?', a: 'req4' },
+    ],
+    abbr: [['intl.', 'international'], ['equiv.', 'equivalent'], ['ref.', 'reference'], ['min.', 'minimum'], ['req.', 'required']],
+  },
+  cv: {
+    exp: { e_guide: 2, e_event: 1, e_cafe: 1, e_osis: 1 },
+    skills: { s_english: 2, s_japanese: 2, s_photo: 1, s_service: 1 },
+  },
+  letter: {
+    body: [
+      { t: 'Last year, I guided 15 Japanese exchange students around our school and the old town, explaining its history in English.', ok: true, why: 'Pengalaman memandu yang sangat relevan.' },
+      { t: 'I am fluent in English, with a TOEFL ITP score of 520, and I also speak basic Japanese.', ok: true, why: 'Memenuhi syarat TOEFL 500 + bahasa asing lain.' },
+      { t: 'I have never been to the volcano, but it looks nice on Instagram.', ok: false, why: 'Menunjukkan kamu tidak mengenal tempat wisatanya.' },
+      { t: 'I\'m always happy to chat with tourists cuz I love meeting foreigners.', ok: false, why: '"cuz" dan "I\'m" = informal.' },
+    ],
+    keywords: ['tour', 'tours', 'guide', 'guided', 'guiding', 'history', 'culture', 'english', 'japanese', 'tourists', 'guests', 'visitors', 'international', 'city', 'old town', 'friendly', 'confident', 'fluent', 'toefl'],
+    model: 'I believe I am suitable for this position because I am fluent in English and I have experience in guiding visitors around the old town.',
+  },
+  call: {
+    day: 'Monday', date: '21 December', time: 'half past one in the afternoon', timeShort: '1.30 p.m.',
+    place: 'our office on Jalan Dago, number 45, next to the Botanical Garden', bring: 'your English certificate and comfortable shoes, because part of the interview is a short walking tour',
+    quiz: {
+      when: ['Monday, 21 December', 'Monday, 22 December', 'Sunday, 21 December'],
+      time: ['1.30 p.m.', '1.30 a.m.', '3.30 p.m.'],
+      place: ['Jl. Dago No. 45, next to the Botanical Garden', 'Jl. Dago No. 54, next to the museum', 'The Botanical Garden main gate'],
+      bring: ['English certificate + comfortable shoes', 'English certificate + a hat', 'Guide licence + walking stick'],
+    },
+  },
+  interview: {
+    exp: 'guiding visitors and explaining local history in English',
+    whyUs: {
+      q: 'Why do you want to work for Nusantara Trails?',
+      tr: 'Mengapa Anda ingin bekerja di Nusantara Trails?',
+      speak: true,
+      options: [
+        { t: 'Your tours show the real culture of our city, and I would love to share the history of my hometown with visitors from around the world.', s: 2, why: 'Spesifik + menunjukkan semangat berbagi budaya.' },
+        { t: 'Because I like tourists.', s: 1, why: 'Terlalu umum.' },
+        { t: 'Because I want to travel for free.', s: 0, why: 'Fokus pada keuntungan pribadi.' },
+      ],
+    },
+    situation: {
+      q: 'During a tour, a guest feels sick in the hot weather. What would you do?',
+      tr: 'Saat tur, seorang tamu merasa sakit karena cuaca panas. Apa yang akan Anda lakukan?',
+      options: [
+        { t: 'First, I would take the guest to a shady place and give them some water. Then I would check how they feel and call for medical help if necessary.', s: 2, why: 'Langkah jelas: First… Then… — fokus pada keselamatan tamu.' },
+        { t: 'I would give the guest some water.', s: 1, why: 'Baik, tetapi kurang lengkap. Jelaskan langkah-langkahnya.' },
+        { t: 'I would continue the tour because the other guests have paid.', s: 0, why: 'Keselamatan tamu lebih penting.' },
+      ],
+    },
+    extra: [{
+      q: 'Imagine I am a tourist. Can you tell me something interesting about the old town?',
+      tr: 'Bayangkan saya turis. Bisakah Anda ceritakan hal menarik tentang kota tua?',
+      options: [
+        { t: 'Of course! Welcome to the old town. This building was built in 1920, and it was once the busiest market in the city.', s: 2, why: 'Menyambut tamu + fakta sejarah (passive: was built).' },
+        { t: 'It is a nice city with lots of food.', s: 1, why: 'Terlalu umum untuk seorang pemandu.' },
+        { t: 'Sorry, I don\'t know any history.', s: 0, why: 'Persyaratan: knowledge of local history.' },
+      ],
+    }],
+  },
+  offer: {
+    start: 'Friday, 8 January 2027',
+    pay: 'Your monthly salary will be Rp 4,500,000, plus tips from guests.',
+    perks: 'We will pay for your guide training and licence, and you will receive travel insurance.',
+    replyBy: '30 December 2026',
+  },
+  vocab: {
+    'plantation': { d: 'a large farm where tea, coffee, rubber, etc. are grown', id: 'perkebunan', ex: 'a tea plantation' },
+    'licence': { d: 'an official document that allows you to do something', id: 'lisensi, izin', ex: 'a tour guide licence' },
+  },
+});

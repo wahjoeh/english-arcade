@@ -1,0 +1,85 @@
+'use strict';
+/* Order 02 · Tier 1 · Banana Fritters (Pisang Goreng) · RUSH HOUR */
+RECIPES.push({
+  id: 'pisang', tier: 1, icon: '🍌', color: '#ffc93c', kind: 'cook',
+  title: 'Banana Fritters', titleId: 'Pisang Goreng',
+  goal: 'How to Make Crispy Banana Fritters',
+  flow: ['order', 'prep', 'cook', 'fix', 'film'], twist: 'rush',
+  blurb: 'The school canteen opens in ten minutes and everybody wants pisang goreng. Rush hour!',
+  blurbId: 'Kantin sekolah buka sepuluh menit lagi dan semua orang mau pisang goreng. Jam sibuk!',
+  customer: {
+    name: 'Bu Sari', role: 'school canteen owner', g: 'f',
+    look: { skin: 2, hair: 'hijab', hairC: '#c0392b', top: '#f4a261', outfit: 'apron', apron: '#fff' },
+    order: 'Hello, chef! The canteen opens in ten minutes and the students want banana fritters. Can you show me your recipe? I need them crispy and golden, please. Hurry!',
+    orderId: 'Halo, chef! Kantin buka sepuluh menit lagi dan para siswa mau pisang goreng. Bisa tunjukkan resepmu? Harus renyah dan keemasan. Cepat ya!',
+    q: {
+      q: 'Why is Bu Sari in a hurry?', id: 'Kenapa Bu Sari terburu-buru?',
+      opts: [
+        { t: 'The canteen opens in ten minutes.', ok: 1, why: 'Benar: “The canteen opens in ten minutes.”' },
+        { t: 'The bananas are not ripe.', ok: 0, why: 'Dia tidak membicarakan pisang yang belum matang.' },
+        { t: 'The students are on holiday.', ok: 0, why: 'Justru para siswa sedang menunggu pisang goreng di kantin.' },
+      ],
+    },
+  },
+  goals: [
+    { t: 'How to Make Crispy Banana Fritters', ok: 1, why: 'Judul “How to …” = goal procedure text.' },
+    { t: 'Bananas Are Rich in Potassium', ok: 0, why: 'Itu judul report (fakta umum tentang pisang).' },
+    { t: 'The Day I Burnt the Fritters', ok: 0, why: 'Itu judul recount (pengalaman masa lalu).' },
+    { t: 'Why Students Should Eat More Fruit', ok: 0, why: 'Itu judul analytical exposition (argumen), bukan petunjuk.' },
+  ],
+  matLabel: 'Ingredients', toolLabel: 'Tools',
+  items: [
+    { n: 'ripe bananas', icon: '🍌', type: 'm', full: 'four ripe bananas' },
+    { n: 'wheat flour', icon: '🌾', type: 'm', full: '100 grams of wheat flour' },
+    { n: 'rice flour', icon: '🍚', type: 'm', full: 'two tablespoons of rice flour' },
+    { n: 'salt', icon: '🧂', type: 'm', full: 'a pinch of salt' },
+    { n: 'water', icon: '💧', type: 'm', full: '150 ml of water' },
+    { n: 'cooking oil', icon: '🛢️', type: 'm', full: 'cooking oil for frying' },
+    { n: 'wok', icon: '🍳', type: 't', full: 'a wok' },
+    { n: 'mixing bowl', icon: '🥣', type: 't', full: 'a mixing bowl' },
+    { n: 'slotted spoon', icon: '🥄', type: 't', full: 'a slotted spoon' },
+  ],
+  decoys: [
+    { n: 'ice cubes', icon: '🧊', why: 'Es batu tidak dipakai untuk menggoreng pisang.' },
+    { n: 'tea bags', icon: '🍵', why: 'Kantong teh untuk minuman, bukan untuk adonan gorengan.' },
+    { n: 'glue', icon: '🧴', why: 'Lem bukan bahan makanan!' },
+  ],
+  qty: [
+    { t: 'a pinch of salt', bad: ['a slice of salt', 'a pinch of salts'], why: 'Sejumput garam = a pinch of salt. Salt uncountable, jadi tanpa -s.' },
+    { t: '100 grams of wheat flour', bad: ['100 grams of wheat flours', '100 cloves of wheat flour'], why: 'Tepung diukur dengan gram/cup dan tidak diberi -s. “Clove” hanya untuk bawang putih.' },
+  ],
+  steps: [
+    { t: 'Peel the bananas and cut them in half.', id: 'Kupas pisang lalu potong menjadi dua.', v: 'Peel', opts: ['Boil', 'Pour'], why: 'Mengupas kulit = peel.' },
+    { t: 'Mix the flour, rice flour, salt and water in a bowl.', id: 'Campur tepung terigu, tepung beras, garam, dan air di dalam mangkuk.', v: 'Mix', opts: ['Fry', 'Fold'], why: 'Mencampur beberapa bahan = mix.' },
+    { t: 'Heat the oil in a wok over medium heat.', id: 'Panaskan minyak di wajan dengan api sedang.', v: 'Heat', opts: ['Peel', 'Glue'], why: 'Membuat sesuatu menjadi panas = heat.' },
+    { t: 'Dip the bananas into the batter.', id: 'Celupkan pisang ke dalam adonan.', v: 'Dip', opts: ['Drain', 'Type'], why: 'Memasukkan sebentar ke dalam adonan/cairan = dip.', orderWhy: 'adonan harus dibuat dulu sebelum pisang dicelup.' },
+    { t: 'Fry the bananas for five minutes until golden brown.', id: 'Goreng pisang selama lima menit sampai kuning kecokelatan.', v: 'Fry', opts: ['Boil', 'Wash'], why: 'Memasak dalam minyak panas = fry. Boil memakai air mendidih.', adv: 'until golden brown', advWhy: 'menunjukkan sampai kapan menggoreng.' },
+    { t: 'Drain the fritters on a paper towel and serve them warm.', id: 'Tiriskan pisang goreng di atas tisu dapur dan sajikan hangat.', v: 'Drain', opts: ['Dip', 'Stir'], why: 'Membuang minyak berlebih = drain (meniriskan).' },
+  ],
+  fix: {
+    by: '@kevin.ekskul', icon: '🤪',
+    note: 'I tried to write the recipe myself… but my teacher says it has 3 mistakes. Help!',
+    noteId: 'Aku coba menulis resepnya sendiri… kata guruku ada 3 kesalahan. Tolong!',
+    lines: [
+      { t: 'How to Make Banana Fritters', head: true },
+      { t: 'Ingredients: four bananas, wheat flour, rice flour, salt, water.', head: true, e: { type: 'missing', fix: 'Ingredients: four bananas, wheat flour, rice flour, salt, water, cooking oil.', opts: ['Ingredients: four bananas, wheat flour, rice flour, salt, water, sugar.', 'Ingredients: bananas.'], why: 'Langkah “fry” memakai minyak, jadi cooking oil wajib ada di daftar bahan.' } },
+      { t: 'First, peel the bananas and cut them in half.' },
+      { t: 'Then, you must to mixed the flour, salt and water.', e: { type: 'verb', fix: 'Then, mix the flour, salt and water.', opts: ['Then, you mixed the flour, salt and water.', 'Then, mixing the flour, salt and water.'], why: 'Imperative = V1 langsung: “mix”. “You must to mixed” salah dua kali (must + to, dan V2).' } },
+      { t: 'Next, fry the bananas until golden brown.', e: { type: 'order', fix: '⬇ Swap it with the “dip” step below', opts: ['⬆ Move it to the very top', '🗑️ Delete it — frying is not needed'], why: 'Pisang harus dicelup ke adonan dulu, baru digoreng. Urutan langkah harus logis.', swap: 5, to: 'After that, fry the bananas until golden brown.', otherTo: 'Next, dip the bananas into the batter.' } },
+      { t: 'After that, dip the bananas into the batter.' },
+      { t: 'Finally, drain them and serve them warm.' },
+    ],
+  },
+  film: {
+    q: 'Write 2–3 steps that show how to fry the bananas.', qId: 'Tulis 2–3 langkah menggoreng pisang untuk caption videomu.',
+    keys: ['banana', 'batter', 'oil', 'wok', 'flour', 'fritter'], starters: ['heat', 'dip', 'fry', 'drain'],
+    model: 'First, heat the oil in a wok. Then, dip the bananas into the batter. Finally, fry them for five minutes until golden brown.',
+  },
+  vocab: {
+    batter: { d: 'a mix of flour and water used to cover food before frying', id: 'adonan pencelup', ex: 'Dip the bananas into the batter.' },
+    fritters: { d: 'pieces of food covered in batter and fried', id: 'gorengan', ex: 'Banana fritters are a popular snack.' },
+    wok: { d: 'a big round pan for frying', id: 'wajan', ex: 'Heat the oil in a wok.' },
+    'slotted spoon': { d: 'a big spoon with holes, so oil can drip away', id: 'sendok saringan / serok', ex: 'Lift the fritters with a slotted spoon.' },
+    ripe: { d: 'ready to eat; not green any more', id: 'matang (buah)', ex: 'Use four ripe bananas.' },
+  },
+});

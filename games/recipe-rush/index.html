@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- english-arcade:cloud -->
+<script src="../../shared/config.js?v=54a31bfe"></script>
+<script src="../../shared/games.js?v=54a31bfe"></script>
+<script src="../../shared/cloud.js?v=54a31bfe" data-game="recipe-rush"></script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff5a5f">
+<meta name="description" content="Recipe Rush — a chaotic cooking-channel English game for Indonesian high-school students (SMA): procedure text, goal, materials, steps, imperatives, action verbs, connectors, adverbs and measurements.">
+<title>Recipe Rush · Procedure Text</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%8D%B3</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div id="app">
+  <section id="screen-title" class="screen active"></section>
+  <section id="screen-menu" class="screen"></section>
+  <section id="screen-play" class="screen">
+    <header id="hud">
+      <div class="hud-l"><button id="hud-exit" class="hbtn" title="Back to the orders">&#10094;</button><div id="hud-or"></div></div>
+      <div id="hud-track"></div>
+      <div class="hud-r">
+        <span id="hud-combo" title="Combo">🔥×0</span>
+        <span id="hud-score" title="Your score so far">0%</span>
+        <button id="hud-book" class="hbtn" title="Handbook">&#128214;</button>
+        <button id="hud-tr" class="hbtn tr-btn" title="Show Indonesian translations">ID</button>
+        <button id="hud-sound" class="hbtn" title="Sound">&#128266;</button>
+      </div>
+    </header>
+    <main id="stage"></main>
+  </section>
+</div>
+<div id="modal" class="hidden"><div class="modal-card"></div></div>
+<div id="vw-pop" class="hidden"></div>
+<div id="toasts"></div>
+
+<script src="js/core.js?v=2"></script>
+<script src="js/data.js?v=2"></script>
+<script src="js/recipes/esteh.js?v=2"></script>
+<script src="js/recipes/pisang.js?v=2"></script>
+<script src="js/recipes/nasigoreng.js?v=2"></script>
+<script src="js/recipes/esbuah.js?v=2"></script>
+<script src="js/recipes/phonestand.js?v=2"></script>
+<script src="js/recipes/kangkung.js?v=2"></script>
+<script src="js/recipes/ojek.js?v=2"></script>
+<script src="js/recipes/filter.js?v=2"></script>
+<script src="js/recipes/burn.js?v=2"></script>
+<script src="js/recipes/password.js?v=2"></script>
+<script src="js/ui.js?v=2"></script>
+<script src="js/stations-a.js?v=2"></script>
+<script src="js/stations-b.js?v=2"></script>
+<script src="js/main.js?v=2"></script>
+</body>
+</html>

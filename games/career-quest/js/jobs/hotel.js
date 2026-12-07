@@ -1,0 +1,112 @@
+'use strict';
+/* Job 3 · Tier 2 · named contact */
+JOBS.push({
+  id: 'hotel',
+  tier: 2,
+  title: 'Front Desk Trainee',
+  company: 'Grand Cendana Hotel',
+  logo: '🛎️',
+  color: '#9a7b2f',
+  sector: 'Hospitality',
+  type: 'full-time',
+  blurb: 'A four-star hotel is training new front desk staff to welcome guests from around the world.',
+  focus: 'hospitality vocabulary · shift work · polite problem solving',
+  field: 'hospitality and guest service',
+  named: true,
+  contact: { honor: 'Mr.', first: 'Hendra', last: 'Gunawan', title: 'HR Manager', g: 'm', look: { skin: 2, hair: 'side', hairC: '#121010', top: '#26324a', outfit: 'suit', tie: '#9a7b2f', mustache: true } },
+  hr: { honor: 'Ms.', first: 'Citra', last: 'Maharani', g: 'f', look: { skin: 1, hair: 'bun', hairC: '#1b1411', top: '#7a2135', outfit: 'blazer', badge: true } },
+  address: ['Grand Cendana Hotel', 'Jl. Asia Afrika No. 88', 'Kota Cendana 40111'],
+  letterDate: '7 December 2026',
+  room: { wall: '#efe6d2', floor: '#5a4a3a', decor: ['🛎️', '🏨', '💐'] },
+  ad: {
+    source: 'the Cendana Post Weekend on 5 December 2026',
+    masthead: 'CENDANA POST WEEKEND · Careers · 5 Dec 2026',
+    headline: 'Start your hospitality career with us',
+    intro: 'The Grand Cendana Hotel (★★★★, 180 rooms) is recruiting energetic young people for its Front Desk team.',
+    lines: [
+      { id: 'pos', sec: 'Position', t: 'Front Desk [[Trainee]] (F/t, shift work incl. weekends & nights)' },
+      { id: 'resp1', sec: 'Responsibilities', t: 'Check guests in and out; handle reservations and payments' },
+      { id: 'resp2', sec: 'Responsibilities', t: 'Answer phone calls and emails; give information about the city' },
+      { id: 'req1', sec: 'Requirements', t: 'Min. SMA/SMK graduate; [[fluent]] English' },
+      { id: 'req2', sec: 'Requirements', t: 'A third language (e.g. Japanese, Mandarin, Arabic) is a plus' },
+      { id: 'req3', sec: 'Requirements', t: 'Exp. in hospitality or [[customer service]] pref.' },
+      { id: 'req4', sec: 'Requirements', t: 'Neat appearance, [[punctual]], willing to work shifts' },
+      { id: 'ben1', sec: 'Benefits', t: 'Salary neg. + service charge; staff meals & uniform' },
+      { id: 'ben2', sec: 'Benefits', t: '3-month paid training programme' },
+      { id: 'apply', sec: 'How to apply', t: 'Send your appl. letter, [[CV]] and a recent photo to Mr. Hendra Gunawan, HR Manager, Grand Cendana Hotel, Jl. Asia Afrika No. 88, Kota Cendana 40111' },
+      { id: 'dl', sec: 'Deadline', t: '20 December 2026. Only [[shortlisted]] [[candidate]]s will be contacted.' },
+    ],
+    questions: [
+      { q: 'Which line tells you that the hotel will teach you the job?', tr: 'Baris mana yang menunjukkan hotel akan melatihmu?', a: 'ben2' },
+      { q: 'Which line says speaking another foreign language will help you?', tr: 'Baris mana yang menyatakan bahasa asing lain akan membantumu?', a: 'req2' },
+      { q: 'Which line says the salary can be discussed?', tr: 'Baris mana yang menyatakan gaji bisa dibicarakan?', a: 'ben1' },
+      { q: 'Which line tells you that not every applicant will get a reply?', tr: 'Baris mana yang menyatakan tidak semua pelamar akan dihubungi?', a: 'dl' },
+    ],
+    abbr: [['F/t', 'full-time'], ['incl.', 'including'], ['neg.', 'negotiable'], ['pref.', 'preferred'], ['appl.', 'application']],
+  },
+  cv: {
+    exp: { e_guide: 2, e_event: 2, e_cafe: 1, e_shop: 1 },
+    skills: { s_english: 2, s_japanese: 2, s_service: 2, s_office: 1, s_cash: 1 },
+  },
+  letter: {
+    body: [
+      { t: 'I am fluent in English and I also speak basic Japanese, which would help me to welcome international guests.', ok: true, why: 'Menjawab dua persyaratan sekaligus: English + bahasa ketiga.' },
+      { t: 'At our school charity bazaar, I ran the registration desk and welcomed more than 300 visitors.', ok: true, why: 'Pengalaman mirip tugas front desk: menyambut & mendaftar tamu.' },
+      { t: 'I have stayed in many hotels with my family, so I know what guests want.', ok: false, why: 'Menginap di hotel bukan pengalaman kerja.' },
+      { t: 'I can\'t work at night, so please give me morning shifts only.', ok: false, why: 'Iklan meminta "willing to work shifts". Ini juga memakai singkatan "can\'t".' },
+    ],
+    keywords: ['guest', 'guests', 'hotel', 'welcome', 'welcomed', 'english', 'japanese', 'customer', 'customers', 'service', 'hospitality', 'reservation', 'reservations', 'shift', 'shifts', 'visitors', 'friendly', 'punctual', 'international'],
+    model: 'I believe I am suitable for this position because I am fluent in English and I enjoy welcoming and helping visitors.',
+  },
+  call: {
+    day: 'Wednesday', date: '16 December', time: 'two o\'clock in the afternoon', timeShort: '2 p.m.',
+    place: 'the hotel, in the Melati meeting room on the first floor', bring: 'two recent photos and your English certificate',
+    quiz: {
+      when: ['Wednesday, 16 December', 'Wednesday, 6 December', 'Thursday, 16 December'],
+      time: ['2.00 p.m.', '12.00 p.m.', '2.00 a.m.'],
+      place: ['Melati meeting room, 1st floor', 'Mawar ballroom, 1st floor', 'Hotel lobby, ground floor'],
+      bring: ['2 recent photos + English certificate', 'Uniform + English certificate', '2 references + passport'],
+    },
+  },
+  interview: {
+    exp: 'welcoming visitors and guiding guests in English',
+    whyUs: {
+      q: 'Why would you like to work at the Grand Cendana Hotel?',
+      tr: 'Mengapa Anda ingin bekerja di Grand Cendana Hotel?',
+      speak: true,
+      options: [
+        { t: 'Your hotel is famous for its excellent service, and I would like to start my career in hospitality with a team that trains its staff well.', s: 2, why: 'Pujian spesifik + rencana karier + menyebut program pelatihan.' },
+        { t: 'Because I want to work in a hotel.', s: 1, why: 'Terlalu umum. Sebutkan hal spesifik tentang hotel ini.' },
+        { t: 'Because hotel staff wear nice uniforms.', s: 0, why: 'Alasan yang dangkal.' },
+      ],
+    },
+    situation: {
+      q: 'A guest arrives, but there is no reservation in his name. What would you do?',
+      tr: 'Seorang tamu datang, tetapi tidak ada reservasi atas namanya. Apa yang akan Anda lakukan?',
+      options: [
+        { t: 'I would stay calm, apologise, and check the system again with different spellings. If there was still no booking, I would offer him an available room.', s: 2, why: 'Tenang, sopan, teliti, dan memberi solusi.' },
+        { t: 'I would call my supervisor immediately.', s: 1, why: 'Boleh, tetapi coba periksa dulu sendiri.' },
+        { t: 'I would tell him he made a mistake and ask him to leave.', s: 0, why: 'Menyalahkan tamu = layanan yang buruk.' },
+      ],
+    },
+    extra: [{
+      q: 'Our front desk works in shifts, including nights and weekends. Is that a problem for you?',
+      tr: 'Front desk kami bekerja dengan sif, termasuk malam dan akhir pekan. Apakah itu masalah bagi Anda?',
+      options: [
+        { t: 'Not at all. I am flexible and happy to work different shifts.', s: 2, why: 'Menunjukkan fleksibilitas sesuai persyaratan.' },
+        { t: 'It is OK, but I prefer mornings.', s: 1, why: 'Jujur, tetapi kurang meyakinkan.' },
+        { t: 'Night shifts? No way.', s: 0, why: 'Menolak persyaratan utama pekerjaan.' },
+      ],
+    }],
+  },
+  offer: {
+    start: 'Monday, 11 January 2027',
+    pay: 'During the three-month training programme, your salary will be Rp 3,900,000 per month plus service charge.',
+    perks: 'Staff meals and uniforms are provided.',
+    replyBy: '28 December 2026',
+  },
+  vocab: {
+    'reservation': { d: 'an arrangement to keep a room or table for someone', id: 'reservasi, pemesanan', ex: 'I have a reservation for two nights.' },
+    'hospitality': { d: 'the business of hotels, restaurants and tourism; being friendly to guests', id: 'perhotelan, keramahtamahan', ex: 'She works in hospitality.' },
+  },
+});

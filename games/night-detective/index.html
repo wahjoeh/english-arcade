@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- english-arcade:cloud -->
+<script src="../../shared/config.js?v=54a31bfe"></script>
+<script src="../../shared/games.js?v=54a31bfe"></script>
+<script src="../../shared/cloud.js?v=54a31bfe" data-game="night-detective"></script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07080d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Night Detective: an English-learning detective game for Indonesian high-school students (SMA Kelas X, XI, XII).">
+<title>Night Detective &middot; The Museum Files</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%95%B5</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="hud-case" class="pill"></div>
+      <button id="btn-notebook" class="pill btn" title="Notebook (N)">&#128210; <span class="lbl">Clues</span> <b id="hud-clues">0/0</b></button>
+      <div id="hud-combo" class="pill combo hidden"></div>
+    </div>
+    <div id="hud-timer" class="pill timer">0:00</div>
+    <div class="hud-right">
+      <button id="btn-board" class="pill btn" title="Case board (B)">&#129513; <span class="lbl">Board</span></button>
+      <button id="btn-uv" class="pill btn hidden" title="UV light (F)">&#128294; <span class="lbl">UV</span></button>
+      <button id="btn-map" class="pill btn" title="Map (M)">&#128506;</button>
+      <button id="btn-book" class="pill btn" title="Grammar handbook (H)">&#128214;</button>
+      <button id="btn-pause" class="pill btn" title="Pause (Esc)">&#9208;</button>
+    </div>
+  </div>
+
+  <canvas id="minimap" class="hidden"></canvas>
+  <div id="prompt" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+  <div id="room-label" class="hidden"></div>
+  <div id="chase-hud" class="hidden"><b id="chase-title"></b><small id="chase-room"></small><div class="cbar"><i id="chase-prog"></i><span>&#128682;</span></div></div>
+  <div id="cine" class="hidden"><div class="cbar-top"></div><div class="cbar-bot"></div><div id="cine-cap"></div><div id="cine-skip"></div></div>
+
+  <div id="dialogue" class="hidden">
+    <canvas id="portrait" width="220" height="220"></canvas>
+    <div class="dlg-body">
+      <div id="dlg-name"></div>
+      <div id="dlg-text"></div>
+      <div id="dlg-trans" class="tr"></div>
+      <div id="dlg-box" class="hidden"></div>
+      <div class="dlg-foot">
+        <button id="dlg-say" class="btn small ghost" title="Listen">&#128266;</button>
+        <button id="dlg-tr" class="btn small ghost">Terjemahkan (T)</button>
+        <button id="dlg-next" class="dlg-next">Next &#9654;</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="touch" class="hidden">
+    <div id="touch-zone"></div>
+    <div id="joy" class="hidden"><div id="joy-knob"></div></div>
+    <button id="touch-uv" class="hidden">UV</button>
+    <button id="touch-a" class="dim">E</button>
+  </div>
+</div>
+
+<!-- TITLE -->
+<div id="scr-title" class="screen">
+  <div class="title-wrap">
+    <header class="logo">
+      <div class="logo-badge">&#128373;</div>
+      <h1><span>NIGHT</span> DETECTIVE</h1>
+      <p class="logo-sub">The Museum Files &middot; <b>SMA English Edition</b></p>
+      <p class="logo-tag">A thief is hiding among the guests of the museum gala. Use your English to find them before sunrise.<span class="tr">Seorang pencuri bersembunyi di antara tamu gala museum. Gunakan bahasa Inggrismu untuk menemukannya sebelum matahari terbit.</span></p>
+    </header>
+    <div class="title-panel">
+      <label class="name-row">Detective <input id="det-name" maxlength="18" placeholder="your name" autocomplete="off"></label>
+      <div id="rank-card"></div>
+      <div id="grade-tabs" class="grade-tabs"></div>
+      <div id="case-grid"></div>
+      <div class="title-actions">
+        <button class="btn ghost" id="btn-training">&#127919; Training Room</button>
+        <button class="btn ghost" id="btn-handbook">&#128214; Grammar Handbook</button>
+        <button class="btn ghost" id="btn-howto">&#10067; How to play</button>
+      </div>
+      <div id="settings" class="chips"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BRIEFING -->
+<div id="scr-brief" class="screen hidden">
+  <div class="folder">
+    <div class="folder-tab">TOP SECRET</div>
+    <div class="folder-inner">
+      <div class="brief-top">
+        <canvas id="brief-item" width="120" height="120"></canvas>
+        <div>
+          <h2 id="brief-title"></h2>
+          <div id="brief-meta" class="brief-meta"></div>
+        </div>
+      </div>
+      <div id="brief-text"></div>
+      <div class="row">
+        <button id="brief-back" class="btn ghost">&#9664; Back</button>
+        <button id="brief-say" class="btn ghost">&#128266; Listen</button>
+        <button class="btn ghost" onclick="UI.toggleTr()">Terjemahkan (T)</button>
+        <button id="brief-start" class="btn primary">Start the investigation &#9654;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GENERIC MODAL -->
+<div id="modal" class="screen modal hidden"><div id="modal-box"></div></div>
+
+<!-- RESULT / NEWSPAPER -->
+<div id="scr-result" class="screen hidden">
+  <div class="result-wrap">
+    <div id="result-paper" class="newspaper"></div>
+    <div class="row">
+      <button id="res-menu" class="btn ghost">&#8962; Menu</button>
+      <button id="res-retry" class="btn ghost">&#8635; Play again</button>
+      <button id="res-next" class="btn primary">Next case &#9654;</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js?v=9"></script>
+<script src="js/bank.js?v=9"></script>
+<script src="js/exhibits.js?v=9"></script>
+<script src="js/people.js?v=9"></script>
+<script src="js/world.js?v=9"></script>
+<script src="js/cases.js?v=9"></script>
+<script src="js/ui.js?v=9"></script>
+<script src="js/drama.js?v=9"></script>
+<script src="js/game.js?v=9"></script>
+<script>
+  document.getElementById('btn-training').onclick = () => { Sound.init(); UI.trainingMenu(); };
+  document.getElementById('btn-handbook').onclick = () => { Sound.init(); UI.handbook(); };
+  document.getElementById('btn-howto').onclick = () => {
+    Sound.init();
+    UI.modal(`<h2>&#10067; How to play</h2><ol class="howto">
+      <li><b>Walk</b> with <kbd>WASD</kbd> / arrow keys. On a phone, drag your finger on the screen.<span class="tr">Berjalan dengan WASD / panah. Di HP, geser jari di layar.</span></li>
+      <li><b>Talk</b> to the museum staff (<b>!</b>) with <kbd>E</kbd>. Answer their English challenge, then they tell you <b>one clue</b> about the thief.<span class="tr">Bicara dengan staf museum. Jawab tantangan bahasa Inggrisnya, lalu mereka memberi satu petunjuk.</span></li>
+      <li><b>Decode</b> every clue: what does the sentence really mean? Grammar matters! "If the thief had worn a hat, I wouldn't have seen the hair" means the thief wore <b>no</b> hat.<span class="tr">Pahami arti setiap petunjuk. Tata bahasa itu penting!</span></li>
+      <li><b>Examine evidence</b> (&#10024;): messages, CCTV, lab reports, phones. Read or listen, then answer.<span class="tr">Periksa barang bukti: baca atau dengarkan, lalu jawab.</span></li>
+      <li><b>Read the plaques</b> in the exhibition halls: answer correctly for extra time, and find the numbers that open locked doors.<span class="tr">Baca papan informasi pameran: jawab dengan benar untuk tambahan waktu, dan temukan angka pembuka pintu.</span></li>
+      <li>Go to the <b>Grand Lobby</b>, inspect the guests and open the <b>Case Board</b> (<kbd>B</kbd>). Accuse the thief and write the case report.<span class="tr">Ke Lobi Utama, periksa para tamu, buka Papan Kasus. Tuduh pencurinya dan tulis laporan kasus.</span></li>
+      <li><b>The confrontation:</b> the suspect will make excuses. Present the clue that proves they are lying! If they are innocent, withdraw your accusation. Then <b>chase</b> the thief, run into them and answer one quick question to put the handcuffs on.<span class="tr">Konfrontasi: tersangka akan membela diri. Tunjukkan petunjuk yang membuktikan dia bohong! Jika dia tidak bersalah, cabut tuduhanmu. Lalu kejar pencurinya, tabrak, dan jawab satu soal cepat untuk memborgolnya.</span></li>
+      <li>Correct answers in a row build a <b>&#128293; combo</b> (extra time and XP). Earn XP to rise in rank and collect badges. And look for <b>Mochi</b>, the museum cat, hiding in the dark!<span class="tr">Jawaban benar berturut-turut membuat combo (tambahan waktu dan XP). Kumpulkan XP untuk naik pangkat dan lencana. Cari juga Mochi, kucing museum yang bersembunyi dalam gelap!</span></li>
+      <li>The clock only runs while you walk. Wrong answers cost time. Press <kbd>T</kbd> any time for the Indonesian translation.<span class="tr">Waktu hanya berjalan saat kamu berjalan. Jawaban salah mengurangi waktu. Tekan T untuk terjemahan.</span></li>
+    </ol>`, { cls: 'narrow', onClose: () => { G.state = 'title'; } });
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- english-arcade:cloud -->
+<script src="../../shared/config.js?v=54a31bfe"></script>
+<script src="../../shared/games.js?v=54a31bfe"></script>
+<script src="../../shared/cloud.js?v=54a31bfe" data-game="debate-arena"></script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14182b">
+<meta name="description" content="Debate Arena — an English debate game for Indonesian high-school students (SMA): analytical exposition text, thesis, arguments, reiteration, persuasive language, evidence and fallacies.">
+<title>Debate Arena · Analytical Exposition</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%8E%A4</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bebas+Neue&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div id="app">
+  <section id="screen-title" class="screen active"></section>
+  <section id="screen-board" class="screen"></section>
+  <section id="screen-play" class="screen">
+    <header id="hud">
+      <div class="hud-l"><button id="hud-exit" class="hbtn" title="Back to the bracket">&#10094;</button><div id="hud-mo"></div></div>
+      <div id="hud-track"></div>
+      <div class="hud-r">
+        <span id="hud-score" title="Your score so far">0%</span>
+        <button id="hud-book" class="hbtn" title="Handbook">&#128214;</button>
+        <button id="hud-tr" class="hbtn tr-btn" title="Show Indonesian translations">ID</button>
+        <button id="hud-sound" class="hbtn" title="Sound">&#128266;</button>
+      </div>
+    </header>
+    <main id="stage"></main>
+  </section>
+</div>
+<div id="modal" class="hidden"><div class="modal-card"></div></div>
+<div id="vw-pop" class="hidden"></div>
+<div id="toasts"></div>
+
+<script src="js/core.js?v=2"></script>
+<script src="js/data.js?v=2"></script>
+<script src="js/motions/homework.js?v=2"></script>
+<script src="js/motions/phones.js?v=2"></script>
+<script src="js/motions/social.js?v=2"></script>
+<script src="js/motions/plastic.js?v=2"></script>
+<script src="js/motions/ai.js?v=2"></script>
+<script src="js/motions/tourism.js?v=2"></script>
+<script src="js/ui.js?v=2"></script>
+<script src="js/stage-research.js?v=2"></script>
+<script src="js/stage-thesis.js?v=2"></script>
+<script src="js/stage-args.js?v=2"></script>
+<script src="js/stage-arena.js?v=2"></script>
+<script src="js/stage-verdict.js?v=2"></script>
+<script src="js/main.js?v=2"></script>
+</body>
+</html>

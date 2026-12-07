@@ -1,0 +1,113 @@
+'use strict';
+/* Job 4 · Tier 2 · unnamed recipient */
+JOBS.push({
+  id: 'design',
+  tier: 2,
+  title: 'Graphic Design Intern',
+  company: 'PixelPeak Studio',
+  logo: '🎨',
+  color: '#7b3fd0',
+  sector: 'Creative Agency',
+  type: 'internship',
+  blurb: 'A creative studio wants an intern who can make bright posters and social media posts.',
+  focus: 'portfolio · deadlines · email application with attachments',
+  field: 'graphic design and branding',
+  named: false,
+  recipient: 'The Recruitment Team',
+  contact: { honor: 'Mr.', first: 'Bima', last: 'Saputra', title: 'Creative Director', g: 'm', look: { skin: 3, hair: 'curly', hairC: '#1a120c', top: '#f0b429', outfit: 'tshirt', glasses: true } },
+  hr: { honor: 'Ms.', first: 'Anggun', last: 'Pertiwi', g: 'f', look: { skin: 1, hair: 'ponytail', hairC: '#3b2414', top: '#1fa39a', outfit: 'tshirt' } },
+  address: ['PixelPeak Studio', 'Jl. Braga No. 21, 3rd Floor', 'Kota Cendana 40111'],
+  letterDate: '7 December 2026',
+  room: { wall: '#f1e9ff', floor: '#3d3552', decor: ['🎨', '🖌️', '🖥️'] },
+  ad: {
+    source: 'JobStreet on 4 December 2026',
+    masthead: 'JobStreet › Design & Creative · posted 4 Dec 2026',
+    headline: 'Make it pop! Design Intern wanted',
+    intro: 'PixelPeak Studio designs logos, packaging and social media content for local brands. Join our playful team!',
+    lines: [
+      { id: 'pos', sec: 'Position', t: 'Graphic Design [[Intern|internship]] (6-mth paid [[internship]])' },
+      { id: 'resp1', sec: 'Responsibilities', t: 'Create social media posts and posters for clients' },
+      { id: 'resp2', sec: 'Responsibilities', t: 'Edit product photos; help senior designers prepare presentations' },
+      { id: 'req1', sec: 'Requirements', t: 'Basic skills in Canva, Photoshop or Illustrator req.' },
+      { id: 'req2', sec: 'Requirements', t: 'A [[portfolio]] of 5–10 designs (school projects welcome)' },
+      { id: 'req3', sec: 'Requirements', t: 'Creative and able to meet [[deadline]]s' },
+      { id: 'req4', sec: 'Requirements', t: 'Basic English for client emails' },
+      { id: 'ben1', sec: 'Benefits', t: 'Allowance Rp 2,500,000/mth; laptop provided' },
+      { id: 'ben2', sec: 'Benefits', t: 'Work from the office 4 days/wk and from home 1 day/wk' },
+      { id: 'apply', sec: 'How to apply', t: 'Email your appl. letter, [[CV]] and portfolio (PDF, max. 10 MB) to hello@pixelpeak.studio' },
+      { id: 'dl', sec: 'Deadline', t: '19 December 2026' },
+    ],
+    questions: [
+      { q: 'What must you send in addition to a letter and a CV?', tr: 'Apa yang harus dikirim selain surat dan CV?', a: 'apply' },
+      { q: 'Which line says you can sometimes work at home?', tr: 'Baris mana yang menyatakan kamu kadang bisa bekerja dari rumah?', a: 'ben2' },
+      { q: 'Which line shows that you do NOT need professional design work in your portfolio?', tr: 'Baris mana yang menunjukkan portofolio tidak harus berisi karya profesional?', a: 'req2' },
+      { q: 'Which line tells you that interns get money every month?', tr: 'Baris mana yang menunjukkan peserta magang mendapat uang setiap bulan?', a: 'ben1' },
+    ],
+    abbr: [['mth', 'month'], ['wk', 'week'], ['req.', 'required'], ['max.', 'maximum'], ['appl.', 'application']],
+  },
+  cv: {
+    exp: { e_osis: 2, e_shop: 2, e_lab: 1, e_event: 1 },
+    skills: { s_canva: 2, s_photo: 2, s_english: 1, s_code: 1 },
+  },
+  letter: {
+    body: [
+      { t: 'As Head of Publication in my student council, I designed more than 40 posters and managed the school Instagram account.', ok: true, why: 'Pengalaman desain nyata dengan angka (40 posters).' },
+      { t: 'One of my posters won Best Poster at the Cendana Youth Art Festival in 2024, and I have attached my portfolio of ten designs.', ok: true, why: 'Prestasi + menyebut portofolio yang diminta iklan.' },
+      { t: 'I usually copy designs from the internet, so I can work very fast.', ok: false, why: 'Menyontek desain = pelanggaran hak cipta. Jangan ditulis!' },
+      { t: 'Design is super easy for me, I can do it while watching TV.', ok: false, why: 'Terdengar sombong dan tidak serius; "super" informal.' },
+    ],
+    keywords: ['design', 'designs', 'designed', 'poster', 'posters', 'canva', 'photoshop', 'creative', 'portfolio', 'social media', 'instagram', 'photo', 'photos', 'client', 'clients', 'deadline', 'deadlines', 'brand', 'brands'],
+    model: 'I believe I am suitable for this internship because I have designed many posters for school events and I always meet my deadlines.',
+  },
+  call: {
+    day: 'Friday', date: '18 December', time: 'eleven o\'clock in the morning', timeShort: '11 a.m.',
+    place: 'our studio on Jalan Braga, number 21, on the third floor', bring: 'your laptop and your printed portfolio',
+    quiz: {
+      when: ['Friday, 18 December', 'Friday, 8 December', 'Saturday, 18 December'],
+      time: ['11.00 a.m.', '7.00 a.m.', '11.00 p.m.'],
+      place: ['Jl. Braga No. 21, 3rd floor', 'Jl. Braga No. 31, 3rd floor', 'Jl. Braga No. 21, 1st floor'],
+      bring: ['Laptop + printed portfolio', 'Laptop + drawing tablet', 'Printed CV + photo'],
+    },
+  },
+  interview: {
+    exp: 'designing posters and managing social media',
+    whyUs: {
+      q: 'Why do you want to do your internship at PixelPeak?',
+      tr: 'Mengapa Anda ingin magang di PixelPeak?',
+      speak: true,
+      options: [
+        { t: 'I really admire your colourful designs for local brands, and I want to learn from professional designers.', s: 2, why: 'Pujian spesifik + keinginan belajar.' },
+        { t: 'Because I like drawing.', s: 1, why: 'Benar, tetapi terlalu umum.' },
+        { t: 'Because you give interns a free laptop.', s: 0, why: 'Fokus pada fasilitas, bukan pekerjaan.' },
+      ],
+    },
+    situation: {
+      q: 'One day before the deadline, a client says they don\'t like your design and asks for big changes. What would you do?',
+      tr: 'Sehari sebelum tenggat, klien tidak suka desain Anda dan meminta perubahan besar. Apa yang akan Anda lakukan?',
+      options: [
+        { t: 'I would listen carefully to their feedback, ask questions to understand what they want, and plan my time to finish the changes before the deadline.', s: 2, why: 'Mendengarkan + bertanya + mengatur waktu.' },
+        { t: 'I would ask my boss for more time.', s: 1, why: 'Kadang perlu, tetapi coba selesaikan dulu.' },
+        { t: 'I would tell them that my design is already perfect.', s: 0, why: 'Tidak menerima masukan klien.' },
+      ],
+    },
+    extra: [{
+      q: 'How do you usually manage your deadlines?',
+      tr: 'Bagaimana biasanya Anda mengatur tenggat waktu?',
+      options: [
+        { t: 'I break big projects into small steps, write a schedule and start early.', s: 2, why: 'Strategi yang jelas dan konkret.' },
+        { t: 'I try my best.', s: 1, why: 'Terlalu umum; jelaskan caranya.' },
+        { t: 'I work best at the last minute, usually at 3 a.m.', s: 0, why: 'Berisiko terlambat.' },
+      ],
+    }],
+  },
+  offer: {
+    start: 'Monday, 4 January 2027',
+    pay: 'You will receive a monthly allowance of Rp 2,500,000.',
+    perks: 'A laptop will be provided, and you may work from home one day a week.',
+    replyBy: '24 December 2026',
+  },
+  vocab: {
+    'intern': { d: 'a student or young person who works for a short time to get experience', id: 'peserta magang', ex: 'The intern helped the designers.' },
+    'client': { d: 'a person or company that pays for a service', id: 'klien', ex: 'The client loved the new logo.' },
+  },
+});

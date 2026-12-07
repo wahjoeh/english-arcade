@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1b5e">
+<meta name="description" content="English Arcade — 10 game seru untuk belajar bahasa Inggris SMA. Kumpulkan bintang, dandani avatarmu!">
+<title>English Arcade · Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<a class="skip-link" href="#view">Lewati ke konten</a>
+<div class="bg-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="topbar" id="topbar" hidden>
+  <a class="logo" href="#/home" aria-label="English Arcade — Home">
+    <span class="logo-badge" aria-hidden="true">EA</span>
+    <span class="logo-text">English <b>Arcade</b></span>
+  </a>
+  <nav class="tabbar" id="tabbar" aria-label="Menu utama">
+    <a href="#/home" data-nav="home"><span class="nav-ic" aria-hidden="true">🏠</span><span class="nav-t">Home</span></a>
+    <a href="#/wardrobe" data-nav="wardrobe"><span class="nav-ic" aria-hidden="true">👕</span><span class="nav-t">Wardrobe</span></a>
+    <a href="#/shop" data-nav="shop"><span class="nav-ic" aria-hidden="true">🛍️</span><span class="nav-t">Shop</span></a>
+    <a href="#/profile" data-nav="profile"><span class="nav-ic" aria-hidden="true">👤</span><span class="nav-t">Profile</span></a>
+  </nav>
+  <div class="topbar-right">
+    <a class="wallet-chip" id="wallet-chip" href="#/shop" aria-label="Saldo bintang">⭐ <b>…</b></a>
+    <button class="icon-btn" id="mute-btn" type="button" aria-label="Suara" aria-pressed="false">🔊</button>
+    <a class="mini-av" id="mini-av" href="#/profile" aria-label="Profil"></a>
+  </div>
+</header>
+
+<main id="view" tabindex="-1" aria-live="polite"></main>
+
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite" aria-atomic="false"></div>
+<noscript><p class="noscript">English Arcade butuh JavaScript. Aktifkan JavaScript di browser-mu.</p></noscript>
+
+<script src="shared/config.js?v=1"></script>
+<script src="shared/games.js?v=1"></script>
+<script src="shared/cloud.js?v=2"></script>
+<script src="js/avatar.js?v=1"></script>
+<script src="js/hub.js?v=1"></script>
+</body>
+</html>

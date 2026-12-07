@@ -1,0 +1,111 @@
+'use strict';
+/* Job 2 · Tier 1 · unnamed recipient (Dear Sir or Madam → Yours faithfully) */
+JOBS.push({
+  id: 'library',
+  tier: 1,
+  title: 'Library Assistant',
+  company: 'Cendana City Library',
+  logo: '📚',
+  color: '#2f6b5e',
+  sector: 'Public Service',
+  type: 'full-time',
+  blurb: 'The city library needs a helpful assistant for books, computers and kids\' reading days.',
+  focus: 'Dear Sir or Madam / Yours faithfully · email application',
+  field: 'library services and teaching children to love reading',
+  named: false,
+  recipient: 'The Head of Human Resources',
+  contact: { honor: 'Mrs.', first: 'Sri', last: 'Handayani', title: 'Head Librarian', g: 'f', look: { skin: 2, hair: 'hijab', hairC: '#5b3a6e', top: '#4c6a8c', outfit: 'blazer', glasses: true, old: false } },
+  hr: { honor: 'Ms.', first: 'Nadia', last: 'Putri', g: 'f', look: { skin: 1, hair: 'long', hairC: '#1a1310', top: '#c96f4a', outfit: 'shirt' } },
+  address: ['Cendana City Library', 'Jl. Pahlawan No. 3', 'Kota Cendana 40132'],
+  letterDate: '4 December 2026',
+  room: { wall: '#dfe8df', floor: '#5d4636', decor: ['📚', '🪴', '🕰️'] },
+  ad: {
+    source: 'the Cendana City Library website on 2 December 2026',
+    masthead: 'cendanalibrary.go.id › Careers · 2 Dec 2026',
+    headline: 'We are hiring: Library Assistant',
+    intro: 'Do you love books and helping people? Cendana City Library has a [[vacancy]] for a Library Assistant.',
+    lines: [
+      { id: 'pos', sec: 'Position', t: 'Library Assistant (F/t, 1-yr contract)' },
+      { id: 'resp1', sec: 'Responsibilities', t: 'Shelve and organise books; check books in and out' },
+      { id: 'resp2', sec: 'Responsibilities', t: 'Help visitors find books and use the catalogue computers' },
+      { id: 'resp3', sec: 'Responsibilities', t: 'Run Saturday reading activities for children' },
+      { id: 'req1', sec: 'Requirements', t: 'SMA/SMK graduate; good computer skills (MS Office) req.' },
+      { id: 'req2', sec: 'Requirements', t: 'Exp. working with children pref.' },
+      { id: 'req3', sec: 'Requirements', t: 'Good communication skills in Indonesian and English' },
+      { id: 'ben', sec: 'Benefits', t: 'Salary approx. Rp 4,200,000/month; health insurance; 12 days\' annual leave' },
+      { id: 'apply', sec: 'How to apply', t: 'Email your appl. letter and [[CV]] to recruitment@cendanalibrary.go.id with the subject "Library Assistant"' },
+      { id: 'dl', sec: 'Deadline', t: '15 December 2026. Only [[shortlisted]] [[applicant]]s will be contacted.' },
+    ],
+    questions: [
+      { q: 'How long is the contract?', tr: 'Berapa lama kontrak kerjanya?', a: 'pos' },
+      { q: 'Which line tells you that you will work with children?', tr: 'Baris mana yang menunjukkan kamu akan bekerja dengan anak-anak?', a: 'resp3' },
+      { q: 'Which line describes a skill that is necessary (not optional)?', tr: 'Baris mana yang menyebutkan keterampilan yang wajib (bukan pilihan)?', a: 'req1' },
+      { q: 'What should you write in the email subject?', tr: 'Apa yang harus ditulis di subjek email?', a: 'apply' },
+    ],
+    abbr: [['F/t', 'full-time'], ['yr', 'year'], ['req.', 'required'], ['approx.', 'approximately'], ['appl.', 'application']],
+  },
+  cv: {
+    exp: { e_library: 2, e_event: 1, e_lab: 1 },
+    skills: { s_office: 2, s_typing: 1, s_english: 1, s_service: 1 },
+  },
+  letter: {
+    body: [
+      { t: 'As a volunteer at the Reading Corner of Cendana City Library, I arranged books and read stories to children every Saturday.', ok: true, why: 'Pengalaman yang sangat sesuai: buku + anak-anak.' },
+      { t: 'I am proficient in Microsoft Word and Excel, so I could help visitors use the catalogue computers.', ok: true, why: 'Menjawab persyaratan "computer skills (MS Office) req."' },
+      { t: 'I like libraries because they are quiet and I can sleep there.', ok: false, why: 'Alasan yang tidak profesional.' },
+      { t: 'I\'ve read like a million books lol.', ok: false, why: '"like", "lol" dan singkatan "I\'ve" = informal.' },
+    ],
+    keywords: ['book', 'books', 'library', 'reading', 'read', 'children', 'child', 'visitors', 'computer', 'computers', 'organise', 'organize', 'catalogue', 'shelves', 'help', 'office', 'stories'],
+    model: 'I believe I am suitable for this position because I love books and I have experience in reading stories to children at this library.',
+  },
+  call: {
+    day: 'Monday', date: '14 December', time: 'half past nine in the morning', timeShort: '9.30 a.m.',
+    place: 'the main library building on Jalan Pahlawan, in meeting room B on the second floor', bring: 'your ID card and your TOEFL certificate',
+    quiz: {
+      when: ['Monday, 14 December', 'Monday, 4 December', 'Sunday, 14 December'],
+      time: ['9.30 a.m.', '9.13 a.m.', '7.30 p.m.'],
+      place: ['Meeting room B, 2nd floor, main library', 'Meeting room 2, ground floor, main library', 'Reading Corner, 1st floor'],
+      bring: ['ID card + TOEFL certificate', 'ID card + library card', 'TOEFL certificate + three books'],
+    },
+  },
+  interview: {
+    exp: 'working with books and children as a library volunteer',
+    whyUs: {
+      q: 'Why do you want to work at the city library?',
+      tr: 'Mengapa Anda ingin bekerja di perpustakaan kota?',
+      speak: true,
+      options: [
+        { t: 'I believe libraries help everyone to learn, and I would like to help visitors, especially children, enjoy reading.', s: 2, why: 'Menunjukkan pemahaman tentang peran perpustakaan + motivasi.' },
+        { t: 'Because my friend works here.', s: 1, why: 'Alasan pribadi; tunjukkan minatmu pada pekerjaannya.' },
+        { t: 'Because libraries are quiet and the work looks easy.', s: 0, why: 'Meremehkan pekerjaan.' },
+      ],
+    },
+    situation: {
+      q: 'What would you do if a visitor could not find the book they needed?',
+      tr: 'Apa yang akan Anda lakukan jika pengunjung tidak bisa menemukan buku yang dibutuhkan?',
+      options: [
+        { t: 'I would search the catalogue with them and show them the shelf. If the book was borrowed, I would offer to reserve it.', s: 2, why: 'Langkah jelas + solusi cadangan.' },
+        { t: 'I would point at the shelves and say, "Over there."', s: 1, why: 'Kurang membantu. Temani dan carikan bersama.' },
+        { t: 'I would tell them to search on the internet instead.', s: 0, why: 'Tidak menjalankan tugas seorang library assistant.' },
+      ],
+    },
+    extra: [{
+      q: 'Some children can be very noisy during reading activities. How would you handle that?',
+      tr: 'Sebagian anak bisa sangat ribut saat kegiatan membaca. Bagaimana Anda menanganinya?',
+      options: [
+        { t: 'I would make the story fun and interactive, give them small tasks and remind them of the rules kindly.', s: 2, why: 'Kreatif dan sabar.' },
+        { t: 'I would ask their parents to take them home.', s: 0, why: 'Terlalu keras untuk masalah kecil.' },
+        { t: 'I would ask them to be quiet.', s: 1, why: 'Wajar, tetapi kurang kreatif.' },
+      ],
+    }],
+  },
+  offer: {
+    start: 'Monday, 4 January 2027',
+    pay: 'Your monthly salary will be Rp 4,200,000.',
+    perks: 'You will also receive health insurance and 12 days of annual leave.',
+    replyBy: '21 December 2026',
+  },
+  vocab: {
+    'catalogue': { d: 'a list of all the books in a library, often on a computer', id: 'katalog', ex: 'Search the catalogue for the title.' },
+  },
+});

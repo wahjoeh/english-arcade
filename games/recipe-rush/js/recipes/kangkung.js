@@ -1,0 +1,86 @@
+'use strict';
+/* Order 06 · Tier 2 · Kangkung in a Bottle (simple wick hydroponics) */
+RECIPES.push({
+  id: 'kangkung', tier: 2, icon: '🌱', color: '#57cc99', kind: 'diy',
+  title: 'Kangkung in a Bottle', titleId: 'Hidroponik Kangkung di Botol',
+  goal: 'How to Grow Kangkung in a Plastic Bottle',
+  flow: ['order', 'prep', 'combo', 'cook', 'fix'], twist: null,
+  blurb: 'The Adiwiyata club wants to grow vegetables without soil, using old bottles from the canteen.',
+  blurbId: 'Klub Adiwiyata ingin menanam sayur tanpa tanah, memakai botol bekas dari kantin.',
+  customer: {
+    name: 'Bu Ratna', role: 'biology teacher, Adiwiyata club', g: 'f',
+    look: { skin: 1, hair: 'hijab', hairC: '#2d6a4f', top: '#95d5b2', outfit: 'shirt', glasses: true },
+    order: 'Good morning! Our Adiwiyata club wants to grow vegetables without soil. Can you show the students how to grow kangkung in a plastic bottle? We have lots of used bottles from the canteen.',
+    orderId: 'Selamat pagi! Klub Adiwiyata kami ingin menanam sayur tanpa tanah. Bisa tunjukkan cara menanam kangkung di botol plastik? Kami punya banyak botol bekas dari kantin.',
+    q: {
+      q: 'What will the club use as containers?', id: 'Apa yang dipakai klub sebagai wadah?',
+      opts: [
+        { t: 'Used plastic bottles', ok: 1, why: 'Benar: “lots of used bottles from the canteen”.' },
+        { t: 'Clay pots', ok: 0, why: 'Tidak disebut pot tanah liat.' },
+        { t: 'Old shoes', ok: 0, why: 'Lucu, tapi tidak ada di pesanan.' },
+      ],
+    },
+  },
+  goals: [
+    { t: 'How to Grow Kangkung in a Plastic Bottle', ok: 1, why: 'Judul “How to …” = goal procedure text.' },
+    { t: 'Kangkung Is a Popular Vegetable', ok: 0, why: 'Itu judul report (fakta umum).' },
+    { t: 'Our Visit to a Hydroponic Farm', ok: 0, why: 'Itu judul recount (pengalaman).' },
+    { t: 'Every School Must Have a Garden', ok: 0, why: 'Itu judul exposition (argumen).' },
+  ],
+  matLabel: 'Materials', toolLabel: 'Tools',
+  items: [
+    { n: 'plastic bottle', icon: '🥤', type: 'm', full: 'a used 1.5-litre plastic bottle' },
+    { n: 'kangkung seeds', icon: '🌱', type: 'm', full: 'ten kangkung seeds' },
+    { n: 'cocopeat', icon: '🟫', type: 'm', full: 'two handfuls of cocopeat' },
+    { n: 'flannel strip', icon: '🧣', type: 'm', full: 'a strip of flannel (15 cm long)' },
+    { n: 'liquid nutrient', icon: '🧪', type: 'm', full: '5 ml of liquid nutrient (AB mix)' },
+    { n: 'water', icon: '💧', type: 'm', full: '1 litre of water' },
+    { n: 'scissors', icon: '✂️', type: 't', full: 'a pair of scissors' },
+    { n: 'nail', icon: '📌', type: 't', full: 'a nail' },
+  ],
+  decoys: [
+    { n: 'bag of soil', icon: '🟤', why: 'Hidroponik menanam TANPA tanah — itu intinya!' },
+    { n: 'sugar', icon: '🍚', why: 'Tanaman butuh nutrisi AB mix, bukan gula.' },
+    { n: 'frying pan', icon: '🍳', why: 'Tidak ada yang digoreng di proyek berkebun.' },
+  ],
+  qty: [
+    { t: 'two handfuls of cocopeat', bad: ['two slices of cocopeat', 'two handful of cocopeats'], why: 'Media tanam diukur “a handful of” (segenggam); two → handfuls, cocopeat tanpa -s.' },
+    { t: 'a strip of flannel', bad: ['a clove of flannel', 'a pinch of flannel'], why: 'Kain panjang tipis = a strip of. Pinch untuk garam/bumbu, clove untuk bawang putih.' },
+  ],
+  steps: [
+    { t: 'Soak the kangkung seeds in warm water for six hours.', id: 'Rendam biji kangkung dalam air hangat selama enam jam.', v: 'Soak', opts: ['Fry', 'Glue'], why: 'Merendam dalam air = soak.', adv: 'for six hours', advWhy: 'lama perendaman (adverb of time).' },
+    { t: 'Cut the bottle into two parts.', id: 'Potong botol menjadi dua bagian.', v: 'Cut', opts: ['Boil', 'Stir'], why: 'Memotong = cut.' },
+    { t: 'Make a hole in the bottle cap carefully with a nail.', id: 'Buat lubang di tutup botol dengan hati-hati memakai paku.', v: 'Make', opts: ['Pour', 'Peel'], why: 'Membuat lubang = make a hole.', adv: 'carefully', advWhy: 'hati-hati karena paku tajam.' },
+    { t: 'Push the flannel strip through the hole.', id: 'Masukkan kain flanel melalui lubang.', v: 'Push', opts: ['Fry', 'Drain'], why: 'Mendorong masuk melalui lubang = push.', orderWhy: 'lubangnya harus dibuat dulu.' },
+    { t: 'Pour the water and the nutrient into the bottom part.', id: 'Tuang air dan nutrisi ke bagian bawah botol.', v: 'Pour', opts: ['Chop', 'Fold'], why: 'Menuang cairan = pour.' },
+    { t: 'Turn the top part upside down and put it into the bottom part.', id: 'Balik bagian atas botol lalu masukkan ke bagian bawah.', v: 'Turn', opts: ['Fry', 'Peel'], why: 'Membalik posisi = turn.', adv: 'upside down', advWhy: 'posisi terbalik (adverb of manner/position).' },
+    { t: 'Fill the top part with cocopeat and plant three seeds in it.', id: 'Isi bagian atas dengan cocopeat lalu tanam tiga biji.', v: 'Fill', opts: ['Crack', 'Boil'], why: 'Mengisi wadah = fill.' },
+  ],
+  advDecoys: [
+    { w: 'deliciously', why: 'Deliciously (dengan lezat) tidak cocok untuk menanam.' },
+    { w: 'yesterday', why: 'Yesterday = masa lampau; procedure memakai imperative.' },
+  ],
+  note: 'Place the bottle in a sunny spot and check the water every three days. You can usually harvest the kangkung after three to four weeks.',
+  fix: {
+    by: '@arif.gaming', icon: '🥀',
+    note: 'My kangkung died after one week. I think my recipe card is wrong…',
+    noteId: 'Kangkungku mati setelah seminggu. Sepertinya kartu langkahku salah…',
+    lines: [
+      { t: 'How to Grow Kangkung in a Bottle', head: true },
+      { t: 'Materials: a plastic bottle, kangkung seeds, cocopeat, a strip of flannel, water.', head: true, e: { type: 'missing', fix: 'Materials: a plastic bottle, kangkung seeds, cocopeat, a strip of flannel, water, liquid nutrient.', opts: ['Materials: a plastic bottle, kangkung seeds, cocopeat, a strip of flannel, water, sugar.', 'Materials: a plastic bottle, kangkung seeds, a bag of soil.'], why: 'Tanpa tanah, tanaman hidroponik butuh nutrisi cair (AB mix). Langkah menuang nutrisi butuh bahan ini di daftar.' } },
+      { t: 'First, soak the seeds in warm water for six hours.' },
+      { t: 'Then, cut the bottle into two parts.' },
+      { t: 'Next, pushing the flannel through the hole in the cap.', e: { type: 'verb', fix: 'Next, push the flannel through the hole in the cap.', opts: ['Next, pushed the flannel through the hole in the cap.', 'Next, you will pushing the flannel through the hole in the cap.'], why: 'Imperative memakai V1: “push”, bukan “pushing” atau “pushed”.' } },
+      { t: 'After that, pour the water and the nutrient into the bottom part.' },
+      { t: 'First, fill the top part with cocopeat and plant the seeds.', e: { type: 'conn', fix: 'Finally, fill the top part with cocopeat and plant the seeds.', opts: ['Yesterday, fill the top part with cocopeat and plant the seeds.', 'However, fill the top part with cocopeat and plant the seeds.'], why: '“First” hanya untuk langkah pertama. Ini langkah terakhir → Finally.' } },
+    ],
+  },
+  vocab: {
+    seeds: { d: 'small parts of a plant that grow into new plants', id: 'biji / benih', ex: 'Plant three seeds.' },
+    cocopeat: { d: 'soft brown material made from coconut husks, used for growing plants', id: 'serbuk sabut kelapa', ex: 'Fill the top part with cocopeat.' },
+    nutrient: { d: 'food that a plant needs to grow', id: 'nutrisi', ex: 'Add 5 ml of liquid nutrient.' },
+    'upside down': { d: 'with the top at the bottom', id: 'terbalik', ex: 'Turn the bottle upside down.' },
+    harvest: { d: 'to pick or cut plants when they are ready', id: 'memanen', ex: 'Harvest the kangkung after three weeks.' },
+    soak: { d: 'to leave something in water for some time', id: 'merendam', ex: 'Soak the seeds for six hours.' },
+  },
+});
