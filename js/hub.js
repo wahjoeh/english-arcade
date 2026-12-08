@@ -9,6 +9,7 @@
   const W = window;
   const doc = document;
   const GAMES = W.HUB_GAMES || [];
+  const LEVELS = (W.HUB_LEVELS || [{ id: 'SMA', icon: '🎮', name: 'Semua game', sub: '' }]).filter((l) => GAMES.some((g) => g.level === l.id));
   const MAX_TOTAL = GAMES.reduce((t, g) => t + g.maxStars, 0);
   const CAT = W.AVATAR_CATALOG || [];
   const SLOTS = W.AVATAR_SLOTS || [];
@@ -328,7 +329,7 @@
   }
   function viewHome() {
     const p = S.profile, tb = totalBest(), pct = MAX_TOTAL ? Math.round((tb / MAX_TOTAL) * 100) : 0;
-    const cards = GAMES.map((g, i) => {
+    const card = (g, i) => {
       const best = gameBest(g), done = best >= g.maxStars, gp = Math.round((best / g.maxStars) * 100);
       return `<article class="game-card" style="--c:${g.color};--i:${i}">
         <div class="gc-top"><span class="gc-icon" aria-hidden="true">${g.icon}</span>
@@ -340,6 +341,19 @@
           <span class="gc-stars">⭐ ${best}/${g.maxStars}</span></div>
         <button class="btn play" data-act="play" data-slug="${g.slug}" data-key="play-${g.slug}">▶ Play<span class="sr-only"> ${esc(g.title)}</span></button>
       </article>`;
+    };
+    let n = 0;
+    const known = (g) => LEVELS.some((l) => l.id === g.level);
+    const groups = LEVELS.concat(GAMES.some((g) => !known(g)) ? [{ id: 'other', icon: '🎮', name: 'Lainnya', sub: '' }] : []).map((lv) => {
+      const list = GAMES.filter((g) => (lv.id === 'other' ? !known(g) : g.level === lv.id));
+      if (!list.length) return '';
+      const got = list.reduce((t, g) => t + gameBest(g), 0), max = list.reduce((t, g) => t + g.maxStars, 0);
+      return `<section class="level-group lv-${lv.id.toLowerCase()}" aria-labelledby="lvh-${lv.id}">
+        <div class="section-head level-head">
+          <h2 class="title-md" id="lvh-${lv.id}"><span class="level-badge" aria-hidden="true">${lv.icon}</span> ${esc(lv.name)} <span class="level-sub">${esc(lv.sub)}</span></h2>
+          <span class="muted small">${list.length} game · ⭐ ${got}/${max}</span></div>
+        <div class="game-grid">${list.map((g) => card(g, n++)).join('')}</div>
+      </section>`;
     }).join('');
     return `<section class="home">
       <aside class="hero card">
@@ -350,13 +364,13 @@
         <div class="total">
           <div class="total-head"><span>🎯 Total progress</span><b>${tb}/${MAX_TOTAL} ⭐</b></div>
           <div class="bar big" role="progressbar" aria-label="Total progress" aria-valuemin="0" aria-valuemax="${MAX_TOTAL}" aria-valuenow="${tb}"><i style="width:${pct}%"></i></div>
-          <p class="muted small">${pct}% dari semua bintang di 10 game</p>
+          <p class="muted small">${pct}% dari semua bintang di ${GAMES.length} game</p>
         </div>
         <div class="hero-actions"><a class="btn" href="#/wardrobe">👕 Wardrobe</a><a class="btn accent" href="#/shop">🛍️ Shop</a></div>
       </aside>
       <div class="games">
         <div class="section-head"><h2 class="title-md">Pilih game 🎮</h2><span class="muted small">Tiap level maks ⭐⭐⭐</span></div>
-        <div class="game-grid">${cards}</div>
+        ${groups}
       </div>
     </section>`;
   }
@@ -608,7 +622,7 @@
       const played = students.filter((p) => p.games && p.games[g.slug]).length;
       const full = students.filter((p) => pBest(p, g) >= g.maxStars).length;
       const mean = played ? students.filter((p) => p.games && p.games[g.slug]).reduce((t, p) => t + pBest(p, g), 0) / played : 0;
-      return `<tr><th scope="row"><span aria-hidden="true">${g.icon}</span> ${esc(g.title)}<small>${esc(g.tag)}</small></th>
+      return `<tr><th scope="row"><span aria-hidden="true">${g.icon}</span> ${esc(g.title)}<small>${esc(g.level || "")} · ${esc(g.tag)}</small></th>
         <td>${played}<small>/${students.length}</small></td>
         <td><div class="adm-meter"><div class="bar" style="--c:${g.color}"><i style="width:${pct(mean, g.maxStars)}%"></i></div><span>${mean.toFixed(1)}/${g.maxStars}</span></div></td>
         <td>${full}</td></tr>`;
