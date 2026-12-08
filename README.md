@@ -60,7 +60,7 @@ Kode game aslinya tidak diubah, dan game tetap bisa dimainkan sendiri tanpa logi
 
 Untuk project baru:
 
-1. Supabase → **SQL Editor** → jalankan isi `supabase/schema.sql`, lalu `supabase/shop_items.sql`.
+1. Supabase → **SQL Editor** → jalankan isi `supabase/schema.sql`, lalu `supabase/shop_items.sql`, lalu `supabase/admin.sql`.
 2. **Authentication → Sign In / Providers** → matikan **Confirm email** → Save.
    (Siswa login dengan username; email dibuat otomatis `username@players.englisharcade.app` dan tidak pernah dikirimi email.)
 3. Isi `shared/config.js` dengan Project URL dan **publishable key** (jangan pernah memasukkan `service_role` / secret key).
@@ -68,7 +68,27 @@ Untuk project baru:
 Setiap menambah atau mengubah harga item di `js/avatar.js`: jalankan `node tools/gen-shop-sql.js`,
 lalu jalankan `supabase/shop_items.sql` lagi di SQL Editor.
 
+## Admin (guru)
+
+Login dengan akun **admin** → muncul tab **🛡️ Admin** (siswa tidak melihatnya dan server menolak mereka). Isinya:
+
+- ringkasan: jumlah siswa, yang main 7 hari terakhir, rata-rata bintang, item yang dibeli;
+- tabel semua siswa: bintang total, saldo, item, terakhir main, dan bintang terbaik di tiap game (cari & urutkan);
+- klik siswa → bintang per level tiap game, item yang dibeli, **Reset password**, **Hapus akun**;
+- **⬇️ Unduh CSV** (pemisah `;`, langsung bisa dibuka di Excel) untuk rekap nilai.
+
+Siapa yang admin diatur di tabel `public.admins` (tidak bisa diisi dari website). Menambah admin lain:
+daftarkan akunnya di website, lalu jalankan di SQL Editor (ganti `guru2`):
+
+```sql
+insert into public.admins (user_id) select id from public.profiles where username = 'guru2';
+```
+
+Mencabut admin: `delete from public.admins where user_id = (select id from public.profiles where username = 'guru2');`
+
 ## Tips guru (SQL Editor)
+
+Semua ini juga bisa lewat tab Admin; SQL di bawah hanya cadangan.
 
 Lihat progres semua siswa:
 

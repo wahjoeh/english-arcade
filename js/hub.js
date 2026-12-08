@@ -1,6 +1,6 @@
 /* ============================================================
    English Arcade · Home hub (single-page app, hash routes)
-   #/login  #/home  #/wardrobe  #/shop[/itemId]  #/profile
+   #/login  #/home  #/wardrobe  #/shop[/itemId]  #/profile  #/admin[/username]
    Needs: HUB_CONFIG, HUB_GAMES, Cloud (shared/), avatar.js
    ============================================================ */
 (function () {
@@ -39,6 +39,8 @@
     wr: { slot: 'hair', base: null, draft: null, sel: null, busy: false, err: '' },
     shop: { slot: 'top', sel: null, busy: false, err: '' },
     prof: { busy: '', err: '', ok: '', name: null },
+    isAdmin: false,
+    adm: { list: null, busy: false, err: '', q: '', sort: 'stars', loadedAt: 0, detail: null, detailId: null, detailBusy: false, detailErr: '', act: '' },
     muted: lsGet(MUTE_KEY) === '1',
   };
 
@@ -135,7 +137,7 @@
   const rarityTag = (it) => { const r = W.avatarRarity(it.price); return `<span class="rarity r-${r.id}">${r.label}</span>`; };
 
   /* ================= routing ================= */
-  const ROUTES = ['home', 'wardrobe', 'shop', 'profile'];
+  const ROUTES = ['home', 'wardrobe', 'shop', 'profile', 'admin'];
   function parseHash() {
     const parts = (location.hash || '').replace(/^#\/?/, '').split('/');
     return { name: parts[0] || '', arg: parts[1] ? decodeURIComponent(parts[1]) : null };
@@ -150,7 +152,7 @@
     const r = parseHash();
     if (S.phase === 'auth') { if (r.name !== 'login') setHash('login'); return; }
     if (S.phase !== 'app') return;
-    if (!ROUTES.includes(r.name)) { setHash('home'); applyRoute({ name: 'home', arg: null }); return; }
+    if (!ROUTES.includes(r.name) || (r.name === 'admin' && !S.isAdmin)) { setHash('home'); applyRoute({ name: 'home', arg: null }); return; }
     if (S.route.name === 'wardrobe' && r.name !== 'wardrobe' && wrDirty()) {
       const target = location.hash;
       history.replaceState(null, '', '#/wardrobe');
@@ -166,6 +168,7 @@
     if (r.name === 'wardrobe' && !wrDirty()) S.wr.draft = null;   // re-read the saved look
     if (r.name === 'profile' && changed) { S.prof.err = ''; S.prof.ok = ''; S.prof.name = null; }
     render();
+    if (r.name === 'admin') adminEnter();
     if (changed) { W.scrollTo(0, 0); const v = $('#view'); if (v) v.focus({ preventScroll: true }); }
   }
   async function confirmLeaveWardrobe(target) {
@@ -203,14 +206,17 @@
     try { S.profile = await Cloud.loadProfile(); }
     catch (e) { S.phase = 'fatal'; S.fatal = { msg: e.message || 'Profil tidak bisa dimuat.', retry: 'profile' }; render(); return; }
     if (!S.profile) { toAuth(); return; }
+    S.isAdmin = await checkAdmin();
     S.phase = 'app';
     const r = parseHash();
-    if (!ROUTES.includes(r.name)) setHash('home');
-    S.route = ROUTES.includes(r.name) ? r : { name: 'home', arg: null };
+    const okRoute = ROUTES.includes(r.name) && (r.name !== 'admin' || S.isAdmin);
+    if (!okRoute) setHash('home');
+    S.route = okRoute ? r : { name: 'home', arg: null };
     if (S.route.name === 'shop' && S.route.arg && ITEMS[S.route.arg]) { S.shop.slot = ITEMS[S.route.arg].slot; S.shop.sel = S.route.arg; }
     render();
     if (welcome) toast('Selamat datang, ' + S.profile.display_name + '! 🎉', 'ok');
     refreshAll();
+    if (S.route.name === 'admin') adminEnter();
   }
   async function refreshAll() {
     if (S.syncState === 'syncing' || S.phase !== 'app') return;
@@ -490,9 +496,297 @@
         <h2 class="title-sm">💻 Pakai komputer sekolah / bersama?</h2>
         <p>Selalu <b>Logout</b> setelah selesai, supaya progres dan avatarmu tidak dipakai orang lain. Progres tersimpan di cloud, jadi bisa lanjut di perangkat lain.</p>
         <h2 class="title-sm">🔑 Lupa password?</h2>
-        <p>Akun ini tidak memakai e-mail. Minta guru untuk me-reset password-mu lewat Supabase.</p>
+        <p>Akun ini tidak memakai e-mail. Minta guru untuk me-reset password-mu.</p>
       </div>
     </section>`;
+  }
+
+  /* ================= admin (guru) ================= */
+  // Data comes from security-definer RPCs in supabase/admin.sql; the server
+  // refuses them for anyone not listed in public.admins.
+  async function checkAdmin() {
+    try { const r = await Cloud.client.rpc('is_admin'); return !r.error && r.data === true; } catch (e) { return false; }
+  }
+  function admErr(e) {
+    const m = (e && e.message) || String(e || '');
+    if (/Admin only/i.test(m)) return 'Akun ini bukan admin.';
+    if (/too short/i.test(m)) return 'Password minimal 6 karakter.';
+    if (/another admin/i.test(m)) return 'Password admin lain tidak bisa diubah dari sini.';
+    if (/delete an admin/i.test(m)) return 'Akun admin tidak bisa dihapus.';
+    if (/not found/i.test(m)) return 'Akun tidak ditemukan (mungkin sudah dihapus).';
+    if (/Could not find the function/i.test(m)) return 'Fitur admin belum dipasang di database (jalankan supabase/admin.sql).';
+    if (/Failed to fetch|NetworkError|network/i.test(m)) return 'Tidak ada koneksi internet.';
+    return m || 'Terjadi kesalahan.';
+  }
+  const adminSelected = () => (S.route.name === 'admin' && S.route.arg && S.adm.list ? S.adm.list.find((p) => p.username === S.route.arg) || null : null);
+  function adminEnter() {
+    const A = S.adm;
+    if (!S.route.arg) { A.detailId = null; A.detail = null; A.detailErr = ''; }
+    if (!A.list || Date.now() - A.loadedAt > 30000) { adminLoad(false); return; }
+    const p = adminSelected();
+    if (p && A.detailId !== p.id) adminLoadDetail(p);
+  }
+  async function adminLoad(force) {
+    const A = S.adm;
+    if (A.busy) return;
+    A.busy = true; A.err = ''; render();
+    try {
+      const r = await Cloud.client.rpc('admin_players');
+      if (r.error) throw r.error;
+      A.list = r.data || []; A.loadedAt = Date.now();
+    } catch (e) { A.err = admErr(e); }
+    A.busy = false;
+    if (S.route.name !== 'admin') return;
+    render();
+    const p = adminSelected();
+    if (p && (force || A.detailId !== p.id)) adminLoadDetail(p);
+  }
+  async function adminLoadDetail(p) {
+    const A = S.adm;
+    A.detailId = p.id; A.detail = null; A.detailBusy = true; A.detailErr = ''; render();
+    try {
+      const r = await Cloud.client.rpc('admin_player', { p_id: p.id });
+      if (r.error) throw r.error;
+      if (A.detailId === p.id) A.detail = r.data || { saves: [], purchases: [] };
+    } catch (e) { if (A.detailId === p.id) A.detailErr = admErr(e); }
+    A.detailBusy = false; render();
+  }
+
+  const dateStr = (ts) => (ts ? new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+  const dateTimeStr = (ts) => (ts ? new Date(ts).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+  function ago(ts) {
+    if (!ts) return 'belum pernah';
+    const d = (Date.now() - Date.parse(ts)) / 1000;
+    if (d < 90) return 'baru saja';
+    if (d < 3600) return Math.round(d / 60) + ' menit lalu';
+    if (d < 86400) return Math.round(d / 3600) + ' jam lalu';
+    if (d < 86400 * 30) return Math.round(d / 86400) + ' hari lalu';
+    return dateStr(ts);
+  }
+  const pBest = (p, g) => Math.max(0, Math.min(g.maxStars, (p.games && p.games[g.slug] && p.games[g.slug].best) || 0));
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const starCls = (v, max) => (v >= max ? 'full' : v > 0 ? 'part' : 'none');
+  const ADM_SORTS = [
+    { id: 'stars', label: '⭐ Terbanyak', fn: (a, b) => b.earned - a.earned || a.display_name.localeCompare(b.display_name) },
+    { id: 'name', label: '🔤 Nama', fn: (a, b) => a.display_name.localeCompare(b.display_name, 'id') },
+    { id: 'recent', label: '🕒 Terakhir main', fn: (a, b) => (Date.parse(b.last_played || 0) || 0) - (Date.parse(a.last_played || 0) || 0) },
+    { id: 'new', label: '🆕 Terbaru daftar', fn: (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) },
+  ];
+
+  function viewAdmin() {
+    const A = S.adm;
+    if (S.route.arg) return viewAdminDetail();
+    const all = A.list || [];
+    const students = all.filter((p) => !p.is_admin);
+    const weekAgo = Date.now() - 7 * 86400000;
+    const active = students.filter((p) => p.last_played && Date.parse(p.last_played) > weekAgo).length;
+    const avg = students.length ? Math.round(students.reduce((t, p) => t + p.earned, 0) / students.length) : 0;
+    const items = students.reduce((t, p) => t + p.items, 0);
+
+    const q = A.q.trim().toLowerCase();
+    const sort = ADM_SORTS.find((s) => s.id === A.sort) || ADM_SORTS[0];
+    const shown = students.filter((p) => !q || p.username.includes(q) || p.display_name.toLowerCase().includes(q)).sort(sort.fn);
+
+    const head = `<div class="adm-head">
+        <div><h1 class="title-lg">🛡️ Admin</h1><p class="muted small">Rekap semua siswa English Arcade${A.loadedAt ? ' · diperbarui ' + ago(new Date(A.loadedAt).toISOString()) : ''}</p></div>
+        <div class="adm-tools">
+          <button class="btn ghost" data-act="adm-refresh" data-key="adm-refresh" ${A.busy ? 'disabled' : ''}>${A.busy ? spinner : '🔄'} Muat ulang</button>
+          <button class="btn primary" data-act="adm-csv" data-key="adm-csv" ${students.length ? '' : 'disabled'}>⬇️ Unduh CSV</button>
+        </div></div>`;
+    if (!A.list) {
+      return `<section class="admin">${head}<div class="card adm-empty">${A.err ? `<p class="form-err" role="alert">⚠️ ${esc(A.err)}</p>` : `<p class="muted">${spinner} Memuat data siswa…</p>`}</div></section>`;
+    }
+
+    const stats = `<div class="adm-stats">
+        <div class="card adm-stat"><b>${students.length}</b><span>Siswa terdaftar</span></div>
+        <div class="card adm-stat"><b>${active}</b><span>Main 7 hari terakhir</span></div>
+        <div class="card adm-stat"><b>⭐ ${avg}</b><span>Rata-rata bintang / ${MAX_TOTAL}</span></div>
+        <div class="card adm-stat"><b>${items}</b><span>Item dibeli di Shop</span></div>
+      </div>`;
+
+    const gameRows = GAMES.map((g) => {
+      const played = students.filter((p) => p.games && p.games[g.slug]).length;
+      const full = students.filter((p) => pBest(p, g) >= g.maxStars).length;
+      const mean = played ? students.filter((p) => p.games && p.games[g.slug]).reduce((t, p) => t + pBest(p, g), 0) / played : 0;
+      return `<tr><th scope="row"><span aria-hidden="true">${g.icon}</span> ${esc(g.title)}<small>${esc(g.tag)}</small></th>
+        <td>${played}<small>/${students.length}</small></td>
+        <td><div class="adm-meter"><div class="bar" style="--c:${g.color}"><i style="width:${pct(mean, g.maxStars)}%"></i></div><span>${mean.toFixed(1)}/${g.maxStars}</span></div></td>
+        <td>${full}</td></tr>`;
+    }).join('');
+    const games = `<div class="card adm-card">
+        <h2 class="title-sm">🎮 Per game</h2>
+        <div class="adm-scroll"><table class="adm-table adm-games">
+          <thead><tr><th scope="col">Game</th><th scope="col">Pernah main</th><th scope="col">Rata-rata ⭐ (yang main)</th><th scope="col">Bintang penuh</th></tr></thead>
+          <tbody>${gameRows}</tbody></table></div></div>`;
+
+    const rows = shown.map((p, i) => `<tr data-act="adm-row" data-user="${esc(p.username)}">
+        <td class="num">${i + 1}</td>
+        <td class="who"><span class="adm-av">${W.renderAvatar(p.avatar, 36, { decorative: true })}</span>
+          <a href="#/admin/${encodeURIComponent(p.username)}"><b>${esc(p.display_name)}</b><small>@${esc(p.username)}</small></a></td>
+        <td class="tot"><b>⭐ ${p.earned}</b><div class="bar"><i style="width:${pct(p.earned, MAX_TOTAL)}%"></i></div></td>
+        <td>${p.earned - p.spent}</td>
+        <td>${p.items}</td>
+        <td class="when" title="${esc(dateTimeStr(p.last_played))}">${esc(ago(p.last_played))}</td>
+        ${GAMES.map((g) => { const v = pBest(p, g); return `<td class="gc ${starCls(v, g.maxStars)}" title="${esc(g.title)}: ${v}/${g.maxStars}">${v}</td>`; }).join('')}
+      </tr>`).join('');
+    const table = `<div class="card adm-card">
+        <div class="adm-listhead"><h2 class="title-sm">👩‍🎓 Siswa</h2>
+          <form data-form="adm-search" class="adm-search" role="search"><label class="sr-only" for="adm-q">Cari siswa</label>
+            <input id="adm-q" name="q" type="search" placeholder="🔍 Cari nama / username" value="${esc(A.q)}" data-key="adm-q" autocomplete="off"></form></div>
+        <div class="tabs adm-sorts" role="group" aria-label="Urutkan">${ADM_SORTS.map((s) => `<button type="button" class="tab${s.id === sort.id ? ' on' : ''}" data-act="adm-sort" data-sort="${s.id}" data-key="adm-sort-${s.id}" aria-pressed="${s.id === sort.id}">${s.label}</button>`).join('')}</div>
+        ${A.err ? `<p class="form-err" role="alert">⚠️ ${esc(A.err)}</p>` : ''}
+        ${shown.length ? `<div class="adm-scroll" data-scroll="adm-list"><table class="adm-table adm-students">
+          <thead><tr><th scope="col">#</th><th scope="col">Siswa</th><th scope="col">Bintang /${MAX_TOTAL}</th><th scope="col">Saldo</th><th scope="col">Item</th><th scope="col">Terakhir main</th>
+          ${GAMES.map((g) => `<th scope="col" class="gh" title="${esc(g.title)} (maks ${g.maxStars})"><span aria-hidden="true">${g.icon}</span><span class="sr-only">${esc(g.title)}</span></th>`).join('')}</tr></thead>
+          <tbody>${rows}</tbody></table></div>
+          <p class="muted small adm-legend">Angka di kolom game = bintang terbaik siswa di game itu. <span class="gc full">penuh</span> <span class="gc part">sebagian</span> <span class="gc none">belum</span></p>`
+          : `<p class="muted adm-none">${students.length ? 'Tidak ada siswa yang cocok dengan pencarian.' : 'Belum ada siswa yang mendaftar.'}</p>`}
+      </div>`;
+    return `<section class="admin">${head}${stats}${table}${games}</section>`;
+  }
+
+  function levelChips(levels, g) {
+    let list = [];
+    if (Array.isArray(levels)) list = levels.map((v, i) => [String(i + 1), v]);
+    else if (levels && typeof levels === 'object') list = Object.keys(levels).map((k) => [k, levels[k]]);
+    if (!list.length) return '<p class="muted small">Belum ada level yang selesai.</p>';
+    return `<div class="lv-chips">${list.slice(0, 40).map(([k, v]) => {
+      const n = Math.max(0, Math.min(3, Math.floor(Number(v) || 0)));
+      return `<span class="lv s${n}" title="Level ${esc(k)}: ${n} bintang"><b>${esc(k.length > 10 ? k.slice(0, 9) + '…' : k)}</b>${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>`;
+    }).join('')}</div><p class="muted small">${list.filter(([, v]) => Number(v) > 0).length} dari ${g.levels} level punya bintang.</p>`;
+  }
+
+  function viewAdminDetail() {
+    const A = S.adm, p = adminSelected();
+    const back = '<a class="btn ghost tiny adm-back" href="#/admin">← Semua siswa</a>';
+    if (!A.list) return `<section class="admin">${back}<div class="card adm-empty"><p class="muted">${A.err ? '⚠️ ' + esc(A.err) : spinner + ' Memuat…'}</p></div></section>`;
+    if (!p) return `<section class="admin">${back}<div class="card adm-empty"><p>Akun <b>@${esc(S.route.arg)}</b> tidak ditemukan.</p></div></section>`;
+    const me = S.profile && p.id === S.profile.id;
+    const d = A.detailId === p.id ? A.detail : null;
+    const saves = d ? d.saves : [];
+    const gameCards = GAMES.map((g) => {
+      const sv = saves.find((x) => x.game === g.slug);
+      const v = pBest(p, g);
+      return `<div class="adm-game" style="--c:${g.color}">
+        <div class="ag-top"><span class="ag-ic" aria-hidden="true">${g.icon}</span><div><b>${esc(g.title)}</b><small>${sv ? 'terakhir ' + esc(ago(sv.at)) : 'belum dimainkan'}</small></div>
+          <span class="ag-stars ${starCls(v, g.maxStars)}">⭐ ${v}/${g.maxStars}</span></div>
+        <div class="bar"><i style="width:${pct(v, g.maxStars)}%"></i></div>
+        ${d ? (sv ? levelChips(sv.levels, g) : '') : ''}
+      </div>`;
+    }).join('');
+    const buys = d ? (d.purchases.length
+      ? `<ul class="adm-buys">${d.purchases.map((b) => { const it = ITEMS[b.item]; return `<li><span>${it ? thumb(W.normalizeAvatar(p.avatar), it, 34) : ''}</span><b>${esc(it ? it.name : b.item)}</b><small>⭐ ${b.price} · ${esc(dateStr(b.at))}</small></li>`; }).join('')}</ul>`
+      : '<p class="muted small">Belum membeli item.</p>') : '';
+    return `<section class="admin">
+      ${back}
+      <div class="adm-detail">
+        <div class="card adm-person">
+          ${W.renderAvatar(p.avatar, 120, { label: 'Avatar ' + p.display_name })}
+          <h1 class="hero-name">${esc(p.display_name)}${p.is_admin ? ' <span class="adm-badge">Admin</span>' : ''}</h1>
+          <p class="hero-user">@${esc(p.username)}</p>
+          <div class="stats">
+            <div class="stat"><b>⭐ ${p.earned}</b><span>Didapat</span></div>
+            <div class="stat"><b>${p.spent}</b><span>Dipakai</span></div>
+            <div class="stat"><b>${p.earned - p.spent}</b><span>Saldo</span></div>
+            <div class="stat"><b>${p.items}</b><span>Item</span></div>
+          </div>
+          <dl class="adm-facts">
+            <dt>Daftar</dt><dd>${esc(dateStr(p.created_at))}</dd>
+            <dt>Login terakhir</dt><dd>${esc(ago(p.last_sign_in))}</dd>
+            <dt>Main terakhir</dt><dd>${esc(ago(p.last_played))}</dd>
+            <dt>Progress total</dt><dd>${pct(p.earned, MAX_TOTAL)}% (${p.earned}/${MAX_TOTAL})</dd>
+          </dl>
+          ${!p.is_admin || me ? `<div class="adm-actions">
+            <button class="btn ghost wide" data-act="adm-pw" data-key="adm-pw" ${A.act ? 'disabled' : ''}>${A.act === 'pw' ? spinner : '🔑'} Reset password</button>
+            ${p.is_admin ? '' : `<button class="btn danger wide" data-act="adm-del" data-key="adm-del" ${A.act ? 'disabled' : ''}>${A.act === 'del' ? spinner : '🗑️'} Hapus akun</button>`}
+          </div>` : ''}
+        </div>
+        <div class="adm-side">
+          <div class="card adm-card"><h2 class="title-sm">🎮 Progress per game</h2>
+            ${A.detailErr ? `<p class="form-err" role="alert">⚠️ ${esc(A.detailErr)}</p>` : ''}
+            ${!d && A.detailBusy ? `<p class="muted small">${spinner} Memuat detail level…</p>` : ''}
+            <div class="adm-games-grid">${gameCards}</div></div>
+          <div class="card adm-card"><h2 class="title-sm">🛍️ Item yang dibeli</h2>${d ? buys : `<p class="muted small">${spinner} Memuat…</p>`}</div>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  // text typed into an admin modal input (modals only return the button value)
+  let admInput = '';
+  doc.addEventListener('input', (e) => { if (e.target && e.target.matches && e.target.matches('[data-adm-input]')) admInput = e.target.value; });
+  function newPassword() {
+    const abc = 'abcdefghjkmnpqrstuvwxyz', num = '23456789';
+    const r = (s) => s[Math.floor(Math.random() * s.length)];
+    return r(abc) + r(abc) + r(abc) + r(abc) + '-' + r(num) + r(num) + r(num) + r(num);
+  }
+  async function adminResetPassword() {
+    const p = adminSelected(), A = S.adm;
+    if (!p || A.act) return;
+    admInput = newPassword();
+    const v = await openModal({
+      icon: '🔑', title: 'Reset password @' + esc(p.username),
+      body: `<p>Password baru untuk <b>${esc(p.display_name)}</b>. Boleh diganti, minimal 6 karakter.</p>
+        <div class="field"><label for="adm-pw-in">Password baru</label><input id="adm-pw-in" class="adm-input" data-adm-input value="${esc(admInput)}" autocomplete="off" spellcheck="false"></div>
+        <p class="muted small">Catat dan berikan ke siswa. Siswa bisa langsung login dengan password ini.</p>`,
+      actions: [{ label: 'Batal', value: 'no', cls: 'ghost' }, { label: '🔑 Simpan password', value: 'yes', cls: 'primary' }],
+    });
+    if (v !== 'yes') return;
+    const pw = admInput.trim();
+    if (pw.length < 6) { Sound.error(); toast('Password minimal 6 karakter.', 'err'); return; }
+    A.act = 'pw'; render();
+    try {
+      const r = await Cloud.client.rpc('admin_set_password', { p_id: p.id, p_password: pw });
+      if (r.error) throw r.error;
+      Sound.coin();
+      openModal({ icon: '✅', title: 'Password diganti', body: `<p>Password baru <b>@${esc(p.username)}</b>:</p><p class="adm-newpw">${esc(pw)}</p><p class="muted small">Berikan ke siswa, lalu tutup jendela ini.</p>` });
+    } catch (e) { Sound.error(); toast(admErr(e), 'err'); }
+    A.act = ''; render();
+  }
+  async function adminDelete() {
+    const p = adminSelected(), A = S.adm;
+    if (!p || p.is_admin || A.act) return;
+    admInput = '';
+    const v = await openModal({
+      icon: '🗑️', title: 'Hapus akun @' + esc(p.username) + '?',
+      body: `<p>Akun <b>${esc(p.display_name)}</b> beserta <b>semua progres game, bintang, dan item</b>-nya akan dihapus permanen. Ini tidak bisa dibatalkan.</p>
+        <div class="field"><label for="adm-del-in">Ketik <b>${esc(p.username)}</b> untuk konfirmasi</label><input id="adm-del-in" class="adm-input" data-adm-input autocomplete="off" spellcheck="false"></div>`,
+      actions: [{ label: 'Batal', value: 'no', cls: 'ghost' }, { label: '🗑️ Hapus permanen', value: 'yes', cls: 'danger' }],
+    });
+    if (v !== 'yes') return;
+    if (admInput.trim().toLowerCase() !== p.username) { Sound.error(); toast('Username tidak cocok, akun tidak dihapus.', 'err'); return; }
+    A.act = 'del'; render();
+    try {
+      const r = await Cloud.client.rpc('admin_delete_player', { p_id: p.id });
+      if (r.error) throw r.error;
+      A.list = A.list.filter((x) => x.id !== p.id);
+      A.detail = null; A.detailId = null; A.act = '';
+      toast('Akun @' + p.username + ' dihapus.', 'ok');
+      location.hash = '#/admin';
+      return;
+    } catch (e) { Sound.error(); toast(admErr(e), 'err'); }
+    A.act = ''; render();
+  }
+  function adminCsv() {
+    const list = (S.adm.list || []).filter((p) => !p.is_admin).sort(ADM_SORTS[1].fn);
+    if (!list.length) return;
+    const cell = (v) => {
+      if (typeof v === 'number') return String(v);
+      let s = String(v == null ? '' : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;           // keep spreadsheet formulas out
+      return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const head = ['Username', 'Nama', 'Bintang didapat', 'Bintang dipakai', 'Saldo', 'Item dibeli', 'Progress %', 'Daftar', 'Terakhir main']
+      .concat(GAMES.map((g) => g.title + ' (maks ' + g.maxStars + ')'));
+    const rows = list.map((p) => [p.username, p.display_name, p.earned, p.spent, p.earned - p.spent, p.items, pct(p.earned, MAX_TOTAL), dateStr(p.created_at), p.last_played ? dateTimeStr(p.last_played) : '']
+      .concat(GAMES.map((g) => pBest(p, g))));
+    const csv = '﻿' + [head].concat(rows).map((r) => r.map(cell).join(';')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = doc.createElement('a');
+    a.href = url; a.download = 'english-arcade-nilai-' + new Date().toISOString().slice(0, 10) + '.csv';
+    doc.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    Sound.coin(); toast('CSV diunduh: ' + list.length + ' siswa', 'ok');
   }
 
   /* ================= render ================= */
@@ -511,7 +805,7 @@
     if (S.phase === 'boot') html = viewBoot();
     else if (S.phase === 'fatal') html = viewFatal();
     else if (S.phase === 'auth') html = viewAuth();
-    else html = ({ home: viewHome, wardrobe: viewWardrobe, shop: viewShop, profile: viewProfile }[S.route.name] || viewHome)();
+    else html = ({ home: viewHome, wardrobe: viewWardrobe, shop: viewShop, profile: viewProfile, admin: viewAdmin }[S.route.name] || viewHome)();
     view.innerHTML = html;
     doc.body.dataset.phase = S.phase;
     doc.body.dataset.route = S.phase === 'app' ? S.route.name : S.phase;
@@ -536,6 +830,8 @@
       a.classList.toggle('on', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    const adminNav = doc.querySelector('[data-nav="admin"]');
+    if (adminNav) adminNav.hidden = !S.isAdmin;
     const chip = $('#wallet-chip');
     if (chip) chip.innerHTML = '⭐ <b>' + fmt(balance()) + '</b>';
     const mute = $('#mute-btn');
@@ -742,6 +1038,8 @@
     S.wr = { slot: 'hair', base: null, draft: null, sel: null, busy: false, err: '' };
     S.shop = { slot: 'top', sel: null, busy: false, err: '' };
     S.prof = { busy: '', err: '', ok: '', name: null };
+    S.isAdmin = false;
+    S.adm = { list: null, busy: false, err: '', q: '', sort: 'stars', loadedAt: 0, detail: null, detailId: null, detailBusy: false, detailErr: '', act: '' };
     S.auth = { tab: 'login', busy: false, error: '', fieldErr: {}, f: { login: {}, register: {} }, showPw: false };
     miniKey = '';
   }
@@ -782,6 +1080,12 @@
     'sh-buy'() { if (S.shop.sel) buyItem(S.shop.sel, false); },
     'sh-wear'() { if (S.shop.sel) wearItem(S.shop.sel); },
     'logout'() { doLogout(); },
+    'adm-refresh'() { Sound.click(); adminLoad(true); },
+    'adm-sort'(el) { S.adm.sort = el.dataset.sort; Sound.tab(); render(); },
+    'adm-csv'() { adminCsv(); },
+    'adm-row'(el) { location.hash = '#/admin/' + encodeURIComponent(el.dataset.user); },
+    'adm-pw'() { adminResetPassword(); },
+    'adm-del'() { adminDelete(); },
   };
 
   const FORMS = {
@@ -810,6 +1114,7 @@
       try { await Cloud.signUp(u, v.password, d); A.busy = false; A.f.register = {}; Sound.buy(); await enterApp(true); }
       catch (e) { A.busy = false; A.error = e.message || 'Gagal mendaftar.'; Sound.error(); render(); }
     },
+    'adm-search'() { /* filtering happens while typing */ },
     async name() {
       const P = S.prof, d = String(P.name != null ? P.name : S.profile.display_name).trim().replace(/\s+/g, ' ');
       P.err = ''; P.ok = '';
@@ -847,6 +1152,7 @@
     if (!f || !el.name) return;
     const form = f.dataset.form;
     if (form === 'name') { S.prof.name = el.value; return; }
+    if (form === 'adm-search') { S.adm.q = el.value; render(); return; }
     if (el.name === 'username') {
       const clean = el.value.toLowerCase().replace(/\s+/g, '');
       if (clean !== el.value) { const p = el.selectionStart; el.value = clean; try { el.setSelectionRange(p, p); } catch (x) { /* ignore */ } }
@@ -884,7 +1190,7 @@
   setInterval(() => { if (S.phase === 'app' && S.route.name === 'home' && S.syncState === 'ok' && !doc.querySelector('#view :focus')) render(); }, 60000);
 
   // Small handle for debugging / node smoke tests.
-  W.ArcadeHub = { state: S, render, boot, saveWardrobe, buyItem, wearItem, refreshAll, thumb, views: { viewAuth, viewHome, viewWardrobe, viewShop, viewProfile, viewBoot, viewFatal } };
+  W.ArcadeHub = { state: S, render, boot, saveWardrobe, buyItem, wearItem, refreshAll, thumb, views: { viewAuth, viewHome, viewWardrobe, viewShop, viewProfile, viewAdmin, viewBoot, viewFatal } };
 
   boot();
 })();
