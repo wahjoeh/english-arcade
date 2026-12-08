@@ -1,0 +1,9 @@
+{
+  "rules": [
+    { "path": "pairs.if", "file": "worlds/", "voice": "f" },
+    { "path": "pairs.res", "file": "worlds/", "voice": "f" },
+    { "path": "reality.s", "file": "worlds/", "voice": "f" },
+    { "path": "echo.s", "file": "worlds/", "voice": "f" },
+    { "path": "vocab.*.ex", "file": "worlds/", "voice": "f" }
+  ]
+}

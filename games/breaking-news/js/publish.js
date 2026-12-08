@@ -65,10 +65,10 @@ const Publish = {
     setTimeout(() => {
       if (gone || !$('.tv-anchor')) return;
       $('.tv-anchor').classList.add('talk');
-      if (Save.data.settings.voice && 'speechSynthesis' in window) Voice.say(script, 0.95, () => setTimeout(done, 1200));
+      if (Voice.ok) Voice.say(script, 0.95, () => setTimeout(done, 1200));
       else setTimeout(done, 9000);
     }, 1600);
-    setTimeout(() => { if (!gone && !(Save.data.settings.voice && 'speechSynthesis' in window && speechSynthesis.speaking)) done(); }, 40000);
+    setTimeout(() => { if (!gone && !(Voice.ok && Voice.speaking())) done(); }, 40000);
   },
 
   /* ---------- newspaper ---------- */

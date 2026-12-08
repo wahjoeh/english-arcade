@@ -151,8 +151,11 @@ const Voice = {
       || vs.find((v) => /en-GB/i.test(v.lang)) || vs[0] || null;
   },
   say(text, { rate = 0.95, gender = 'f', onend = null } = {}) {
-    if (!('speechSynthesis' in window) || !Save.data.settings.voice) { if (onend) onend(); return false; }
-    speechSynthesis.cancel();
+    if (!Save.data.settings.voice) { if (onend) onend(); return false; }
+    this.stop();
+    // Kokoro clips first; the browser voice only for lines without clips (typed text…)
+    if (window.KVoice && KVoice.play(text, { gender, rate, onend })) return true;
+    if (!('speechSynthesis' in window)) { if (onend) onend(); return false; }
     const u = new SpeechSynthesisUtterance(Rich.plain(text).replace(/<[^>]+>/g, ''));
     const v = this.find(gender);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
@@ -161,8 +164,8 @@ const Voice = {
     speechSynthesis.speak(u);
     return true;
   },
-  stop() { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
-  get ok() { return 'speechSynthesis' in window && Save.data.settings.voice; },
+  stop() { if (window.KVoice) KVoice.stop(); if ('speechSynthesis' in window) speechSynthesis.cancel(); },
+  get ok() { return ('speechSynthesis' in window || !!(window.KVoice && Object.keys(KVoice.index()).length)) && Save.data.settings.voice; },
 };
 if ('speechSynthesis' in window) { Voice.load(); speechSynthesis.onvoiceschanged = () => Voice.load(); }
 

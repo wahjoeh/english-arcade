@@ -471,8 +471,8 @@ const UI = {
     if (ev.type === 'fiber') drawFiber($('ev-cv'), ev.clue.value);
     if (ev.type === 'footprint') drawPrint($('ev-cv'), ev.clue.value);
     if (ev.type === 'voicemail') {
-      $('vm-play').onclick = () => { Voice.speak(ev.speech, { force: true, rate: 0.88 }); $('vm-play').innerHTML = '↻ Play again'; if (!Voice.ok) $('vm-trans').click(); };
-      $('vm-trans').onclick = () => { if ($('vm-text').classList.contains('hidden')) { if (Voice.ok) this.penalty(10); $('vm-text').innerHTML = `<p>${ev.speech}</p>${tr(ev.speechId)}`; $('vm-text').classList.remove('hidden'); $('vm-trans').disabled = true; } };
+      $('vm-play').onclick = () => { Voice.speak(ev.speech, { force: true, rate: 0.88 }); $('vm-play').innerHTML = '↻ Play again'; if (!Voice.canSpeak(ev.speech)) $('vm-trans').click(); };
+      $('vm-trans').onclick = () => { if ($('vm-text').classList.contains('hidden')) { if (Voice.canSpeak(ev.speech)) this.penalty(10); $('vm-text').innerHTML = `<p>${ev.speech}</p>${tr(ev.speechId)}`; $('vm-text').classList.remove('hidden'); $('vm-trans').disabled = true; } };
     }
     let opts;
     if (ev.type === 'fiber') opts = answerOptions({ attr: 'coat', type: 'is', value: ev.clue.value });

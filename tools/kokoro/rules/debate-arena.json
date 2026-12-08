@@ -1,0 +1,10 @@
+{
+  "rules": [
+    { "path": "args.strike", "file": "motions/", "voice": "both" },
+    { "path": "args.hedge", "file": "motions/", "voice": "both" },
+    { "path": "args.reb", "file": "motions/", "voice": "both" },
+    { "path": "*.thesis", "file": "motions/", "voice": "both" },
+    { "path": "*.reit", "file": "motions/", "voice": "both" },
+    { "path": "*.hype", "file": "motions/", "voice": "both" }
+  ]
+}

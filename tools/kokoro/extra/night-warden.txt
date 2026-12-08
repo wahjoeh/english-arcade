@@ -1,0 +1,233 @@
+# Night Warden door codes: "The code is: <say>." is split into pieces at , and :
+The code is:
+zero
+one
+two
+three
+four
+five
+six
+seven
+eight
+nine
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+one o'clock
+five past one
+ten past one
+a quarter past one
+twenty past one
+half past one
+twenty to two
+a quarter to two
+ten to two
+five to two
+two o'clock
+five past two
+ten past two
+a quarter past two
+twenty past two
+half past two
+twenty to three
+a quarter to three
+ten to three
+five to three
+three o'clock
+five past three
+ten past three
+a quarter past three
+twenty past three
+half past three
+twenty to four
+a quarter to four
+ten to four
+five to four
+four o'clock
+five past four
+ten past four
+a quarter past four
+twenty past four
+half past four
+twenty to five
+a quarter to five
+ten to five
+five to five
+five o'clock
+five past five
+ten past five
+a quarter past five
+twenty past five
+half past five
+twenty to six
+a quarter to six
+ten to six
+five to six
+six o'clock
+five past six
+ten past six
+a quarter past six
+twenty past six
+half past six
+twenty to seven
+a quarter to seven
+ten to seven
+five to seven
+seven o'clock
+five past seven
+ten past seven
+a quarter past seven
+twenty past seven
+half past seven
+twenty to eight
+a quarter to eight
+ten to eight
+five to eight
+eight o'clock
+five past eight
+ten past eight
+a quarter past eight
+twenty past eight
+half past eight
+twenty to nine
+a quarter to nine
+ten to nine
+five to nine
+nine o'clock
+five past nine
+ten past nine
+a quarter past nine
+twenty past nine
+half past nine
+twenty to ten
+a quarter to ten
+ten to ten
+five to ten
+ten o'clock
+five past ten
+ten past ten
+a quarter past ten
+twenty past ten
+half past ten
+twenty to eleven
+a quarter to eleven
+ten to eleven
+five to eleven
+eleven o'clock
+five past eleven
+ten past eleven
+a quarter past eleven
+twenty past eleven
+half past eleven
+twenty to twelve
+a quarter to twelve
+ten to twelve
+five to twelve
+twelve o'clock
+five past twelve
+ten past twelve
+a quarter past twelve
+twenty past twelve
+half past twelve
+twenty to one
+a quarter to one
+ten to one
+five to one
+# listening lines of the committed (older) content.js
+He is tall.
+He has a red cap.
+I saw him in the yard.
+He wears glasses.
+The prisoner escaped.
+His shirt is green.
+He has a beard.
+Lock the door.
+He was hiding in the library.
+The guard is sleeping.

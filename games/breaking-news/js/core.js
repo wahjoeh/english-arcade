@@ -137,8 +137,11 @@ const Voice = {
       || vs.find((v) => /en-US/i.test(v.lang) && /google|aria|jenny|zira/i.test(v.name)) || vs[0] || null;
   },
   say(text, rate = 0.92, onend) {
-    if (!('speechSynthesis' in window) || !Save.data.settings.voice) { if (onend) onend(); return; }
-    speechSynthesis.cancel();
+    const tts = 'speechSynthesis' in window;
+    if ((!tts && !window.KVoice) || !Save.data.settings.voice) { if (onend) onend(); return; }
+    if (tts) speechSynthesis.cancel();
+    if (window.KVoice) { KVoice.stop(); if (KVoice.play(text, { gender: 'f', rate, onend })) return; }
+    if (!tts) { if (onend) onend(); return; }
     if (!this.voice) this.pickVoice();
     const u = new SpeechSynthesisUtterance(String(text).replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, '$1').replace(/<[^>]+>/g, ''));
     if (this.voice) u.voice = this.voice;
@@ -146,7 +149,9 @@ const Voice = {
     if (onend) { u.onend = onend; u.onerror = onend; }
     speechSynthesis.speak(u);
   },
-  stop() { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
+  stop() { if ('speechSynthesis' in window) speechSynthesis.cancel(); if (window.KVoice) KVoice.stop(); },
+  speaking() { return !!((window.KVoice && KVoice.cur) || ('speechSynthesis' in window && speechSynthesis.speaking)); },
+  get ok() { return !!Save.data.settings.voice && ('speechSynthesis' in window || !!window.KVoice); },
 };
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => Voice.pickVoice();
 

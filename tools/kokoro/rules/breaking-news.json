@@ -1,0 +1,15 @@
+{
+  "rules": [
+    { "path": "tip.t", "voice": "f" },
+    { "path": "TIP_POOL.t", "voice": "f" },
+    { "path": "brief.t", "voice": "f" },
+    { "path": "greet.t", "file": "stories/", "voice": "f" },
+    { "path": "qs.r", "file": "stories/", "voice": "f" },
+    { "path": "docs.*.body", "file": "stories/", "voice": "f" },
+    { "path": "lead.model", "file": "stories/", "voice": "f" },
+    { "path": "vocab.*.w", "voice": "f" },
+    { "path": "vocab.*.ex", "voice": "f" },
+    { "path": "GLOSSARY.*.w", "voice": "f" }
+  ],
+  "vocabOwners": []
+}

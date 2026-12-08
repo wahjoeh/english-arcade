@@ -4,3 +4,4 @@ node_modules/
 .vercel
 *.log
 TEST-ACCOUNTS.local.md
+tools/kokoro/jobs/

@@ -161,10 +161,14 @@ const Voice = {
     return vs.find((v) => want.test(v.name) && !(gender === 'm' ? /female/i.test(v.name) : false))
       || vs.find((v) => /en-GB/i.test(v.lang)) || vs[0] || null;
   },
-  get ok() { return typeof window !== 'undefined' && 'speechSynthesis' in window && Save.data.settings.voice; },
+  get ok() { return typeof window !== 'undefined' && ('speechSynthesis' in window || !!window.KVoice) && Save.data.settings.voice; },
   say(text, { rate = 0.95, gender = 'f', onend = null } = {}) {
     if (!this.ok) { if (onend) onend(); return false; }
-    speechSynthesis.cancel();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    // Pre-made Kokoro voice clips first; the browser voice only for lines without a clip.
+    if (window.KVoice && KVoice.play(text, { gender, rate, onend })) return true;
+    if (window.KVoice) KVoice.stop();
+    if (!('speechSynthesis' in window)) { if (onend) onend(); return false; }
     const u = new SpeechSynthesisUtterance(Rich.plain(text).replace(/<[^>]+>/g, ''));
     const v = this.find(gender);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
@@ -173,7 +177,10 @@ const Voice = {
     speechSynthesis.speak(u);
     return true;
   },
-  stop() { if (typeof window !== 'undefined' && 'speechSynthesis' in window) speechSynthesis.cancel(); },
+  stop() {
+    if (typeof window !== 'undefined' && window.KVoice) KVoice.stop();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) speechSynthesis.cancel();
+  },
 };
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) { Voice.load(); speechSynthesis.onvoiceschanged = () => Voice.load(); }
 

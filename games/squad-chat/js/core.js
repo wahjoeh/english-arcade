@@ -162,11 +162,20 @@ const Voice = {
     return vs.find((v) => want.test(v.name) && !(gender === 'm' && /female/i.test(v.name)))
       || vs.find((v) => /en-GB/i.test(v.lang)) || vs[0] || null;
   },
-  get ok() { return 'speechSynthesis' in window && !!Save.data.settings.voice; },
+  get ok() { return ('speechSynthesis' in window || !!window.KVoice) && !!Save.data.settings.voice; },
+  // onend of the Kokoro clip still playing: fired on stop / next line, as speechSynthesis.cancel() does
+  _kend: null,
+  _endClip() { const f = this._kend; this._kend = null; if (window.KVoice) KVoice.stop(); if (f) f(); },
   say(text, { rate = 0.95, gender = 'f', pitch = 1, onend = null } = {}) {
     if (!this.ok || AUTO.on) { if (onend) onend(); return false; }
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(Rich.plain(text).replace(/<[^>]+>/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ''));
+    this._endClip();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    const clean = Rich.plain(text).replace(/<[^>]+>/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
+    let fired = false;
+    const end = () => { if (fired) return; fired = true; if (this._kend === end) this._kend = null; if (onend) onend(); };
+    if (window.KVoice && KVoice.play(clean, { gender, rate, onend: end })) { this._kend = end; return true; }
+    if (!('speechSynthesis' in window)) { if (onend) onend(); return false; }
+    const u = new SpeechSynthesisUtterance(clean);
     const v = this.find(gender);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
     u.rate = rate; u.pitch = pitch;
@@ -174,7 +183,7 @@ const Voice = {
     speechSynthesis.speak(u);
     return true;
   },
-  stop() { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
+  stop() { this._endClip(); if ('speechSynthesis' in window) speechSynthesis.cancel(); },
 };
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) { Voice.load(); speechSynthesis.onvoiceschanged = () => Voice.load(); }
 

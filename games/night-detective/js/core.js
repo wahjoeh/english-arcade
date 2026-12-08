@@ -105,6 +105,7 @@ const Sound = {
     this.startRain();
   },
   applySettings() {
+    if (!Save.data.settings.voice) Voice.stop();
     if (!this.ctx) return;
     const s = Save.data.settings;
     this.sfx.gain.value = s.sound ? 1 : 0;
@@ -287,7 +288,13 @@ const Voice = {
     this.voice = vs.find((v) => /^en[-_]US/i.test(v.lang)) || vs.find((v) => /^en/i.test(v.lang)) || null;
   },
   speak(text, opts = {}) {
-    if (!this.ok || (!opts.force && !Save.data.settings.voice)) return;
+    if (!opts.force && !Save.data.settings.voice) return;
+    // pre-generated Kokoro clips first (single female voice); browser voice for lines without clips
+    if (window.KVoice) {
+      if (this.ok) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+      if (KVoice.play(text, { gender: 'f', rate: opts.rate || 0.92, onend: opts.onend })) return;
+    }
+    if (!this.ok) return;
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(stripTags(text).replace(/_{2,}/g, 'blank'));
@@ -300,6 +307,11 @@ const Voice = {
       speechSynthesis.speak(u);
     } catch (e) { /* ignore */ }
   },
-  stop() { if (this.ok) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } },
+  stop() {
+    if (window.KVoice) KVoice.stop();
+    if (this.ok) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+  },
+  // can this line be heard (clip or browser voice)?
+  canSpeak(text) { return this.ok || !!(window.KVoice && KVoice.has(text, 'f')); },
 };
 if (Voice.ok) { Voice.pickVoice(); speechSynthesis.onvoiceschanged = () => Voice.pickVoice(); }

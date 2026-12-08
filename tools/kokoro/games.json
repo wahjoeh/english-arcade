@@ -1,0 +1,12 @@
+{
+  "night-warden": { "src": "Prison Break" },
+  "night-detective": { "src": "Night Detective" },
+  "breaking-news": { "src": "Breaking News" },
+  "career-quest": { "src": "Career Quest", "gendered": true },
+  "debate-arena": { "src": "Debate Arena", "gendered": true },
+  "recipe-rush": { "src": "Recipe Rush", "gendered": true },
+  "throwback": { "src": "Throwback", "gendered": true },
+  "squad-chat": { "src": "Squad Chat", "gendered": true },
+  "if-deck": { "src": "If Deck" },
+  "pigeon-post": { "src": "Pigeon Post", "gendered": true }
+}

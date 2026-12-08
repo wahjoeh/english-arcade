@@ -1,0 +1,8 @@
+{
+  "rules": [
+    { "path": "voice.t", "file": "memories/", "voice": "auto" },
+    { "path": "ori.t", "file": "memories/", "voice": "f" },
+    { "path": "events.t", "file": "memories/", "voice": "f" },
+    { "path": "reo.t", "file": "memories/", "voice": "f" }
+  ]
+}

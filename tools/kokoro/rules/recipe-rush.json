@@ -1,0 +1,6 @@
+{
+  "rules": [
+    { "path": "customer.order", "voice": "auto" },
+    { "path": "steps.t", "voice": "both" }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "rules": [
+    { "path": "EXHIBITS.text", "file": "exhibits.js", "voice": "f" }
+  ],
+  "vocabOwners": []
+}

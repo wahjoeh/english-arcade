@@ -1,0 +1,6 @@
+{
+  "rules": [
+    { "path": "LISTEN", "file": "content.js", "voice": "f" }
+  ],
+  "vocabOwners": []
+}
