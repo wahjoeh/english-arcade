@@ -287,22 +287,25 @@ const Voice = {
     for (const p of pref) { const v = vs.find((x) => x.name.includes(p)); if (v) { this.voice = v; return; } }
     this.voice = vs.find((v) => /^en[-_]US/i.test(v.lang)) || vs.find((v) => /^en/i.test(v.lang)) || null;
   },
+  // an English male system voice, if the device has one
+  male() { return speechSynthesis.getVoices().find((x) => /^en/i.test(x.lang) && /(male|ryan|george|david|guy|mark|daniel|thomas|james|alex|fred)/i.test(x.name) && !/female/i.test(x.name)) || null; },
   speak(text, opts = {}) {
     if (!opts.force && !Save.data.settings.voice) return;
-    // pre-generated Kokoro clips first (single female voice); browser voice for lines without clips
+    // pre-generated Kokoro clips first (opts.gender: speaker's voice, default female); browser voice for lines without clips
     if (window.KVoice) {
       if (this.ok) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
-      if (KVoice.play(text, { gender: 'f', rate: opts.rate || 0.92, onend: opts.onend })) return;
+      if (KVoice.play(text, { gender: opts.gender === 'm' ? 'm' : 'f', rate: opts.rate || 0.92, onend: opts.onend })) return;
     }
     if (!this.ok) return;
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(stripTags(text).replace(/_{2,}/g, 'blank'));
       if (!this.voice) this.pickVoice();
-      if (this.voice) u.voice = this.voice;
-      u.lang = (this.voice && this.voice.lang) || 'en-US';
+      const v = (opts.gender === 'm' && this.male()) || this.voice;
+      if (v) u.voice = v;
+      u.lang = (v && v.lang) || 'en-US';
       u.rate = opts.rate || 0.92;
-      u.pitch = opts.pitch || 1;
+      u.pitch = opts.pitch || (opts.gender === 'm' && v === this.voice ? 0.8 : 1);
       if (opts.onend) u.onend = opts.onend;
       speechSynthesis.speak(u);
     } catch (e) { /* ignore */ }

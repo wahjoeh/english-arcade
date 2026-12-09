@@ -50,5 +50,15 @@ for (const s of STORIES) {
     out.push('[f] ' + (reported ? A.opts[A.a] : line.replace('___', A.opts[A.a])));
   }
 }
+// male interview sources (no look.fem): greeting and every answer in the male voice too
+for (const s of STORIES) {
+  const male = Object.values(s.sources).filter((p) => !(p.look && p.look.fem));
+  if (!male.length) continue;
+  out.push('# ' + s.id + ': male sources');
+  for (const p of male) {
+    if (p.greet && p.greet.t) out.push('[m] ' + p.greet.t);
+    (p.qs || []).forEach((q) => { if (q.r) out.push('[m] ' + q.r); });
+  }
+}
 fs.writeFileSync(path.join(__dirname, 'breaking-news.txt'), out.join('\n') + '\n');
 console.log('breaking-news.txt:', out.filter((l) => !l.startsWith('#')).length, 'lines');

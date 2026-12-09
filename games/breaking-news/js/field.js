@@ -172,13 +172,16 @@ const Field = {
 };
 
 /* ---------------- interviews ---------------- */
+// voice of an interview source: female only when the portrait is female
+const srcG = (p) => (p.look && p.look.fem ? 'f' : 'm');
+
 const Interview = {
   open(k) {
     const s = G.story, p = s.sources[k], T = SOURCE_TYPES[p.type];
     const c = UI.modal(`<div class="iv">
       <div class="iv-head"><div class="iv-face">${avatar(p.look, { bg: '#efe3c8' })}</div>
         <div><h3>${esc(p.name)}</h3><div class="sub">${esc(p.role)}</div><span class="tag t-${p.type}">${T.icon} ${T.name} · ${esc(T.id)}</span></div></div>
-      <div class="bubble">${UI.en(p.greet.t, p.greet.tr)} ${UI.say(p.greet.t)}</div>
+      <div class="bubble">${UI.en(p.greet.t, p.greet.tr)} ${UI.say(p.greet.t, srcG(p))}</div>
       <div class="iv-help">Choose a question. Complete it with the right question word. Each question takes <b>${COST.question} min</b>.</div>
       <div class="qs"></div></div>`, { cls: 'wide', onClose: () => { if (G.phase === 'field') { Field.panel(); Field.refreshPins(); } } });
     Interview.list(k, c);
@@ -190,7 +193,7 @@ const Interview = {
       const done = G.asked[k] && G.asked[k][i];
       const d = document.createElement('div'); d.className = 'q' + (done ? ' done' : '');
       const filled = q.q.replace('___', `<u>${done ? esc(q.opts[q.a]) : '_____'}</u>`);
-      d.innerHTML = `<div class="q-text">❓ ${done ? filled : filled}</div>` + (done ? `<div class="reply">${UI.en(q.r, q.tr)} ${UI.say(q.r)}${q.clue ? '<span class="got">📌 fact</span>' : ''}${q.waste ? '<span class="got waste">✗ not useful</span>' : ''}</div>` : `<div class="opts hidden"></div>`);
+      d.innerHTML = `<div class="q-text">❓ ${done ? filled : filled}</div>` + (done ? `<div class="reply">${UI.en(q.r, q.tr)} ${UI.say(q.r, srcG(p))}${q.clue ? '<span class="got">📌 fact</span>' : ''}${q.waste ? '<span class="got waste">✗ not useful</span>' : ''}</div>` : `<div class="opts hidden"></div>`);
       box.appendChild(d);
       if (done) return;
       const opts = $('.opts', d);
@@ -224,7 +227,7 @@ const Interview = {
     Interview.list(k, c);
     const rows = $$('.q', c); const r = rows[i];
     const rep = $('.reply .en', r); typeIn(rep);
-    if (Save.data.settings.voice) Voice.say(q.r);
+    if (Save.data.settings.voice) Voice.say(q.r, undefined, undefined, srcG(G.story.sources[k]));
     r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     if (q.clue) Field.addClue(q.clue, k);
     if (q.waste) UI.toast('😅 That question did not help your story.', 'bad');

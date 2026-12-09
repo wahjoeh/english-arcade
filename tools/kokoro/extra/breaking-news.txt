@@ -106,3 +106,79 @@
 [f] “We wanted to show that trash can become something useful,” said Nadia Putri, the team captain.
 [f] “Sorti made only two mistakes. No other robot came close,” explained Dr. Hendra Gunawan, one of the judges.
 [f] Principal Ratna Dewi told The Harapan Herald, “These students showed that a small school can compete with the best in Asia.”
+# blackout: male sources
+[m] I was on the night shift when it happened. Honestly, I still can't believe it was a monkey!
+[m] At 18:40 exactly. I heard a loud bang and saw a blue flash. Then every light in the control room went dark. We got the power back at 22:45.
+[m] It climbed the big mango tree next to the fence and jumped down into the yard. We had seen monkeys in that tree many times before, but none ever came inside.
+[m] Yes! It grabbed the top of [[Transformer|transformer]] 2. There were sparks everywhere — a [[short circuit|shortcircuit]]. The poor animal fell to the ground, but it was still alive.
+[m] Right here, at the PLN [[substation]] on Jalan Raya Timur, in east Kota Harapan. This substation sends power to the whole eastern side of the city.
+[m] Good morning. I speak for RSUD Kota Harapan. First, the good news: all our patients are safe.
+[m] Yes, at 18:40. But our backup [[generators|generator]] started within ten seconds, so all the machines kept working.
+[m] For about four hours. The main power came back at 22:45, and then we switched back to the normal supply.
+[m] No. Nobody was hurt. One operation was running at the time, and it continued without any problem.
+# ferry: male sources
+[m] I have not slept since yesterday, but it was a good night. Everybody came home. Go ahead, ask.
+[m] One hundred and twenty-six passengers and nine crew members, so one hundred and thirty-five people. We rescued every single one of them.
+[m] Local fishermen found the ferry first, at about half past midnight. They guided our rescue ship, KN SAR Arjuna, to it. Then we [[towed|tow]] the ferry back to the harbour.
+[m] No. Nobody is [[missing]] and nobody died. The ferry lost its engine and drifted, but every person was rescued alive. That post about forty missing people is a [[hoax]].
+[m] About five hours. The engine stopped at around 7.40 on Saturday evening, and the fishermen reached it at about 12.30. It was back in the harbour at 3.10 this morning.
+[m] I am the harbour master. My office checked the ferry as soon as it arrived. I will tell you what we found.
+[m] Our first [[inspection]] found a broken fuel [[pump]]. No fuel could reach the engine, so it stopped. In the storm, the crew could not steer the ferry.
+[m] No. The Water Police tested him at half past three this morning, and the result was negative. That rumour is unfair to a man who kept 135 people calm.
+[m] In Harapan Bay, about twelve kilometres south of this harbour. It was on its way to Karang Island.
+[m] Not ours! The ship in that photo has a red [[hull]]. The Bahari Jaya is white and blue. I think the photo is from an old accident somewhere else.
+[m] Ah, a reporter. Sit, sit. My hands are still shaking a little. It was a long night on the water.
+[m] We were coming home from fishing when we saw a red [[flare]] in the dark. Eight of our boats went towards it and found the ferry. All its lights were off.
+[m] Terrible! The waves were three metres high and it was raining hard. We stayed next to the ferry with our lamps until the Basarnas ship arrived.
+[m] About twelve kilometres south of the harbour, in the middle of Harapan Bay. The wind had pushed it east, away from Karang Island.
+[m] Mostly tuna and squid. Why? Are you writing about fish now?
+# fire: male sources
+[m] I have not slept all night. The fire is out now, so I can answer a few questions.
+[m] A big fire hit the market before dawn. The [[blaze]] destroyed 35 kiosks. Thank God, no one was killed.
+[m] We sent eight fire trucks and forty [[firefighters|firefighter]]. Our firefighters fought the fire for about three hours. It was [[extinguished|extinguish]] at 6:30.
+[m] One of my firefighters got minor burns on his arm. He was treated at Harapan Hospital, and he is fine now.
+[m] Block C, the clothes section of Pasar Lama. The kiosks there were full of [[flammable]] clothes, so the fire spread very fast.
+[m] I saw everything. My hands are still shaking. What do you want to ask?
+[m] At about half past three in the morning. I was on patrol when I saw sparks and thick smoke above kiosk C-12.
+[m] I ran to my post and called the fire department at 3:40. I was the only [[eyewitness]]. The market was empty at that time.
+[m] Every night! Three cups. It keeps me awake. But why do you want to know about my coffee?
+[m] No. Nobody was there. The sparks came from the electric cable at kiosk C-12. I saw no strangers that night.
+[m] This is a very sad day for Pasar Lama. I am the market manager. Please, ask.
+[m] Thirty-five kiosks, all in Block C. Pasar Lama has 420 kiosks, so most of the market is safe. It was not one hundred, like the post on social media says!
+[m] No! There is no plan for a mall. The city owns this market, and we are going to repair Block C. Please do not believe messages without a source.
+[m] From next Monday, they can sell in temporary tents in the parking area. We want them back in business before the holiday season.
+[m] Yes. The city will give money to each of the 35 [[traders|trader]] who lost their kiosks, so they can buy new stock. They are the real victims of this fire.
+# flood: male sources
+[m] You came! Look at my house, the mud is everywhere. Ask me anything.
+[m] At about two in the morning. I woke up because my floor was wet. In ten minutes, the water was up to my knees!
+[m] Right here in Sukamaju Village, on the bank of the Cikaret River. We are the closest houses to the water.
+[m] Ha! My chickens climbed onto the roof. They are all fine, thank God.
+[m] Persib, of course! But... why are you asking me that today?
+[m] I am Hartono, the village head. I have been awake all night. Please, be quick.
+[m] Fifty-eight families. That is about two hundred residents. All of them are here at the mosque now.
+[m] No. Thank God there were no casualties. We moved everyone to the mosque by four o'clock. Nobody was hurt.
+[m] The rescuers from BPBD used rubber boats. Some young men also helped carry the old people.
+[m] Hello. I study the weather at BMKG. What would you like to know about last night?
+[m] The rainfall was extreme: 152 millimetres in only six hours. The river could not hold that much water in such a short time.
+[m] Dam? There is no dam on the Cikaret River! That story on social media is simply not true.
+[m] We expect more heavy rain on Tuesday. Residents near the river should stay alert.
+# leopard: male sources
+[m] Hi! Sorry, my boots are still muddy. I walked six kilometres this morning. You want to hear about the leopards?
+[m] Near Curug Sunyi waterfall, in the eastern forest. Animals go there to drink. I check all thirty cameras in the park every two weeks.
+[m] At 11.42 on Tuesday night. Leopards usually hunt at night. I only saw the [[footage]] on Thursday morning, when I collected the memory card.
+[m] It has a motion sensor. When an animal walks past, the camera starts recording automatically, even in the dark. Nobody has to be there.
+[m] A mother leopard and two small [[cubs|cub]], maybe three months old. The cubs were playing behind their mother. I almost cried!
+[m] Ah, the leopard story! I have watched the video twenty times already. Please, sit down.
+[m] This [[sighting]] shows the first leopard cubs on Mount Sunyi in ten years. The Javan leopard is [[endangered]]: fewer than 350 are left in the wild. Cubs mean that the leopards are [[breeding|breed]] here, not just passing through.
+[m] Because their [[habitat]] has recovered. Since illegal logging was stopped in 2016, the forest has grown back, and now there are many deer and wild boar. Leopards need that [[prey]] to feed their young.
+[m] We think there are about twelve adults. With these two cubs, the number is slowly growing. That is great news for Indonesian [[wildlife]].
+[m] Very rarely. Leopards are shy and they avoid people. That "attack" video is not from here. I checked it: it was filmed in another country in 2019.
+# robots: male sources
+[m] Welcome to our Robotics Club room! I am the team's coach. Please, ask your questions.
+[m] They built it in four months, from [[recycled]] parts. The motor came from an old printer, and the belt is a bicycle chain. As their [[coach]], I only gave advice. I never touched the tools.
+[m] Sorti sorted 98 out of 100 pieces of trash correctly in the final. That was the best score of all 24 teams.
+[m] At four o'clock on Saturday afternoon, right after the final round. The students cried and hugged each other.
+[m] Hello. I teach robotics here, and I was one of the five judges in Singapore. How can I help?
+[m] Its [[accuracy]] was the best. In the final, Sorti [[sorted|sort]] 98 out of 100 pieces of trash correctly. Sorti made only two mistakes. No other robot came close.
+[m] No. Teachers cannot touch the robots during the competition. The [[judges|judge]] also asked every student to explain the parts and the code. These four students know every screw of Sorti.
+[m] Singapore. The final was at the Marina Expo Hall on Saturday afternoon.

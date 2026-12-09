@@ -503,7 +503,7 @@ const Drama = {
     $('sd-say').innerHTML = line[0]; $('sd-say-tr').innerHTML = line[1] || '';
     const bub = document.querySelector('.sd-bubble'); if (bub) { bub.style.animation = 'none'; void bub.offsetWidth; bub.style.animation = ''; }
     if (mood) this.sdMood(mood);
-    if (Save.data.settings.voice) Voice.speak(line[0]);
+    if (Save.data.settings.voice) Voice.speak(line[0], { gender: G.cs.sd.p.gender });
   },
   sdRound() {
     const sd = G.cs.sd, r = sd.rounds[sd.round];

@@ -467,6 +467,7 @@ function buildDocument(ev, c, lv, item, accomplice) {
   } else if (ev.type === 'voicemail') {
     ev.genre = 'Voicemail (listening)';
     ev.speech = `Hi, it's me. Listen carefully. ${stripTags(en)} We meet at nine forty, near the ${pick(['piano', 'fountain', 'big statue', 'buffet'])}. Don't call me back.`;
+    ev.voiceG = c.attr === 'gender' ? (c.type === 'not' ? (c.value === 'm' ? 'f' : 'm') : c.value) : 'f';
     ev.speechId = `Hai, ini aku. Dengarkan baik-baik. ${stripTags(id)} Kita bertemu jam 21.40. Jangan telepon balik.`;
   } else if (ev.type === 'ink') {
     ev.genre = 'Invisible ink note';

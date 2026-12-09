@@ -136,16 +136,19 @@ const Voice = {
     this.voice = vs.find((v) => /en-GB/i.test(v.lang) && /female|libby|sonia|hazel|google uk english female/i.test(v.name))
       || vs.find((v) => /en-US/i.test(v.lang) && /google|aria|jenny|zira/i.test(v.name)) || vs[0] || null;
   },
-  say(text, rate = 0.92, onend) {
+  say(text, rate = 0.92, onend, gender = 'f') {
     const tts = 'speechSynthesis' in window;
     if ((!tts && !window.KVoice) || !Save.data.settings.voice) { if (onend) onend(); return; }
     if (tts) speechSynthesis.cancel();
-    if (window.KVoice) { KVoice.stop(); if (KVoice.play(text, { gender: 'f', rate, onend })) return; }
+    if (window.KVoice) { KVoice.stop(); if (KVoice.play(text, { gender, rate, onend })) return; }
     if (!tts) { if (onend) onend(); return; }
     if (!this.voice) this.pickVoice();
     const u = new SpeechSynthesisUtterance(String(text).replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, '$1').replace(/<[^>]+>/g, ''));
-    if (this.voice) u.voice = this.voice;
-    u.lang = this.voice ? this.voice.lang : 'en-GB'; u.rate = rate;
+    const male = gender === 'm' ? speechSynthesis.getVoices().find((x) => /^en/i.test(x.lang) && /(male|ryan|george|david|guy|mark|daniel|thomas|james|alex|fred)/i.test(x.name) && !/female/i.test(x.name)) : null;
+    const v = male || this.voice;
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : 'en-GB'; u.rate = rate;
+    if (gender === 'm' && !male) u.pitch = 0.8;
     if (onend) { u.onend = onend; u.onerror = onend; }
     speechSynthesis.speak(u);
   },

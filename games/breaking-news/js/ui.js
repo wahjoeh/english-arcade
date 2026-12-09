@@ -41,7 +41,7 @@ const UI = {
   en(text, tr, cls = '') {
     return `<div class="en ${cls}">${Rich.html(text)}</div>` + (tr ? `<div class="tr">${esc(tr)}</div>` : '');
   },
-  say(text) { return `<button class="say" data-say="${esc(Rich.plain(text))}" title="Listen">🔊</button>`; },
+  say(text, g) { return `<button class="say" data-say="${esc(Rich.plain(text))}"${g ? ` data-g="${g}"` : ''} title="Listen">🔊</button>`; },
   floatXP(n, x, y) {
     const f = document.createElement('div'); f.className = 'float-xp'; f.textContent = '+' + n + ' XP';
     f.style.left = (x == null ? window.innerWidth / 2 : x) + 'px'; f.style.top = (y == null ? window.innerHeight / 2 : y) + 'px';
@@ -58,7 +58,7 @@ const UI = {
 document.addEventListener('click', (e) => {
   Sound.init();
   const say = e.target.closest('[data-say]');
-  if (say) { e.stopPropagation(); Voice.say(say.dataset.say); return; }
+  if (say) { e.stopPropagation(); Voice.say(say.dataset.say, undefined, undefined, say.dataset.g || 'f'); return; }
   const vw = e.target.closest('.vw');
   if (vw) { e.stopPropagation(); Vocab.pop(vw); return; }
   if (!e.target.closest('#vw-pop')) $('#vw-pop').classList.add('hidden');

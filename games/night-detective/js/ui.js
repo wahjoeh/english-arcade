@@ -42,7 +42,7 @@ const UI = {
     $('btn-pause').onclick = () => this.pause();
     $('dlg-next').onclick = () => this.advance();
     $('dlg-tr').onclick = () => this.toggleTr();
-    $('dlg-say').onclick = () => { if (this.dlg && this.dlg.line) Voice.speak(this.dlg.line.en, { force: true }); };
+    $('dlg-say').onclick = () => { if (this.dlg && this.dlg.line) Voice.speak(this.dlg.line.en, { force: true, gender: this.dlg.npc.p.gender }); };
     $('dialogue').addEventListener('click', (e) => { if (e.target.closest('button, .challenge, input, select')) return; this.advance(); });
     document.addEventListener('pointerdown', () => Sound.init(), { once: false });
     this.title();
@@ -319,7 +319,7 @@ const UI = {
       t.innerHTML = cutHtml(html, n);
       if (n >= plain.length) this.finishTyping();
     }, 18);
-    if (speak !== false && Save.data.settings.voice) Voice.speak(html);
+    if (speak !== false && Save.data.settings.voice) Voice.speak(html, { gender: d.npc.p.gender });
   },
   finishTyping() {
     const d = this.dlg; if (!d) return;
@@ -471,7 +471,7 @@ const UI = {
     if (ev.type === 'fiber') drawFiber($('ev-cv'), ev.clue.value);
     if (ev.type === 'footprint') drawPrint($('ev-cv'), ev.clue.value);
     if (ev.type === 'voicemail') {
-      $('vm-play').onclick = () => { Voice.speak(ev.speech, { force: true, rate: 0.88 }); $('vm-play').innerHTML = '↻ Play again'; if (!Voice.canSpeak(ev.speech)) $('vm-trans').click(); };
+      $('vm-play').onclick = () => { Voice.speak(ev.speech, { force: true, rate: 0.88, gender: ev.voiceG }); $('vm-play').innerHTML = '↻ Play again'; if (!Voice.canSpeak(ev.speech)) $('vm-trans').click(); };
       $('vm-trans').onclick = () => { if ($('vm-text').classList.contains('hidden')) { if (Voice.canSpeak(ev.speech)) this.penalty(10); $('vm-text').innerHTML = `<p>${ev.speech}</p>${tr(ev.speechId)}`; $('vm-text').classList.remove('hidden'); $('vm-trans').disabled = true; } };
     }
     let opts;
