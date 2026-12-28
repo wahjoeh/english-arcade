@@ -245,8 +245,8 @@
 [f] More students would eat there were the canteen cheaper.
 [f] Were I a millionaire, I would build a free library in every village.
 [f] I would build a free library in every village were I a millionaire.
-[f] Were we to win the lottery, we would travel around Indonesia.
-[f] We would travel around Indonesia were we to win the lottery.
+[f] Were we to win the grand prize, we would travel around Indonesia.
+[f] We would travel around Indonesia were we to win the grand prize.
 [f] Should you need any help, please contact the OSIS office.
 [f] Please contact the OSIS office should you need any help.
 [f] Should it rain tomorrow, the ceremony will be held in the hall.

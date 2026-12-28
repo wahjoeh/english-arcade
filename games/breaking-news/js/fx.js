@@ -44,21 +44,6 @@ const FX = {
     return s + `</g><g fill="${lit}">${win}</g></svg>`;
   },
 
-  /* decoration layers for a location "scene" card, by sky type */
-  sceneDeco(sky, seed = 3) {
-    const c = { day: '#5e7d63', night: '#0b1126', storm: '#3a4250', indoor: '#5a4130', dawn: '#6e4a3a', sea: '#26465f' }[sky] || '#33415c';
-    const lit = sky === 'day' ? 'rgba(255,255,255,.35)' : '#ffd66b';
-    let h = '';
-    if (sky === 'day') h += '<i class="sd-sun"></i><i class="sd-cloud c1"></i><i class="sd-cloud c2"></i>';
-    if (sky === 'dawn') h += '<i class="sd-sun dawn"></i><i class="sd-cloud c1"></i>';
-    if (sky === 'night') h += '<i class="sd-moon"></i><i class="sd-stars"></i>';
-    if (sky === 'storm') h += '<i class="sd-cloud dark c1"></i><i class="sd-cloud dark c2"></i><i class="sd-rain"></i><i class="sd-bolt"></i>';
-    if (sky === 'sea') h += '<i class="sd-cloud c2"></i><i class="sd-waves"></i>';
-    if (sky === 'indoor') h += '<i class="sd-lamp"></i><i class="sd-window"></i>';
-    if (sky !== 'sea' && sky !== 'indoor') h += `<div class="sd-city">${FX.skyline(seed, { color: c, lit, height: 80, density: sky === 'day' ? 0.12 : 0.3 })}</div>`;
-    return `<div class="sd">${h}</div>`;
-  },
-
   layer() {
     let l = $('#fx');
     if (!l) { l = document.createElement('div'); l.id = 'fx'; document.body.appendChild(l); }

@@ -22,11 +22,11 @@
 
 # ===== witness testimony (templateFor / selfClue) =====
 [both] The thief was quite short. Shorter than most of the guests.
-[both] The thief was shorter than me.
+[both] I'm of average height, and the thief was shorter than me.
 [both] The thief was not very tall and not very short. Medium height.
-[both] The thief was as tall as me.
-[both] The thief was very tall. Taller than the doors almost!
-[both] The thief was taller than me.
+[both] I'm of average height, and the thief was as tall as me.
+[both] The thief was very tall. Taller than most of the guests.
+[both] I'm of average height, and the thief was taller than me.
 [both] The thief wasn't tall.
 [both] The thief wasn't short.
 [both] The thief had black hair. I noticed it immediately.
@@ -68,7 +68,7 @@
 [both] I saw the thief clearly. The coat was bright purple.
 [both] The thief was wearing a white coat when I saw them.
 [both] I saw the thief clearly. The coat was bright white.
-[both] The thief was wearing a orange coat when I saw them.
+[both] The thief was wearing an orange coat when I saw them.
 [both] I saw the thief clearly. The coat was bright orange.
 [both] The thief was wearing a pink coat when I saw them.
 [both] I saw the thief clearly. The coat was bright pink.
@@ -84,7 +84,7 @@
 [both] The coat wasn't purple. It was a different colour.
 [both] The thief wasn't wearing a white coat. I'm sure.
 [both] The coat wasn't white. It was a different colour.
-[both] The thief wasn't wearing a orange coat. I'm sure.
+[both] The thief wasn't wearing an orange coat. I'm sure.
 [both] The coat wasn't orange. It was a different colour.
 [both] The thief wasn't wearing a pink coat. I'm sure.
 [both] The coat wasn't pink. It was a different colour.
@@ -104,17 +104,17 @@
 [both] A chair was used by the thief to reach the case. The thief must be short.
 [both] The thief was of average height: neither tall nor short.
 [both] The top of the case was reached easily by the thief, without a ladder.
-[both] If the thief were tall, they wouldn't need a ladder. But they used one!
-[both] If the thief were short, they couldn't reach the top shelf. But they reached it!
-[both] Because of the thief's bright black hair, I noticed them from far away.
+[both] There is a small ladder next to the case. If the thief were tall, they wouldn't need it!
+[both] The thief took a key from the highest shelf. If they were short, they couldn't reach that shelf!
+[both] Because of the thief's black hair, I recognised them from far away.
 [both] Some black hairs were left on the glass case by the thief.
-[both] Because of the thief's bright brown hair, I noticed them from far away.
+[both] Because of the thief's brown hair, I recognised them from far away.
 [both] Some brown hairs were left on the glass case by the thief.
-[both] Because of the thief's bright blond hair, I noticed them from far away.
+[both] Because of the thief's blond hair, I recognised them from far away.
 [both] Some blond hairs were left on the glass case by the thief.
-[both] Because of the thief's bright red hair, I noticed them from far away.
+[both] Because of the thief's red hair, I recognised them from far away.
 [both] Some red hairs were left on the glass case by the thief.
-[both] Because of the thief's bright gray hair, I noticed them from far away.
+[both] Because of the thief's gray hair, I recognised them from far away.
 [both] Some gray hairs were left on the glass case by the thief.
 [both] Due to the light on the thief's bald head, I could see them clearly.
 [both] Some black hairs were found, but they were left by a visitor. The thief's hair is NOT black.
@@ -128,9 +128,9 @@
 [both] The thief's face was hidden by a cap.
 [both] The thief's face was hidden by a beret.
 [both] The thief's face was hidden by a fedora hat.
-[both] If the thief wore a cap, it would fall off in the narrow window. So: no cap!
-[both] If the thief wore a beret, it would fall off in the narrow window. So: no beret!
-[both] If the thief wore a fedora hat, it would fall off in the narrow window. So: no fedora!
+[both] The thief was filmed by the CCTV, and no cap was seen on their head.
+[both] The thief was filmed by the CCTV, and no beret was seen on their head.
+[both] The thief was filmed by the CCTV, and no fedora hat was seen on their head.
 [both] A red thread was found on the broken glass. It was torn from the thief's coat.
 [both] Because the thief's coat was bright red, I could see it in the dark.
 [both] A blue thread was found on the broken glass. It was torn from the thief's coat.
@@ -143,26 +143,26 @@
 [both] Because the thief's coat was bright purple, I could see it in the dark.
 [both] A white thread was found on the broken glass. It was torn from the thief's coat.
 [both] Because the thief's coat was bright white, I could see it in the dark.
-[both] A orange thread was found on the broken glass. It was torn from the thief's coat.
+[both] An orange thread was found on the broken glass. It was torn from the thief's coat.
 [both] Because the thief's coat was bright orange, I could see it in the dark.
 [both] A pink thread was found on the broken glass. It was torn from the thief's coat.
 [both] Because the thief's coat was bright pink, I could see it in the dark.
 [both] No red clothes were seen on the CCTV that night. The thief's coat was a different colour.
-[both] If the thief wore a red coat, the guard would notice it at once. But nobody saw red.
+[both] If the thief's coat were red, I would remember it: red is my favourite colour!
 [both] No blue clothes were seen on the CCTV that night. The thief's coat was a different colour.
-[both] If the thief wore a blue coat, the guard would notice it at once. But nobody saw blue.
+[both] If the thief's coat were blue, I would remember it: blue is my favourite colour!
 [both] No green clothes were seen on the CCTV that night. The thief's coat was a different colour.
-[both] If the thief wore a green coat, the guard would notice it at once. But nobody saw green.
+[both] If the thief's coat were green, I would remember it: green is my favourite colour!
 [both] No yellow clothes were seen on the CCTV that night. The thief's coat was a different colour.
-[both] If the thief wore a yellow coat, the guard would notice it at once. But nobody saw yellow.
+[both] If the thief's coat were yellow, I would remember it: yellow is my favourite colour!
 [both] No purple clothes were seen on the CCTV that night. The thief's coat was a different colour.
-[both] If the thief wore a purple coat, the guard would notice it at once. But nobody saw purple.
+[both] If the thief's coat were purple, I would remember it: purple is my favourite colour!
 [both] No white clothes were seen on the CCTV that night. The thief's coat was a different colour.
-[both] If the thief wore a white coat, the guard would notice it at once. But nobody saw white.
+[both] If the thief's coat were white, I would remember it: white is my favourite colour!
 [both] No orange clothes were seen on the CCTV that night. The thief's coat was a different colour.
-[both] If the thief wore a orange coat, the guard would notice it at once. But nobody saw orange.
+[both] If the thief's coat were orange, I would remember it: orange is my favourite colour!
 [both] No pink clothes were seen on the CCTV that night. The thief's coat was a different colour.
-[both] If the thief wore a pink coat, the guard would notice it at once. But nobody saw pink.
+[both] If the thief's coat were pink, I would remember it: pink is my favourite colour!
 [both] Nothing was carried by the thief. Their hands were empty.
 [both] The Golden Paintbrush was put into a backpack by the thief.
 [both] The Royal Keris was put into a backpack by the thief.
@@ -185,10 +185,10 @@
 [both] The thief wasn't wearing sneakers: the footprints were found, and they were completely different.
 [both] The thief wasn't wearing boots: the footprints were found, and they were completely different.
 [both] The thief wasn't wearing leather loafers: the footprints were found, and they were completely different.
-[both] A man's voice was heard on the guard's radio.
-[both] A woman's voice was heard on the guard's radio.
+[both] A man's voice was heard on the security radio.
+[both] A woman's voice was heard on the security radio.
 [both] The thief must be short; the fingerprints are very low on the glass.
-[both] The cleaner said that the thief had been neither tall nor short.
+[both] A waiter said that the thief had been neither tall nor short.
 [both] The thief must have been very tall: the fingerprints are at the top of the glass.
 [both] The thief can't be tall: they walked under the low laser without touching it.
 [both] The thief can't be short: they reached the top shelf without a chair.
@@ -203,12 +203,12 @@
 [both] I wish I had seen the face, but I only saw gray hair.
 [both] Although the lights were off, the thief's gray hair was easy to see.
 [both] Although it was dark, I could see that the thief was completely bald.
-[both] The guard said that the thief's hair wasn't black.
-[both] The guard said that the thief's hair wasn't brown.
-[both] The guard said that the thief's hair wasn't blond.
-[both] The guard said that the thief's hair wasn't red.
-[both] The guard said that the thief's hair wasn't gray.
-[both] The guard told me that the thief had been wearing glasses.
+[both] A visitor said that the thief's hair wasn't black.
+[both] A visitor said that the thief's hair wasn't brown.
+[both] A visitor said that the thief's hair wasn't blond.
+[both] A visitor said that the thief's hair wasn't red.
+[both] A visitor said that the thief's hair wasn't gray.
+[both] A waiter told me that the thief had been wearing glasses.
 [both] If the thief had been wearing glasses, the camera flash would have reflected on them. It didn't.
 [both] If the thief had worn a hat, I wouldn't have seen their head so clearly.
 [both] If the thief hadn't been wearing a cap, I would have seen their hair.
@@ -229,26 +229,26 @@
 [both] The person who broke the glass was wearing a purple coat.
 [both] The thief must have been wearing a white coat: there is white fabric on the window.
 [both] The person who broke the glass was wearing a white coat.
-[both] The thief must have been wearing a orange coat: there is orange fabric on the window.
-[both] The person who broke the glass was wearing a orange coat.
+[both] The thief must have been wearing an orange coat: there is orange fabric on the window.
+[both] The person who broke the glass was wearing an orange coat.
 [both] The thief must have been wearing a pink coat: there is pink fabric on the window.
 [both] The person who broke the glass was wearing a pink coat.
 [both] The thief can't have been wearing a red coat. The camera would have shown it.
-[both] If the thief had worn a red coat, the guard would have noticed it.
+[both] If the thief had worn a red coat, I would have noticed it.
 [both] The thief can't have been wearing a blue coat. The camera would have shown it.
-[both] If the thief had worn a blue coat, the guard would have noticed it.
+[both] If the thief had worn a blue coat, I would have noticed it.
 [both] The thief can't have been wearing a green coat. The camera would have shown it.
-[both] If the thief had worn a green coat, the guard would have noticed it.
+[both] If the thief had worn a green coat, I would have noticed it.
 [both] The thief can't have been wearing a yellow coat. The camera would have shown it.
-[both] If the thief had worn a yellow coat, the guard would have noticed it.
+[both] If the thief had worn a yellow coat, I would have noticed it.
 [both] The thief can't have been wearing a purple coat. The camera would have shown it.
-[both] If the thief had worn a purple coat, the guard would have noticed it.
+[both] If the thief had worn a purple coat, I would have noticed it.
 [both] The thief can't have been wearing a white coat. The camera would have shown it.
-[both] If the thief had worn a white coat, the guard would have noticed it.
-[both] The thief can't have been wearing a orange coat. The camera would have shown it.
-[both] If the thief had worn a orange coat, the guard would have noticed it.
+[both] If the thief had worn a white coat, I would have noticed it.
+[both] The thief can't have been wearing an orange coat. The camera would have shown it.
+[both] If the thief had worn an orange coat, I would have noticed it.
 [both] The thief can't have been wearing a pink coat. The camera would have shown it.
-[both] If the thief had worn a pink coat, the guard would have noticed it.
+[both] If the thief had worn a pink coat, I would have noticed it.
 [both] The thief must have had empty hands. I saw them clearly.
 [both] The thief, whose backpack looked heavy, walked slowly to the exit.
 [both] The thief, whose briefcase looked heavy, walked slowly to the exit.
@@ -267,8 +267,8 @@
 [both] If the thief had worn sneakers, we would have found sneaker prints. We didn't.
 [both] If the thief had worn boots, we would have found boot prints. We didn't.
 [both] If the thief had worn leather loafers, we would have found loafer prints. We didn't.
-[both] The cleaner said that she had heard a man's voice.
-[both] The cleaner said that she had heard a woman's voice.
+[both] A waitress said that she had heard a man's voice.
+[both] A waitress said that she had heard a woman's voice.
 
 # ===== confrontation =====
 [both] Short? I'm not short! I'm taller than most people here!
@@ -278,7 +278,7 @@
 [both] My hair isn't blond! It's... it's just the light in here.
 [both] My hair isn't red! It's... it's just the light in here.
 [both] My hair isn't gray! It's... it's just the light in here.
-[both] Bald? I wasn't bald last night. I was wearing a wig!
+[both] Bald? I wasn't bald at 9:40. I was wearing a wig!
 [both] I didn't wear my glasses tonight. I only put them on five minutes ago!
 [both] A cap? I never wear hats! This one isn't even mine.
 [both] A beret? I never wear hats! This one isn't even mine.
@@ -289,7 +289,7 @@
 [both] A yellow coat? My coat isn't yellow! It only looks yellow under these lights.
 [both] A purple coat? My coat isn't purple! It only looks purple under these lights.
 [both] A white coat? My coat isn't white! It only looks white under these lights.
-[both] A orange coat? My coat isn't orange! It only looks orange under these lights.
+[both] An orange coat? My coat isn't orange! It only looks orange under these lights.
 [both] A pink coat? My coat isn't pink! It only looks pink under these lights.
 [both] This backpack isn't mine! Someone gave it to me after the blackout.
 [both] This briefcase isn't mine! Someone gave it to me after the blackout.
@@ -434,7 +434,7 @@
 [both] And I heard that the thief wore a yellow coat.
 [both] And I heard that the thief wore a purple coat.
 [both] And I heard that the thief wore a white coat.
-[both] And I heard that the thief wore a orange coat.
+[both] And I heard that the thief wore an orange coat.
 [both] And I heard that the thief wore a pink coat.
 [both] And I heard that the thief's coat was NOT red.
 [both] And I heard that the thief's coat was NOT blue.
@@ -538,20 +538,20 @@
 [f] I'll bring a backpack for the Golden Paintbrush.
 [f] I'll bring a briefcase for the Golden Paintbrush.
 [f] I'll bring a camera for the Golden Paintbrush.
-[f] I won't bring my backpack. The guards check them.
-[f] I won't bring my briefcase. The guards check them.
-[f] I won't bring my camera. The guards check them.
+[f] I won't bring my backpack. The guards would check it.
+[f] I won't bring my briefcase. The guards would check it.
+[f] I won't bring my camera. The guards would check it.
 [f] I won't wear a tie or a scarf. They could get caught in the door.
 [f] I'll wear a scarf, like a normal guest.
 [f] I'll wear a tie, like a normal guest.
 [f] I won't wear my tie tonight.
 [f] I won't wear my scarf tonight.
 [f] I'll wear my sneakers. They're perfect for running.
-[f] I'll wear my boots. They're perfect for running.
-[f] I'll wear my loafers. They're perfect for running.
-[f] I won't wear my sneakers. They're too loud on the marble floor.
+[f] I'll wear my boots. They're perfect for the muddy garden.
+[f] I'll wear my loafers. They match my best suit.
+[f] I won't wear my sneakers. They squeak on the marble floor.
 [f] I won't wear my boots. They're too loud on the marble floor.
-[f] I won't wear my loafers. They're too loud on the marble floor.
+[f] I won't wear my loafers. They're slippery on the marble floor.
 [f] Look for me: I'm the woman near the buffet.
 [f] I won't bring a bag. I'll hide the Royal Keris under my coat.
 [f] I'll bring a backpack for the Royal Keris.

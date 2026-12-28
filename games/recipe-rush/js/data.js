@@ -7,12 +7,12 @@
 const PASS = 55;
 
 const STATIONS = {
-  order: { icon: '🛎️', name: 'Order in', title: 'A new order!', skills: 'Listening · Goal', hb: 'structure' },
-  prep: { icon: '🧺', name: 'Prep', title: 'Prep station', skills: 'Vocabulary · Materials & measurements', hb: 'measure' },
-  cook: { icon: '🔥', name: 'Cook line', title: 'Cook line', skills: 'Reading · Steps & action verbs', hb: 'verbs' },
-  combo: { icon: '🔗', name: 'Combo', title: 'Connector combo', skills: 'Grammar · Connectors & adverbs', hb: 'features' },
-  fix: { icon: '🩹', name: 'Fix it', title: 'Fix the recipe', skills: 'Grammar · Error hunting', hb: 'mistakes' },
-  film: { icon: '🎬', name: 'Film it', title: 'Film the tutorial', skills: 'Writing · Your own steps', hb: 'features' },
+  order: { icon: '🛎️', name: 'Order in', title: 'A new order!', skills: 'Listening · Goal', hb: 'structure', tip: 'Dengarkan pesanannya, jawab satu pertanyaan, lalu pilih judul tujuan (goal).' },
+  prep: { icon: '🧺', name: 'Prep', title: 'Prep station', skills: 'Vocabulary · Materials & measurements', hb: 'measure', tip: 'Ketuk benda, lalu ketuk nampannya. Yang tidak dibutuhkan tinggalkan di rak.' },
+  cook: { icon: '🔥', name: 'Cook line', title: 'Cook line', skills: 'Reading · Steps & action verbs', hb: 'verbs', tip: 'Ketuk tiket langkah yang dikerjakan BERIKUTNYA, lalu pilih kata kerjanya.' },
+  combo: { icon: '🔗', name: 'Combo', title: 'Connector combo', skills: 'Grammar · Connectors & adverbs', hb: 'features', tip: 'Isi kotak yang menyala dengan chip di bawah. Ketuk kotak lain untuk menggantinya.' },
+  fix: { icon: '🩹', name: 'Fix it', title: 'Fix the recipe', skills: 'Grammar · Error hunting', hb: 'mistakes', tip: 'Ketuk baris yang salah, lalu pilih perbaikannya.' },
+  film: { icon: '🎬', name: 'Film it', title: 'Film the tutorial', skills: 'Writing · Your own steps', hb: 'features', tip: 'Tulis 2–3 kalimat perintah sendiri, lalu cek.' },
 };
 const SKILLS = {
   listening: { icon: '🎧', name: 'Listening', id: 'Menyimak pesanan' },
@@ -36,10 +36,10 @@ const RANKS = [
   [1300, 'Trending Chef', '🔥'], [1900, 'Viral Chef', '🚀'], [2700, 'Verified Creator', '✅'], [3700, 'Master Chef Creator', '👑'],
 ];
 const BADGES = {
-  first: { icon: '🍽️', name: 'Order Up!', d: 'Serve your first order.' },
+  first: { icon: '🍽️', name: 'Order Up!', d: 'Post your first tutorial.' },
   three: { icon: '⭐', name: 'Chef’s Kiss', d: 'Get 3 stars on any order.' },
   noburn: { icon: '🧯', name: 'Cool Hands', d: 'Finish a cook line without burning anything.' },
-  combo8: { icon: '🔥', name: 'Combo King', d: 'Reach an 8× combo on the cook line.' },
+  combo8: { icon: '🔥', name: 'Combo King', d: '8 correct answers in a row on one cook line.' },
   fixer: { icon: '🩹', name: 'Recipe Doctor', d: 'Fix every error in a viewer’s recipe with no wrong taps.' },
   caption: { icon: '🎬', name: 'Caption Pro', d: 'Write a tutorial caption that passes every check.' },
   ears: { icon: '🎧', name: 'Sharp Ears', d: 'Answer an order without opening the text.' },
@@ -50,6 +50,7 @@ const BADGES = {
   t3: { icon: '🧪', name: 'Safety Scientist', d: 'Serve every Lab & Safety order.' },
   endless: { icon: '♾️', name: 'Endless Energy', d: 'Serve 15 dishes in Endless Service.' },
   words: { icon: '📚', name: 'Word Collector', d: 'Collect 25 words in your Word Bank.' },
+  doctor: { icon: '💗', name: 'Second Helping', d: 'Master 10 old mistakes in Practice.' },
   legend: { icon: '👑', name: 'Viral Legend', d: 'Get 3 stars on every order.' },
 };
 
@@ -59,7 +60,7 @@ const VERBS = new Set(('add apply ask avoid back bake beat bend blend boil break
   + 'grill hang heat hold insert install keep knead leave let lift look make mark mash match measure melt mix move observe open order paste pay peel pick place plant protect record rest run '
   + 'poke pour prepare press pull push put rate read remove repeat rinse roll save scramble season see select send serve set shake share show sign slice soak spoon '
   + 'spread sprinkle squeeze stand start stick stir stir-fry store strain take tap taste tell think tie trim try turn type upload use visit wait wash watch water '
-  + 'wear whisk wipe wrap write').split(' '));
+  + 'wear whisk wipe wrap write arrange attach blow chill crush double-check feel flip forget freeze grab knead lower measure microwave paint rub sand scoop scroll search separate shape sift simmer steam stack swipe switch tear toast transfer whip click confirm create lay scrub dry chop clip').split(' '));
 const CONN_PHRASES = ['first of all', 'to begin with', 'to begin', 'to start', 'after that', 'after this', 'at last', 'first', 'firstly', 'second', 'secondly',
   'third', 'thirdly', 'then', 'next', 'afterwards', 'finally', 'lastly', 'meanwhile', 'now'];
 const SUBORD = new Set(['when', 'while', 'once', 'if', 'before', 'after', 'as', 'until']);
@@ -73,6 +74,32 @@ const MEASURES = new Set(['cup', 'cups', 'glass', 'glasses', 'teaspoon', 'teaspo
   'second', 'seconds', 'hour', 'hours', 'day', 'days', 'week', 'weeks', 'slice', 'slices', 'clove', 'cloves', 'piece', 'pieces', 'drop', 'drops', 'layer',
   'layers', 'bowl', 'bowls', 'plate', 'plates', 'sheet', 'sheets', 'strip', 'strips', 'handful', 'sachet', 'sachets', 'bottle', 'bottles', 'characters', 'times', 'metres', 'meters']);
 const PRONOUNS = new Set(['you', 'we', 'i', 'it', 'they', 'he', 'she']);
+
+/* Indonesian meaning of the verbs used as wrong choices, shown when one is picked */
+const VERB_ID = {
+  add: 'menambahkan', boil: 'merebus / mendidihkan', chill: 'mendinginkan', chop: 'mencincang', close: 'menutup (aplikasi/pintu)', crack: 'memecahkan', cut: 'memotong / menggunting',
+  dip: 'mencelupkan', drain: 'meniriskan', drink: 'meminum', feel: 'merasakan / meraba', fold: 'melipat', forget: 'melupakan', freeze: 'membekukan', fry: 'menggoreng', glue: 'mengelem',
+  melt: 'melelehkan', peel: 'mengupas', pick: 'memilih / memetik', pour: 'menuang', press: 'menekan', pull: 'menarik', repeat: 'mengulang', rinse: 'membilas', rub: 'menggosok',
+  shake: 'mengocok / mengguncang', slice: 'mengiris', soak: 'merendam', spread: 'mengoleskan', squeeze: 'memeras', stir: 'mengaduk', tear: 'merobek', tie: 'mengikat', type: 'mengetik',
+  wash: 'mencuci', call: 'menelepon', put: 'menaruh', fill: 'mengisi',
+};
+const verbMeaning = (v) => VERB_ID[String(v).toLowerCase()] || '';
+
+/* -ing and -s forms, to build wrong (non-imperative) sentences */
+const DOUBLE_FINAL = new Set(['chop', 'cut', 'stir', 'put', 'tap', 'dip', 'drop', 'rub', 'trim', 'wrap', 'flip', 'whip', 'grab']);
+function ingForm(v) {
+  v = String(v).toLowerCase();
+  if (DOUBLE_FINAL.has(v)) return v + v.slice(-1) + 'ing';
+  if (/ie$/.test(v)) return v.slice(0, -2) + 'ying';
+  if (/[^e]e$/.test(v)) return v.slice(0, -1) + 'ing';
+  return v + 'ing';
+}
+function sForm(v) {
+  v = String(v).toLowerCase();
+  if (/(s|sh|ch|x|o)$/.test(v)) return v + 'es';
+  if (/[^aeiou]y$/.test(v)) return v.slice(0, -1) + 'ies';
+  return v + 's';
+}
 
 /* "chopped" → "chop", "stirring" → "stir", "makes" → "make" … (null if not a known verb form) */
 function baseOf(w) {
@@ -151,7 +178,7 @@ function checkCaption(text, r) {
   if (badImp && badImp.imp === 'form') impTip = `Pakai bentuk dasar (V1): “${badImp.verb}”, bukan “${badImp.verb}ed / ${badImp.verb}s / ${badImp.verb}ing”.`;
   if (badImp && badImp.imp === 'subject') impTip = 'Kalimat perintah tidak memakai subjek (You / We / I). Langsung mulai dengan kata kerja: “Pour the water.”';
   const checks = [
-    { ok: n >= 2 && n <= 4, label: 'Write 2–3 steps (one sentence each)', tip: n < 2 ? 'Tulis minimal 2 langkah. Akhiri setiap langkah dengan titik.' : 'Cukup 2–3 langkah saja untuk caption.' },
+    { ok: n >= 2 && n <= 4, label: 'Write 2–3 steps (one sentence each, 4 at most)', tip: n < 2 ? 'Tulis minimal 2 langkah. Akhiri setiap langkah dengan titik.' : 'Cukup 2–3 langkah saja untuk caption.' },
     { ok: n > 0 && scans.every((x) => x.cap && x.stop), label: 'Capital letter at the start, full stop at the end', tip: 'Setiap kalimat diawali huruf kapital dan diakhiri titik (.).' },
     { ok: n > 0 && !badImp, label: 'Every step starts with an imperative verb', tip: impTip },
     { ok: connCount >= Math.min(2, Math.max(1, n)), label: 'Sequence connectors (First, Then, Next, Finally…)', tip: 'Pakai connector urutan: First, … Then, … Finally, …' },
@@ -185,6 +212,11 @@ function connWhy(chosen, pos, last) {
   if (want === 'end') return 'Langkah terakhir paling tepat diberi Finally / Lastly.';
   if (k === 'start') return '“' + chosen + '” hanya untuk langkah pertama.';
   return '“' + chosen + '” hanya untuk langkah terakhir. Untuk langkah tengah pakai Then / Next / After that.';
+}
+/* 0 = wrong, 1 = acceptable but not the best, 2 = best */
+function connScore(chosen, pos, last) {
+  if (!connWhy(chosen, pos, last)) return 2;
+  return pos === last && connKind(chosen) === 'mid' ? 1 : 0;
 }
 function defaultConn(i, n) { return i === 0 ? 'First' : i === n - 1 ? 'Finally' : ['Then', 'Next', 'After that'][(i - 1) % 3]; }
 const lowerFirstWord = (s) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);

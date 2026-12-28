@@ -26,8 +26,6 @@ const NOT_TARGETS = {
   mark:   ['scar', 'tattoo', 'earring'],
 };
 
-const ATTR_ICON = { height: '\u{1F4CF}', hair: '\u{1F487}', facial: '\u{1F9D4}', glasses: '\u{1F453}', hat: '\u{1F9E2}', top: '\u{1F455}', pants: '\u{1F456}', mark: '\u{1F50D}' };
-
 const ID_COLOR = {
   black: 'hitam', brown: 'cokelat', blond: 'pirang', red: 'merah', gray: 'abu-abu',
   white: 'putih', blue: 'biru', green: 'hijau', yellow: 'kuning', purple: 'ungu',
@@ -49,7 +47,7 @@ function clueOptions(c) {
     case 'height':
       if (!not) return {
         tall:   [['He is very <b>tall</b>.', 'Dia sangat <b>tinggi</b>.'],
-                 ['He is a really <b>tall</b> guy. <b>Taller</b> than me!', 'Dia orang yang sangat <b>tinggi</b>. <b>Lebih tinggi</b> dariku!']],
+                 ['He is a really <b>tall</b> man. His head almost touched the door!', 'Dia orang yang sangat <b>tinggi</b>. Kepalanya hampir menyentuh pintu!']],
         short:  [['He is <b>short</b>.', 'Dia <b>pendek</b>.'],
                  ['He is quite <b>short</b>. <b>Shorter</b> than most of us.', 'Dia cukup <b>pendek</b>. <b>Lebih pendek</b> dari kebanyakan kami.']],
         medium: [['He is <b>medium height</b>. Not tall, not short.', 'Tingginya <b>sedang</b>. Tidak tinggi, tidak pendek.'],

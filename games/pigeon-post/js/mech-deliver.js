@@ -9,24 +9,28 @@ MECH.deliver = {
     const L = task.letter, V = VILLAGERS[task.to];
     root.insertAdjacentHTML('beforeend', taskHead('deliver', 'Oh no — the rain smudged the name on this letter! <b>Read it carefully</b>: the clues inside tell you who it is for.', 'Nama penerima luntur kena hujan. Baca suratnya dengan teliti — petunjuk di dalamnya menunjukkan untuk siapa surat ini.'));
     const card = document.createElement('div'); card.className = 'deliver card pop-in';
-    card.innerHTML = `<div class="envelope"><div class="env-flap"></div><div class="env-stamp">${pick(['🌸', '🐚', '🌻', '⛵'])}</div>
+    card.innerHTML = `<div class="envelope"><div class="env-flap"></div><div class="env-stamp">${stampArt(pick(['🌸', '🐚', '🌻', '⛵']))}</div>
         <div class="env-to"><small>To:</small> <span class="smudge">≈≈≈≈≈≈</span><br><small>Lumi Island</small></div><div class="env-from"><small>From:</small> ${esc(L.from)}</div></div>
       <div class="dl-letter">${renderLetter(L)}</div>${UI.tr(L.sumId)}`;
-    root.appendChild(card);
+    const split = document.createElement('div'); split.className = 'dl-split';
+    const side = document.createElement('div'); side.className = 'dl-side';
+    split.append(card, side); root.appendChild(split);
     Sound.play('paper');
-    for (const q of task.qs) {
-      await ask(root, { kicker: '📖 Reading', q: q.q, tr: q.qId, opts: q.opts, skill: q.skill || 'reading', where: 'Read & Deliver' });
+    const fabOff = UI.letterFab(L);
+    for (const [qi, q] of task.qs.entries()) {
+      await ask(side, { kicker: '📖 Reading', q: q.q, tr: q.qId, opts: q.opts, skill: q.skill || 'reading', where: 'Read & Deliver', key: 'q:' + taskRef() + '.' + qi });
     }
+    fabOff();
     // the walk
     const walk = document.createElement('div'); walk.className = 'walk card pop-in';
     walk.innerHTML = `<h3>🗺️ Who is it for? Deliver it!</h3>
-      <p>Walk to the right house and knock on the door. <span class="small">Tap a house, use the arrow keys / WASD, or tap a villager card below.</span></p>
-      <div class="tr">Jalan ke rumah yang benar: ketuk rumahnya, pakai tombol panah/WASD, atau ketuk kartu penduduk di bawah.</div>
+      <p>Read the villager cards, then <b>tap the right one</b> (or its house on the map) to walk there and knock.</p>
+      <div class="tr">Baca kartu penduduk, lalu ketuk yang cocok (atau rumahnya di peta). Di laptop bisa juga pakai tombol panah/WASD.</div>
       <div class="map-box"></div>
       <details class="reread"><summary>📜 Re-read the letter</summary>${renderLetter(L)}</details>
-      <div class="guide">${Object.entries(VILLAGERS).map(([id, v]) => `<button class="vg" data-id="${id}">${face(id)}<div><b>${esc(v.name)}</b><small>${v.icon} ${esc(v.house)}</small><em>${esc(v.job)}</em></div></button>`).join('')}</div>`;
+      <div class="guide">${Object.entries(VILLAGERS).map(([id, v]) => `<button class="vg" data-id="${id}">${face(id)}<div><b>${esc(v.name)}</b><small>${v.icon} ${esc(v.house)}</small><em>${esc(v.job)}</em><span class="vg-a">${esc(v.about)}</span>${UI.tr(v.aboutId)}</div></button>`).join('')}</div>`;
     root.appendChild(walk);
-    walk.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    TapGuard.hit(); UI.scrollTo(walk, 'start');
     let tries = 0, finished = false;
     await new Promise((resolve) => {
       const knock = (id) => {
@@ -40,7 +44,8 @@ MECH.deliver = {
           if (id === task.to) {
             finished = true;
             const pts = tries === 0 ? 2 : tries === 1 ? 1 : 0;
-            G.add('reading', pts, 2);
+            G.add('reading', pts, 2); streak(tries === 0, null);
+            if (tries === 0) Mist.hit('d:' + taskRef());
             if (tries === 0) { Save.data.firstTry = (Save.data.firstTry || 0) + 1; Save.save(); if (Save.data.firstTry >= 6) award('navigator'); }
             Sound.play('chime'); UI.confetti(40);
             UI.modal(`<div class="center knock">${face(id, { mood: 'love', size: 'xl' })}<h3>“A letter for me? Thank you!”</h3>
@@ -50,7 +55,7 @@ MECH.deliver = {
           } else {
             tries++;
             Sound.play('bad');
-            if (tries === 1) G.miss('Read & Deliver', 'Who was the letter for?', `${V.name} (${V.house})`, 'Kamu mengantar ke ' + H.name + '. ' + task.clue);
+            if (tries === 1) G.miss('Read & Deliver', 'Who was the letter for?', `${V.name} (${V.house})`, 'Kamu mengantar ke ' + H.name + '. ' + task.clue, 'd:' + taskRef());
             const reveal = tries >= 2;
             UI.modal(`<div class="center knock">${face(id, { mood: 'confused', size: 'xl' })}<h3>“Hmm… this isn’t for me!”</h3>
               <p>${esc(H.name)}: “I’m the ${esc(H.job.toLowerCase())} here. Read the letter again!”</p>
@@ -62,7 +67,7 @@ MECH.deliver = {
       };
       Village.mount($('.map-box', walk), { season: G.day.season, mode: 'deliver', start: [12, 4], onDoor: knock });
       G.cleanup.push(() => Village.unmount());
-      $$('.vg', walk).forEach((b) => b.onclick = () => { Village.walkToHouse(b.dataset.id); $('.map-box', walk).scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      $$('.vg', walk).forEach((b) => b.onclick = () => { Village.walkToHouse(b.dataset.id); UI.scrollTo($('.map-box', walk), 'center'); });
     });
     Village.unmount();
     $('.map-box', walk).innerHTML = `<div class="delivered pop-in">${face(task.to, { mood: 'happy', size: 'xl' })}<b>Delivered to ${esc(V.name)}!</b></div>`;

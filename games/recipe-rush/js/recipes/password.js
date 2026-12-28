@@ -36,12 +36,12 @@ RECIPES.push({
   decoys: [],
   qty: [],
   steps: [
-    { t: 'Think of a sentence that you can remember easily.', id: 'Pikirkan sebuah kalimat yang mudah kamu ingat.', v: 'Think', opts: ['Fry', 'Boil'], why: 'Memikirkan = think (of).', adv: 'easily', advWhy: 'dengan mudah (adverb of manner).' },
+    { t: 'Think of a sentence that you can remember easily.', id: 'Pikirkan sebuah kalimat yang mudah kamu ingat.', v: 'Think', opts: ['Forget', 'Boil'], why: 'Memikirkan = think (of).', adv: 'easily', advWhy: 'dengan mudah (adverb of manner).', needs: [] },
     { t: 'Take the first letter of each word.', id: 'Ambil huruf pertama dari setiap kata.', v: 'Take', opts: ['Peel', 'Pour'], why: 'Mengambil = take.' },
-    { t: 'Mix capital letters and small letters.', id: 'Campur huruf kapital dan huruf kecil.', v: 'Mix', opts: ['Fry', 'Drain'], why: 'Mencampur = mix.' },
-    { t: 'Add two numbers and a symbol, such as # or @.', id: 'Tambahkan dua angka dan satu simbol, misalnya # atau @.', v: 'Add', opts: ['Peel', 'Soak'], why: 'Menambahkan = add.' },
-    { t: 'Check carefully that the password has at least 12 characters.', id: 'Periksa dengan teliti bahwa password punya minimal 12 karakter.', v: 'Check', opts: ['Boil', 'Fold'], why: 'Memeriksa = check.', adv: 'carefully', advWhy: 'teliti (adverb of manner).' },
-    { t: 'Never share your password with anyone, even your best friend.', id: 'Jangan pernah membagikan password kepada siapa pun, bahkan sahabatmu.', v: 'share', opts: ['fry', 'peel'], why: 'Membagikan = share. “Never + V1” adalah larangan yang kuat.' },
+    { t: 'Mix capital letters and small letters.', id: 'Campur huruf kapital dan huruf kecil.', v: 'Mix', opts: ['Fry', 'Drain'], why: 'Mencampur = mix.', needs: [1] },
+    { t: 'Add two numbers and a symbol, such as # or @.', id: 'Tambahkan dua angka dan satu simbol, misalnya # atau @.', v: 'Add', opts: ['Peel', 'Soak'], why: 'Menambahkan = add.', needs: [1] },
+    { t: 'Check carefully that the password has at least 12 characters.', id: 'Periksa dengan teliti bahwa password punya minimal 12 karakter.', v: 'Check', opts: ['Boil', 'Fold'], why: 'Memeriksa = check.', adv: 'carefully', advWhy: 'teliti (adverb of manner).', needs: [2, 3] },
+    { t: 'Never share your password with anyone, even your best friend.', id: 'Jangan pernah membagikan password kepada siapa pun, bahkan sahabatmu.', v: 'share', opts: ['forget', 'fold'], why: 'Membagikan = share. “Never + V1” adalah larangan yang kuat.' },
   ],
   advDecoys: [
     { w: 'loudly', why: 'Mengucapkan password keras-keras justru tidak aman!' },

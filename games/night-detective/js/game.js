@@ -20,12 +20,13 @@ const G = {
 
 /* ---------- resize ---------- */
 function resize() {
-  DPR = Math.min(2, window.devicePixelRatio || 1);
+  DPR = Math.min(IS_TOUCH ? 1.5 : 2, window.devicePixelRatio || 1);
   VW = window.innerWidth; VH = window.innerHeight;
   canvas.width = Math.round(VW * DPR); canvas.height = Math.round(VH * DPR);
   canvas.style.width = VW + 'px'; canvas.style.height = VH + 'px';
   ZOOM = clamp(Math.min(VW / (24 * TILE), VH / (15 * TILE)), 0.7, 2.2);
-  if (IS_TOUCH) ZOOM = clamp(ZOOM * 1.1, 0.75, 2.2);
+  // phones: close enough to read what each suspect is wearing
+  if (IS_TOUCH) ZOOM = clamp(Math.max(ZOOM * 1.1, Math.min(1.1, Math.min(VW, VH) / (12.5 * TILE))), 0.75, 2.2);
   initLightCanvas();
 }
 window.addEventListener('resize', resize);
@@ -71,7 +72,7 @@ function setupWorld(zone) {
   rebuildSolids();
 }
 function bakeWorld() {
-  MAP_SCALE = Math.min(2, Math.sqrt(9e6 / (W * H)));
+  MAP_SCALE = Math.min(2, Math.sqrt((IS_TOUCH ? 5e6 : 9e6) / (W * H)));
   staticCv = renderStatic(MAP_SCALE, G.props, G.doors);
   for (const p of G.props) p.spr = propSprite(p, MAP_SCALE);
   G.lights = museumLights(G.props);
@@ -117,6 +118,12 @@ function startCase(i) {
     const ex = pick(EXHIBITS.filter((e) => fromRooms.includes(e.room) && !usedEx.has(e.id)));
     usedEx.add(ex.id);
     d.exhibit = ex; d.code = ex.code.answer;
+    // the Science Hall also has a way round through the Dinosaur Hall: same lock, same code
+    if (id === 'lobby-space') {
+      const twin = G.doors.find((x) => x.id === 'egypt-dino');
+      Object.assign(twin, { state: 'locked', exhibit: ex, code: d.code, twin: d });
+      d.twin = twin;
+    }
   }
   // split clues into witness clues and evidence clues
   const all = gen.clues.slice();
@@ -199,10 +206,12 @@ function startCase(i) {
   G.t = 0;
   cam.x = G.player.x - VW / ZOOM / 2; cam.y = G.player.y - VH / ZOOM / 2;
   G.roomNow = null;
+  G.keys = {}; joy.id = null; joy.x = joy.y = 0; $('joy').classList.add('hidden');
   initWeather();
   Sound.setRain(false);
   Music.setMood('calm');
   Drama.setupCase();
+  Coach.reset();
 }
 function playerPerson() {
   const p = cosmetics({ gender: 'm', height: 'medium', hair: 'black', glasses: 'no', hat: 'fedora', coat: '#8a6a44', neck: 'tie', bag: 'none', shoes: 'loafers' });
@@ -251,7 +260,7 @@ const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight
 window.addEventListener('keydown', (e) => {
   Sound.init();
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
-    if (e.key === 'Enter' && UI.onEnter) UI.onEnter();
+    if (e.key === 'Enter' && UI.onEnter) { e.preventDefault(); UI.onEnter(); }
     return;
   }
   const k = KEYMAP[e.code];
@@ -285,8 +294,14 @@ function setupTouch() {
   }, { passive: false });
   const end = (e) => { for (const t of e.changedTouches) if (t.identifier === joy.id) { joy.id = null; joy.x = joy.y = 0; base.classList.add('hidden'); knob.style.transform = ''; } };
   zone.addEventListener('touchend', end); zone.addEventListener('touchcancel', end);
-  $('touch-a').addEventListener('touchstart', (e) => { e.preventDefault(); Sound.init(); UI.action(); }, { passive: false });
-  $('touch-uv').addEventListener('touchstart', (e) => { e.preventDefault(); toggleUV(); }, { passive: false });
+  // Fingers: cancelling touchstart also cancels the tap's click, which would otherwise land on
+  // whatever panel the button has just opened. The mouse (touch-screen laptops) uses pointerdown.
+  const press = (id, fn) => {
+    $(id).addEventListener('touchstart', (e) => { e.preventDefault(); Sound.init(); fn(); }, { passive: false });
+    $(id).addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { e.preventDefault(); Sound.init(); fn(); } });
+  };
+  press('touch-a', () => UI.action());
+  press('touch-uv', () => toggleUV());
 }
 
 function toggleUV(force) {
@@ -409,8 +424,9 @@ function update(dt) {
   updateMinimap(dt);
   Drama.update(dt);
   if (G.state !== 'play') return;
+  Coach.update(dt);
   // lightning
-  if (Math.random() < dt * 0.04) { G.flash = 1; setTimeout(() => Sound.thunder(G.roomNow && G.roomNow.outside), 300 + Math.random() * 900); }
+  if (Math.random() < dt * 0.04) { G.flash = REDUCED ? 0 : 1; setTimeout(() => Sound.thunder(G.roomNow && G.roomNow.outside), 300 + Math.random() * 900); }
   UI.prompt(nearestInteract());
   updateCamera(dt);
 }
@@ -435,7 +451,7 @@ function updateCamera(dt, snap, fx, fy) {
 const ATTRACT_PATH = [[31, 26], [10, 24], [8, 38], [22, 40], [50, 24], [65, 30], [52, 40], [32, 8], [12, 8], [50, 8]];
 let attractK = 0;
 function setupAttract() {
-  G.attract = true; G.lv = null; G.cs = null;
+  G.attract = true; G.lv = null; G.cs = null; G.chase = null; G.cine = null;
   setupWorld(3);
   G.npcs = []; G.evidence = []; G.prints = []; G.ink = [];
   G.guests = [];
@@ -485,6 +501,18 @@ function updateWeather(dt) {
    ============================================================ */
 let lc, lctx, uvc, uvctx;
 const LRES = 0.5;
+const glowCache = new Map();
+function glowSprite(key, stops) {
+  let s = glowCache.get(key);
+  if (!s) {
+    s = makeCanvas(128, 128);
+    const c = s.getContext('2d'), g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    for (const [at, col] of stops) g.addColorStop(at, col);
+    c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+    glowCache.set(key, s);
+  }
+  return s;
+}
 function initLightCanvas() {
   lc = makeCanvas(VW * LRES, VH * LRES); lctx = lc.getContext('2d');
   uvc = makeCanvas(VW, VH); uvctx = uvc.getContext('2d');
@@ -534,10 +562,10 @@ function renderLighting() {
     if (L.x < vx0 || L.x > vx1 || L.y < vy0 || L.y > vy1) continue;
     let a = L.a;
     if (L.kind === 'exit') a *= 0.8 + Math.sin(G.t * 3 + L.x) * 0.1;
-    const g = c.createRadialGradient(L.x, L.y, 0, L.x, L.y, L.r);
-    g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.5, `rgba(0,0,0,${a * 0.55})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g; c.beginPath(); c.arc(L.x, L.y, L.r, 0, TAU); c.fill();
+    c.globalAlpha = clamp(a, 0, 1);
+    c.drawImage(glowSprite('cut', [[0, '#000'], [0.5, 'rgba(0,0,0,0.55)'], [1, 'rgba(0,0,0,0)']]), L.x - L.r, L.y - L.r, L.r * 2, L.r * 2);
   }
+  c.globalAlpha = 1;
   // flashlight
   const pl = G.player;
   if (pl) {
@@ -563,10 +591,10 @@ function renderLighting() {
     if (L.power && !G.power) continue;
     if (L.x < vx0 || L.x > vx1 || L.y < vy0 || L.y > vy1) continue;
     const r = L.r * 0.7;
-    const g = ctx.createRadialGradient(L.x, L.y, 0, L.x, L.y, r);
-    g.addColorStop(0, rgba(L.col, 0.16 * L.a)); g.addColorStop(1, rgba(L.col, 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(L.x, L.y, r, 0, TAU); ctx.fill();
+    ctx.globalAlpha = L.a;
+    ctx.drawImage(glowSprite(L.col, [[0, rgba(L.col, 0.16)], [1, rgba(L.col, 0)]]), L.x - r, L.y - r, r * 2, r * 2);
   }
+  ctx.globalAlpha = 1;
   if (pl && G.cone) {
     const col = G.uv ? '#9a5cff' : '#fff2c8';
     const g = ctx.createRadialGradient(pl.x, pl.y - 18, 0, pl.x, pl.y - 18, 260);
@@ -732,7 +760,7 @@ function render() {
   // rain (garden)
   drawRain();
   renderLighting();
-  if (!G.attract && G.cs) Drama.renderOver();
+  if (!G.attract && G.cs) { Coach.render(); Drama.renderOver(); }
   // interaction highlight
   if (near) {
     worldTransform();
@@ -771,7 +799,7 @@ function drawRain() {
   ctx.fillStyle = 'rgba(190,215,255,0.5)';
   for (const r of RAIN) if (r.s > 0) { ctx.beginPath(); ctx.ellipse(r.x, r.y, 4 * (0.3 - r.s) * 6, 1.2, 0, 0, TAU); ctx.fill(); }
 }
-let vigCv = null, grainCv = null, grainPat = null;
+let vigCv = null;
 function drawPost() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (!vigCv || vigCv.width !== canvas.width || vigCv.height !== canvas.height) {
@@ -780,14 +808,13 @@ function drawPost() {
     const g = c.createRadialGradient(canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) * 0.35, canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.75);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.6)');
     c.fillStyle = g; c.fillRect(0, 0, canvas.width, canvas.height);
-    grainCv = makeCanvas(128, 128);
-    const gc = grainCv.getContext('2d'), id = gc.createImageData(128, 128);
+    const grain = makeCanvas(128, 128);
+    const gc = grain.getContext('2d'), id = gc.createImageData(128, 128);
     for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 14; }
     gc.putImageData(id, 0, 0);
-    grainPat = ctx.createPattern(grainCv, 'repeat');
+    c.fillStyle = c.createPattern(grain, 'repeat'); c.fillRect(0, 0, canvas.width, canvas.height);
   }
   ctx.drawImage(vigCv, 0, 0);
-  ctx.save(); ctx.translate(rand(128), rand(128)); ctx.fillStyle = grainPat; ctx.fillRect(-128, -128, canvas.width + 256, canvas.height + 256); ctx.restore();
 }
 
 /* ---------- minimap ---------- */
@@ -799,11 +826,11 @@ function resetMinimap() {
 function updateMinimap() { if (G.roomNow) mm.seen.add(G.roomNow.id); }
 function drawMinimap() {
   if (!mm.cv || mm.cv.classList.contains('hidden') || !G.lv) return;
-  const S = mm.big ? 7 : 3.4;
   const zone = GRADES.find((g) => g.grade === G.lv.grade).zone;
   const rooms = zoneRooms(zone);
   let x0 = 99, y0 = 99, x1 = 0, y1 = 0;
   for (const r of rooms) { x0 = Math.min(x0, r.x0); y0 = Math.min(y0, r.y0); x1 = Math.max(x1, r.x1); y1 = Math.max(y1, r.y1); }
+  const S = mm.big ? Math.min(7, (VW * 0.94) / (x1 - x0 + 3), (VH * 0.8) / (y1 - y0 + 3)) : 3.4;
   const w = Math.ceil((x1 - x0 + 3) * S), h = Math.ceil((y1 - y0 + 3) * S);
   if (mm.cv.width !== Math.round(w * DPR)) { mm.cv.width = Math.round(w * DPR); mm.cv.height = Math.round(h * DPR); mm.cv.style.width = w + 'px'; mm.cv.style.height = h + 'px'; }
   const c = mm.ctx;
@@ -824,6 +851,12 @@ function drawMinimap() {
     c.fillRect(X(d.x), Y(d.y), d.w * S, d.h * S);
   }
   for (const n of G.npcs) if (mm.seen.has(n.room.id)) { c.fillStyle = n.talked ? '#5ad18a' : '#ffd34a'; c.beginPath(); c.arc(X(n.x / TILE), Y(n.y / TILE), S * 0.8, 0, TAU); c.fill(); }
+  c.fillStyle = '#fff2a8';
+  for (const e of G.evidence) {
+    if (e.found || (e.hidden && !e.revealed)) continue;
+    const rm = roomAtPx(e.x, e.y);
+    if (rm && mm.seen.has(rm.id)) c.fillRect(X(e.x / TILE) - S * 0.6, Y(e.y / TILE) - S * 0.6, S * 1.2, S * 1.2);
+  }
   c.fillStyle = 'rgba(200,200,220,0.6)';
   for (const g of G.guests) if (!g.hidden && !(G.chase && g === G.chase.g)) c.fillRect(X(g.x / TILE) - 1, Y(g.y / TILE) - 1, 2, 2);
   if (G.chase) {
@@ -838,10 +871,15 @@ function drawMinimap() {
 }
 
 /* ---------- main loop ---------- */
-let last = performance.now();
+let last = performance.now(), skip = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  try { update(dt); render(); } catch (e) { console.error(e); }
+  try {
+    update(dt);
+    const behind = UI.modalOpen || G.state === 'brief' || G.state === 'over';
+    skip = (skip + 1) % (behind ? 6 : G.state === 'title' && IS_TOUCH ? 2 : 1);
+    if (!skip) render();
+  } catch (e) { console.error(e); }
   requestAnimationFrame(frame);
 }
 

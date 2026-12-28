@@ -1,7 +1,7 @@
 'use strict';
 /* ============================================================
    CORE: helpers, save data, sound effects, lo-fi music,
-         voice (TTS), villager faces, rich text
+         voice (TTS), rich text   (faces & icons: art.js)
    ============================================================ */
 const DAYS = [];
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -17,6 +17,7 @@ function shuffle(arr) {
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const words = (t) => String(t).trim().split(/\s+/).filter((w) => /[a-z0-9]/i.test(w));
+const calm = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const firstName = () => (Save.data.name || 'Carrier').split(' ')[0];
 
 /* ---------- save ---------- */
@@ -26,6 +27,11 @@ function freshData(settings) {
   return {
     name: '', look: 0, xp: 0, coins: 0, stars: {}, best: {}, words: {}, badges: {}, hearts: {},
     stamps: {}, decor: {}, rushBest: 0, firstTry: 0, days: 0,
+    run: null,   // the day in progress: { d, ti, sk, coins, streak, review, keys, draft } — survives a reload
+    mist: {},    // missed items for "Practice my mistakes": key -> { n: times missed, c: right in a row }
+    fixed: 0,    // mistakes mastered so far
+    seen: {},    // how-to cards already opened once
+    guide: 0,    // first-time guide finished
     settings: Object.assign({}, DEFAULT_SETTINGS, settings || {}), unlockAll: false,
   };
 }
@@ -34,7 +40,13 @@ const Save = {
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-      if (d) { Object.assign(this.data, d); this.data.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {}); }
+      if (d && typeof d === 'object') {
+        Object.assign(this.data, d);
+        ['stars', 'best', 'words', 'badges', 'hearts', 'stamps', 'decor', 'mist', 'seen'].forEach((k) => { if (!this.data[k] || typeof this.data[k] !== 'object' || Array.isArray(this.data[k])) this.data[k] = {}; });
+        ['xp', 'coins', 'rushBest', 'firstTry', 'days', 'fixed', 'look'].forEach((k) => { this.data[k] = Math.max(0, Math.floor(+this.data[k]) || 0); });
+        this.data.name = String(this.data.name || '');
+        this.data.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
+      }
     } catch (e) { /* ignore broken save */ }
   },
   save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) { /* ignore */ } },
@@ -202,23 +214,6 @@ const Voice = {
 };
 if ('speechSynthesis' in window) { Voice.load(); speechSynthesis.onvoiceschanged = () => Voice.load(); }
 
-/* ---------- faces: cute animal portraits made from emoji + CSS ---------- */
-const MOOD_ICON = { happy: '😊', love: '😍', sad: '😢', confused: '🤔', wow: '😮', neutral: '' };
-function face(who, { mood = '', size = '' } = {}) {
-  const v = typeof who === 'string' ? (VILLAGERS[who] || null) : who;
-  const e = v ? v.e : '🕊️', c = v ? v.c : '#dfe9ff';
-  return `<span class="face ${size}" style="--fc:${c}"><span class="face-e">${e}</span>${mood && MOOD_ICON[mood] ? `<span class="face-m">${MOOD_ICON[mood]}</span>` : ''}</span>`;
-}
-/* the player's mail-carrier looks */
-const LOOKS = [
-  { e: '🐹', c: '#ffd6a5', cap: '#ff8fab' }, { e: '🐨', c: '#d7e3fc', cap: '#7aa6ff' },
-  { e: '🐶', c: '#fde4cf', cap: '#f4a261' }, { e: '🦝', c: '#e2e2ea', cap: '#8e7dbe' },
-  { e: '🐭', c: '#f1e4f3', cap: '#cdb4db' }, { e: '🦔', c: '#e9d8c4', cap: '#6fbf8e' },
-  { e: '🐯', c: '#ffe5b4', cap: '#e76f51' }, { e: '🐵', c: '#f3d5b5', cap: '#5fa8d3' },
-];
-const myLook = () => LOOKS[(Save.data.look || 0) % LOOKS.length];
-const myFace = (o = {}) => face({ e: myLook().e, c: myLook().c }, o);
-
 /* ---------- rich text: [[word]] or [[shown|key]] vocab marks ---------- */
 const Rich = {
   day: null,
@@ -234,7 +229,7 @@ const Rich = {
       const [shown, key0] = inner.includes('|') ? inner.split('|') : [inner, inner];
       const key = key0.trim().toLowerCase();
       const seen = Save.data.words[key] ? ' seen' : '';
-      return `<span class="vw${seen}" data-vw="${esc(key)}">${shown}</span>`;
+      return `<span class="vw${seen}" data-vw="${esc(key)}" tabindex="0" role="button">${shown}</span>`;
     }).replace(/&lt;(\/?)b&gt;/g, '<$1b>').replace(/\n/g, '<br>');
   },
   plain(text) { return String(text).replace(/<\/?b>/g, '').replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, '$1'); },

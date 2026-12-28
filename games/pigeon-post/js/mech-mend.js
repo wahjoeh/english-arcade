@@ -13,7 +13,7 @@ MECH.mend = {
     root.insertAdjacentHTML('beforeend', taskHead('mend', task.intro, task.introId));
     const box = document.createElement('div'); box.className = 'mend card pop-in';
     box.innerHTML = `<div class="mend-top"><span>🩹 Problems fixed: <b class="mf">0</b>/${faults.length}</span><span class="mend-taps"></span></div>
-      <div class="mend-letter"></div>${UI.tr(L.sumId)}<div class="mend-panel"></div>`;
+      <div class="mend-letter"></div>${UI.tr(L.sumId)}<div class="mend-panel" aria-live="polite"></div>`;
     root.appendChild(box);
     const wrap = $('.mend-letter', box), panel = $('.mend-panel', box);
     const render = () => {
@@ -21,7 +21,7 @@ MECH.mend = {
       $$('.lp', wrap).forEach((el) => {
         const i = +el.dataset.i;
         if (fixed.has(i)) el.classList.add('fixed');
-        else { el.classList.add('pickable'); el.tabIndex = 0; }
+        else { el.classList.add('pickable'); el.tabIndex = 0; el.setAttribute('role', 'button'); }
         if (wrongTaps >= 3 && faults.includes(i) && !fixed.has(i)) el.classList.add('hint');
         el.onclick = () => tap(i, el);
         el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(i, el); } };
@@ -39,7 +39,7 @@ MECH.mend = {
         wrongTaps++; Sound.play('bad'); UI.shake(el);
         el.classList.add('fine'); setTimeout(() => el.classList.remove('fine'), 900);
         UI.toast(`✔️ That ${PARTS[p.p].name.toLowerCase()} is fine.${wrongTaps === 3 ? ' 💡 Hint: the wrong lines are glowing now.' : ''}`);
-        render(); return;
+        render(); const again = $(`.lp[data-i="${i}"]`, wrap); if (again) again.focus({ preventScroll: true }); return;
       }
       open = true; Sound.play('pop');
       const seg = (p.t.match(/\{([^}]+)\}/) || [])[1] || '';
@@ -49,7 +49,7 @@ MECH.mend = {
       panel.innerHTML = `<div class="mp card pop-in"><div class="ask-k">🔎 Found it! · ${PARTS[p.p].icon} ${esc(PARTS[p.p].name)}</div>
         <div class="ask-q">What should replace “<span class="fault">${esc(seg)}</span>”?</div>
         <div class="ask-opts">${opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="opt-l">${'ABC'[k]}</span><span class="opt-t">${esc(o.t)}</span></button>`).join('')}</div><div class="mp-fb"></div></div>`;
-      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      TapGuard.hit(); UI.scrollTo(panel);
       $$('.opt', panel).forEach((b) => b.onclick = () => {
         if (b.disabled) return;
         const o = opts[+b.dataset.k], good = opts.find((x) => x.ok);
@@ -58,14 +58,17 @@ MECH.mend = {
         G.add('language', o.ok ? 2 : 0, 2);
         if (o.ok) { Sound.play('good'); UI.floatTxt('+2', null, null); } else {
           wrongFix++; Sound.play('bad'); UI.shake(b);
-          G.miss('Mend the Letter', `“${Rich.plain(p.t.replace(/[{}]/g, ''))}”`, `${seg} → ${good.t}`, 'You chose “' + o.t + '” — ' + o.why + ' ' + p.fix.why);
+          G.miss('Mend the Letter', `“${Rich.plain(p.t.replace(/[{}]/g, ''))}”`, `${seg} → ${good.t}`, 'You chose “' + o.t + '” — ' + o.why + ' ' + p.fix.why, 'f:' + taskRef() + '.' + i);
         }
+        if (o.ok) Mist.hit('f:' + taskRef() + '.' + i);
+        streak(!!o.ok, b);
         $('.mp-fb', panel).innerHTML = UI.fb(o.ok ? 2 : 0, o.why) + `<div class="fb-best"><b>Why was it wrong?</b> ${esc(p.fix.why)}</div><div class="row-btns"><button class="btn primary" id="mp-ok">🩹 Patch it ›</button></div>`;
+        UI.scrollTo($('.mp-fb', panel)); $('#mp-ok', panel).focus({ preventScroll: true });
         $('#mp-ok', panel).onclick = () => {
           p.t = p.t.replace(/\{[^}]+\}/, good.t); delete p.fix;
           fixed.add(i); open = false; panel.innerHTML = '';
           Sound.play('stamp'); render();
-          const pe = $(`.lp[data-i="${i}"]`, wrap); if (pe) pe.classList.add('patched');
+          const pe = $(`.lp[data-i="${i}"]`, wrap); if (pe) { pe.classList.add('patched'); UI.scrollTo(pe, 'center'); }
           if (fixed.size === faults.length) doneRes();
         };
       });

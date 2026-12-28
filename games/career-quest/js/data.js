@@ -73,12 +73,12 @@ const GLOSSARY = {
 
 /* ---------- the player's life: facts that can go on a CV ---------- */
 const CV_SECTIONS = [
-  { id: 'personal', label: 'Personal Details', icon: '👤' },
-  { id: 'education', label: 'Education', icon: '🎓' },
-  { id: 'experience', label: 'Experience', icon: '💼' },
-  { id: 'skills', label: 'Skills', icon: '🛠️' },
-  { id: 'achievements', label: 'Achievements', icon: '🏅' },
-  { id: 'interests', label: 'Interests', icon: '🎯' },
+  { id: 'personal', label: 'Personal Details', icon: 'user' },
+  { id: 'education', label: 'Education', icon: 'cap' },
+  { id: 'experience', label: 'Experience', icon: 'briefcase' },
+  { id: 'skills', label: 'Skills', icon: 'tools' },
+  { id: 'achievements', label: 'Achievements', icon: 'medal' },
+  { id: 'interests', label: 'Interests', icon: 'target' },
 ];
 const FACTS = {
   p_phone: { sec: 'personal', t: 'Phone: 0812 3456 7890', why: 'Nomor telepon = data pribadi (Personal Details), agar perusahaan bisa menghubungi kamu.' },
@@ -124,75 +124,89 @@ const SEC_HINT = {
   interests: 'Interests: hobi yang positif.',
   bin: 'Tidak semua informasi pantas masuk CV — buang yang tidak relevan atau tidak profesional.',
 };
-/* action-verb items (pick 2 per run) */
+/* action-verb items (3 per run). The first option is the correct one (shuffled in the game). */
 const VERB_ITEMS = [
-  { stem: '___ a team of five volunteers at the school charity bazaar.', options: ['Led', 'Leaded', 'Leading'], why: 'CV memakai kata kerja aksi bentuk lampau di awal baris. lead → led → led (irregular).' },
-  { stem: '___ more than 40 posters for school events.', options: ['Designed', 'Was design', 'Designing'], why: 'Mulai dengan action verb bentuk lampau: Designed.' },
-  { stem: '___ the school Instagram account and grew it to 3,000 followers.', options: ['Managed', 'Manage', 'Was managing of'], why: 'Managed = action verb lampau yang kuat. "Was managing of" salah tata bahasa.' },
-  { stem: '___ printer and projector problems for teachers.', options: ['Solved', 'Solution', 'Solve'], why: 'Butuh kata kerja (verb) bentuk lampau: Solved. "Solution" adalah kata benda.' },
-  { stem: '___ 15 exchange students around the old town in English.', options: ['Guided', 'Guide', 'Guidance'], why: 'Guided = verb lampau. "Guidance" adalah kata benda.' },
-  { stem: '___ cash payments accurately every weekend.', options: ['Handled', 'Handy', 'Handle'], why: 'Handled (menangani). "Handy" adalah kata sifat (berguna).' },
-  { stem: '___ a new filing system that saved 30 minutes a day.', options: ['Created', 'Creative', 'Creation'], why: 'Created = verb lampau. "Creative" kata sifat, "creation" kata benda.' },
+  { stem: '___ a team of five volunteers at the school charity bazaar in 2025.', options: ['Led', 'Leaded', 'Leading'], why: 'CV memakai kata kerja aksi bentuk lampau di awal baris. lead → led → led (irregular).' },
+  { stem: '___ more than 40 posters for school events last year.', options: ['Designed', 'Was design', 'Designing'], why: 'Mulai dengan action verb bentuk lampau: Designed.' },
+  { stem: '___ the school Instagram account and grew it to 3,000 followers.', options: ['Managed', 'Manage', 'Was managing of'], why: '“grew” berbentuk lampau, jadi pasangannya Managed. “Was managing of” salah tata bahasa.' },
+  { stem: '___ printer and projector problems for teachers last year.', options: ['Solved', 'Solution', 'Solve'], why: '“last year” → kata kerja bentuk lampau: Solved. “Solution” adalah kata benda.' },
+  { stem: '___ 15 exchange students around the old town in 2025.', options: ['Guided', 'Guide', 'Guidance'], why: '“in 2025” → Guided (verb lampau). “Guidance” adalah kata benda.' },
+  { stem: '___ cash payments accurately every weekend in 2025.', options: ['Handled', 'Handy', 'Handle'], why: 'Handled (menangani), bentuk lampau. “Handy” adalah kata sifat (berguna).' },
+  { stem: '___ a new filing system that saved 30 minutes a day.', options: ['Created', 'Creative', 'Creation'], why: 'Created = verb lampau. “Creative” kata sifat, “creation” kata benda.' },
+  { stem: '___ 20 new members to use the library catalogue last year.', options: ['Trained', 'Train', 'Training'], why: '“last year” → Trained (melatih), bentuk lampau.' },
+  { stem: '___ more than 100 customer messages a week for an online shop in 2025.', options: ['Answered', 'Answer', 'Answering'], why: 'Baris pengalaman yang sudah lewat memakai past tense: Answered.' },
+  { stem: '___ the school charity bazaar with a committee of ten students in 2025.', options: ['Organised', 'Organisation', 'Organising'], why: 'Organised = verb lampau. “Organisation” adalah kata benda.' },
+  { stem: '___ online bracelet sales by 40% between 2024 and 2025.', options: ['Increased', 'Increase', 'Increasing'], why: 'Increased (menaikkan) + angka = baris CV yang kuat.' },
 ];
 
 /* ---------- letter: generic phrase choices ---------- */
 /* s: 2 = best, 1 = acceptable, 0 = wrong */
 const LETTER = {
+  /* {contact} = Ms. Wibowo · {contactFirstName} = Laras · {contactLast} = Wibowo */
   salutation: {
     named: [
-      { t: 'Dear {contact},', s: 2, why: 'Nama penerima diketahui → "Dear + Mr./Ms. + nama belakang".' },
+      { t: 'Dear {contact},', s: 2, why: 'Nama penerima diketahui → “Dear + Mr./Ms./Mrs. + nama belakang”.' },
       { t: 'Dear Sir or Madam,', s: 1, why: 'Benar secara formal, tetapi kamu tahu nama penerimanya — lebih baik pakai namanya.' },
-      { t: 'Hi {firstContact}!', s: 0, why: '"Hi" dan nama depan terlalu akrab untuk surat lamaran.' },
-      { t: 'Dear my beloved boss,', s: 0, why: 'Tidak formal dan aneh. Pakai "Dear Mr./Ms. + nama belakang".' },
+      { t: 'Dear {contactHonor} {contactFirstName},', s: 0, why: 'Setelah gelar (Mr./Ms./Mrs.) tulis NAMA BELAKANG, bukan nama depan.' },
+      { t: 'Hello {contactFirstName},', s: 0, why: '“Hello” + nama depan terlalu akrab untuk surat lamaran.' },
+      { t: 'Dear {contactTitle} {contactLast},', s: 0, why: 'Jabatan tidak dipakai sebagai sapaan di depan nama. Pakai Mr./Ms./Mrs.' },
+      { t: 'Dear {contactLast},', s: 0, why: 'Nama belakang tanpa gelar terkesan kasar. Tambahkan Mr./Ms./Mrs.' },
     ],
     unnamed: [
-      { t: 'Dear Sir or Madam,', s: 2, why: 'Nama penerima tidak diketahui → "Dear Sir or Madam,".' },
-      { t: 'To whom it may concern,', s: 1, why: 'Masih formal, tetapi untuk surat lamaran "Dear Sir or Madam" lebih umum.' },
-      { t: 'Hello HR team!', s: 0, why: '"Hello … !" terlalu santai untuk surat resmi.' },
-      { t: 'Dear Friend,', s: 0, why: 'Penerima bukan teman. Pakai "Dear Sir or Madam,".' },
+      { t: 'Dear Sir or Madam,', s: 2, why: 'Nama penerima tidak diketahui → “Dear Sir or Madam,”.' },
+      { t: 'To whom it may concern,', s: 1, why: 'Masih formal, tetapi untuk surat lamaran “Dear Sir or Madam” lebih umum.' },
+      { t: 'Dear Sir and Madam,', s: 0, why: 'Ungkapan bakunya “Sir OR Madam”, bukan “and”.' },
+      { t: 'Dear Mr. Manager,', s: 0, why: '“Mr.” dipakai dengan nama orang, bukan dengan jabatan.' },
+      { t: 'Hello HR team,', s: 0, why: '“Hello” terlalu santai untuk surat resmi.' },
+      { t: 'Dear Sir or Mam,', s: 0, why: 'Ejaannya “Madam” dalam surat resmi.' },
     ],
   },
   opening: [
     { t: 'I am writing to apply for the position of {job}, which was advertised in {source}.', s: 2, why: 'Pembuka ideal: tujuan surat + posisi + sumber info lowongan.' },
     { t: 'I would like to apply for the job of {job} at your company.', s: 1, why: 'Sopan, tetapi lebih baik sebutkan di mana kamu melihat iklannya.' },
-    { t: 'Hey, I saw your ad and I really want this job!', s: 0, why: '"Hey" dan tanda seru = informal.' },
-    { t: 'My name is {name} and I need money for my holiday.', s: 0, why: 'Tidak profesional. Fokus pada posisi yang dilamar.' },
+    { t: 'I am writing this letter for to applying to the position of {job}, which was advertise in {source}.', s: 0, why: 'Tata bahasa: “writing to apply for” dan “was advertised”.' },
+    { t: 'I saw your advertisement in {source} the other day and the {job} job looks really fun and cool, so I definitely want to try it!', s: 0, why: '“really fun and cool”, “try it” dan tanda seru terdengar santai, bukan seperti lamaran.' },
+    { t: 'My name is {name} and I am looking for any job that you can give to me at the moment.', s: 0, why: 'Tidak menyebut posisi yang dilamar dan terdengar putus asa.' },
+    { t: 'With this letter I want to apply job as {job} because I have read your advertisement.', s: 0, why: 'Tata bahasa: “apply FOR a job”. “With this letter I want to…” juga terjemahan harfiah.' },
   ],
   closing: [
-    { t: 'Please find enclosed my CV for your consideration. I would welcome the opportunity to discuss my application at an interview, and I look forward to hearing from you.', s: 2, why: 'Penutup lengkap: lampiran + harapan wawancara + "I look forward to hearing from you".' },
-    { t: 'My CV is attached. I hope to hear from you soon.', s: 1, why: 'Cukup sopan, tetapi kurang formal dan kurang lengkap.' },
-    { t: 'Please reply ASAP because I am waiting.', s: 0, why: '"ASAP" dan nada menuntut tidak sopan dalam surat lamaran.' },
-    { t: 'Hope you pick me, thanks a lot!!!', s: 0, why: 'Informal dan terlalu banyak tanda seru.' },
+    { t: 'Please find enclosed my CV for your consideration. I would welcome the opportunity to discuss my application at an interview, and I look forward to hearing from you.', s: 2, why: 'Penutup lengkap: lampiran + harapan wawancara + “I look forward to hearing from you”.' },
+    { t: 'My CV is attached. I hope to hear from you soon.', s: 1, why: 'Cukup sopan, tetapi kurang formal dan belum menyebut wawancara.' },
+    { t: 'I enclose my CV for you to read. Please call me for an interview as soon as you possibly can, because I have been waiting for this kind of job and I need your answer quickly.', s: 0, why: 'Nada menuntut tidak sopan dalam surat lamaran.' },
+    { t: 'Please find enclosed my CV for your consideration. I am waiting an interview from you in the near future, and I am very much looking forward to hear your good news about it.', s: 0, why: 'Tata bahasa: “waiting FOR”, dan “look forward to HEARING” (kata kerja -ing).' },
+    { t: 'Here is my CV. If you want to know more about me you can contact me anytime you like, and I really hope that you will choose me, thanks a lot!', s: 0, why: '“Here is”, “anytime you like”, “thanks a lot!” = informal.' },
   ],
   close: {
     named: [
-      { t: 'Yours sincerely,', s: 2, why: 'Dibuka dengan "Dear Mr./Ms. + nama" → ditutup "Yours sincerely,".' },
-      { t: 'Yours faithfully,', s: 0, why: '"Yours faithfully" hanya untuk "Dear Sir or Madam". Kamu menyebut nama → "Yours sincerely".' },
-      { t: 'Love,', s: 0, why: '"Love" hanya untuk keluarga/teman.' },
+      { t: 'Yours sincerely,', s: 2, why: 'Dibuka dengan “Dear Mr./Ms. + nama” → ditutup “Yours sincerely,”.' },
+      { t: 'Yours faithfully,', s: 0, why: '“Yours faithfully” hanya untuk “Dear Sir or Madam”. Kamu menyebut nama → “Yours sincerely”.' },
+      { t: 'Sincerely you,', s: 0, why: 'Susunannya “Yours sincerely”.' },
+      { t: 'Your faithful friend,', s: 0, why: 'Penerima bukan teman, dan ini bukan penutup surat resmi.' },
       { t: 'See you soon,', s: 0, why: 'Terlalu santai.' },
     ],
     unnamed: [
-      { t: 'Yours faithfully,', s: 2, why: 'Dibuka dengan "Dear Sir or Madam" → ditutup "Yours faithfully," (British English).' },
-      { t: 'Yours sincerely,', s: 1, why: 'Dalam British English, "Yours sincerely" dipakai bila kamu menyebut nama penerima. Di sini lebih tepat "Yours faithfully".' },
-      { t: 'Cheers,', s: 0, why: '"Cheers" terlalu santai.' },
-      { t: 'Best wishes, xoxo', s: 0, why: '"xoxo" sama sekali tidak pantas untuk surat resmi.' },
+      { t: 'Yours faithfully,', s: 2, why: 'Dibuka dengan “Dear Sir or Madam” → ditutup “Yours faithfully,” (British English).' },
+      { t: 'Yours sincerely,', s: 1, why: 'Dalam British English, “Yours sincerely” dipakai bila kamu menyebut nama penerima. Di sini lebih tepat “Yours faithfully”.' },
+      { t: 'Yours faithful,', s: 0, why: 'Harus “faithfully” (dengan -ly).' },
+      { t: 'Faithfully me,', s: 0, why: 'Susunannya “Yours faithfully”.' },
+      { t: 'Cheers,', s: 0, why: '“Cheers” terlalu santai.' },
     ],
   },
   parts: [
-    { id: 'sender', name: "Sender's address", tr: 'alamat pengirim' },
-    { id: 'date', name: 'Date', tr: 'tanggal' },
-    { id: 'inside', name: 'Inside address', tr: 'alamat penerima' },
-    { id: 'salutation', name: 'Salutation', tr: 'salam pembuka' },
-    { id: 'opening', name: 'Opening paragraph', tr: 'paragraf pembuka' },
-    { id: 'body', name: 'Body paragraph', tr: 'isi surat' },
-    { id: 'closing', name: 'Closing paragraph', tr: 'paragraf penutup' },
-    { id: 'close', name: 'Complimentary close', tr: 'salam penutup' },
-    { id: 'signature', name: 'Signature', tr: 'tanda tangan & nama' },
+    { id: 'sender', name: "Sender's address", tr: 'alamat pengirim', why: 'Alamat dan kontakmu ditulis paling atas.' },
+    { id: 'date', name: 'Date', tr: 'tanggal', why: 'Tanggal surat ditulis di bawah alamat pengirim.' },
+    { id: 'inside', name: 'Inside address', tr: 'alamat penerima', why: 'Nama, jabatan, dan alamat orang/kantor yang dikirimi.' },
+    { id: 'salutation', name: 'Salutation', tr: 'salam pembuka', why: 'Sapaan sebelum isi surat: “Dear …,”.' },
+    { id: 'opening', name: 'Opening paragraph', tr: 'paragraf pembuka', why: 'Menyatakan tujuan surat dan posisi yang dilamar.' },
+    { id: 'body', name: 'Body paragraph', tr: 'isi surat', why: 'Kualifikasi dan pengalaman yang membuatmu cocok.' },
+    { id: 'closing', name: 'Closing paragraph', tr: 'paragraf penutup', why: 'Lampiran, harapan wawancara, dan terima kasih.' },
+    { id: 'close', name: 'Complimentary close', tr: 'salam penutup', why: '“Yours sincerely,” atau “Yours faithfully,”.' },
+    { id: 'signature', name: 'Signature', tr: 'tanda tangan & nama', why: 'Tanda tangan dan nama lengkap.' },
   ],
 };
 /* words that are too informal for a letter (free-writing checker) */
 const INFORMAL_WORDS = ['gonna', 'wanna', 'gotta', 'kinda', 'yeah', 'yep', 'nope', 'ok', 'okay', 'guys', 'hey', 'hi', 'asap', 'lol', 'btw', 'pls', 'plz', 'thx', 'u', 'ur', 'cool', 'awesome', 'stuff', 'super', 'bro', 'sis', 'dude', 'omg'];
-const FORMAL_LINKERS = ['because', 'as', 'since', 'therefore', 'in addition', 'moreover', 'furthermore', 'during', 'i believe', 'i am confident', 'which', 'so that', 'as a result', 'for example', 'through', 'while', 'when', 'and'];
+const FORMAL_LINKERS = ['because', 'as', 'since', 'therefore', 'in addition', 'moreover', 'furthermore', 'during', 'i believe', 'i am confident', 'which', 'so that', 'as a result', 'for example', 'through', 'while', 'when', 'so', 'although'];
 
 /* ---------- phone call: generic script ---------- */
 /* text may contain {date} {time} {day} {place} {bring}: these are hidden in the transcript (listen!) */
@@ -201,27 +215,33 @@ const CALL = [
     hr: 'Good morning. This is {hr} from {company}. May I speak to {name}, please?',
     tr: 'Selamat pagi. Saya {hr} dari {company}. Boleh saya bicara dengan {name}?',
     options: [
-      { t: 'Speaking. Good morning, {hrFormal}.', s: 2, why: '"Speaking" = "Saya sendiri." Jawaban telepon yang formal dan singkat.' },
-      { t: 'Yes, this is {first}. Good morning.', s: 2, why: 'Sopan dan jelas.' },
-      { t: 'Yeah, it\'s me. Who\'s this?', s: 0, why: '"Yeah" dan "Who\'s this?" terlalu santai untuk telepon dari perusahaan.' },
+      { t: 'Speaking. Good morning, {hrFormal}.', s: 2, why: '“Speaking” = “Saya sendiri.” Jawaban telepon yang formal dan singkat.' },
+      { t: 'This is {first} speaking. Good morning.', s: 2, why: '“This is … speaking” adalah cara formal memperkenalkan diri di telepon.' },
+      { t: 'Yes, I am {first}. What do you want?', s: 0, why: '“What do you want?” terdengar kasar. Di telepon ucapkan “This is …”, bukan “I am …”.' },
+      { t: 'Yeah, it\'s me. Who is this again?', s: 0, why: '“Yeah” dan “Who is this again?” terlalu santai; penelepon sudah menyebut namanya.' },
+      { t: 'Yes, I am {first}. Good morning.', s: 1, why: 'Sopan, tetapi di telepon pakai “Speaking” atau “This is …”, bukan “I am …”.' },
     ],
   },
   {
     hr: 'We have received your application for the position of {job}. We were impressed by your CV, and we would like to invite you to an interview.',
     tr: 'Kami telah menerima lamaran Anda untuk posisi {job}. Kami terkesan dengan CV Anda dan ingin mengundang Anda wawancara.',
     options: [
-      { t: 'Thank you very much. I would be delighted to attend.', s: 2, why: '"I would be delighted to…" = ungkapan formal yang menunjukkan antusiasme.' },
-      { t: 'Oh. OK.', s: 1, why: 'Tidak salah, tetapi kurang antusias. Ucapkan terima kasih.' },
-      { t: 'Really?! Cool, finally!', s: 0, why: 'Terlalu emosional dan informal.' },
+      { t: 'Thank you very much. I would be delighted to attend.', s: 2, why: '“I would be delighted to…” = ungkapan formal yang menunjukkan antusiasme.' },
+      { t: 'Oh, OK. Thank you for telling me.', s: 1, why: 'Sopan, tetapi kurang antusias dan belum menyatakan kamu akan datang.' },
+      { t: 'Really?! That is so cool, finally I got one!', s: 0, why: 'Terlalu emosional dan informal.' },
+      { t: 'Thank you. I am very exciting to come there.', s: 1, why: 'Tata bahasa: “I am excited”, bukan “exciting”.' },
+      { t: 'Thanks, but next time you can just text me.', s: 0, why: 'Tidak sopan menyuruh perusahaan mengubah cara menghubungimu.' },
     ],
   },
   {
     hr: 'Would {day}, {date} at {time} be convenient for you?',
     tr: 'Apakah hari {day}, {date} pukul {time} sesuai untuk Anda?',
     options: [
-      { t: 'Yes, that would be convenient for me. Thank you.', s: 2, why: 'Menjawab dengan ungkapan yang sama ("convenient") + terima kasih: sangat sopan.' },
-      { t: 'Yes, that\'s fine.', s: 1, why: 'Cukup, tetapi "That would be convenient for me" lebih formal.' },
-      { t: 'Whatever. I\'m free all the time.', s: 0, why: '"Whatever" terdengar tidak peduli dan tidak sopan.' },
+      { t: 'Yes, that would be convenient for me. Thank you.', s: 2, why: 'Menjawab dengan ungkapan yang sama (“convenient”) + terima kasih: sangat sopan.' },
+      { t: 'Yes, that is fine with me.', s: 1, why: 'Cukup, tetapi “That would be convenient for me” lebih formal.' },
+      { t: 'Yes, I am convenient on that day. Thank you.', s: 0, why: '“convenient” menerangkan waktunya, bukan orangnya: “That day is convenient for me.”' },
+      { t: 'Whatever you like. I am free all the time.', s: 0, why: '“Whatever” terdengar tidak peduli dan tidak sopan.' },
+      { t: 'No problem, bro. Any time is OK for me.', s: 0, why: '“bro” dan “OK” terlalu santai untuk telepon resmi.' },
     ],
   },
   {
@@ -229,9 +249,11 @@ const CALL = [
     tr: 'Baik. Wawancara akan diadakan di {place}. Mohon bawa {bring}.',
     fast: true,
     options: [
-      { t: 'I\'m sorry, could you repeat that more slowly, please?', s: 2, repeat: true, why: 'Kalau kurang jelas, minta diulang dengan sopan: "Could you repeat that, please?"' },
-      { t: 'OK.', s: 1, why: 'Kalau kamu belum menangkap informasinya, lebih baik minta diulang dengan sopan.' },
-      { t: 'What? Say it again.', s: 0, repeat: true, why: '"What? Say it again." terdengar kasar. Pakai "Could you repeat that, please?"' },
+      { t: 'I\'m sorry, could you repeat that more slowly, please?', s: 2, repeat: true, why: 'Kalau kurang jelas, minta diulang dengan sopan: “Could you repeat that, please?”' },
+      { t: 'OK, fine. I understand everything.', s: 1, why: 'Informasinya disampaikan cepat. Lebih aman minta diulang atau konfirmasi.' },
+      { t: 'What? Say it again, I did not hear.', s: 0, repeat: true, why: '“What? Say it again.” terdengar kasar. Pakai “Could you repeat that, please?”' },
+      { t: 'Sorry, can you say again? Your voice is bad.', s: 0, repeat: true, why: 'Mengkritik suara penelepon tidak sopan, dan “say again” kurang formal.' },
+      { t: 'Pardon?', s: 1, repeat: true, why: 'Sopan tetapi terlalu singkat. Gunakan kalimat lengkap di telepon resmi.' },
     ],
     repeat: 'Of course. The interview will be at {place}. Please bring {bring}.',
   },
@@ -239,9 +261,11 @@ const CALL = [
     hr: 'Do you have any questions?',
     tr: 'Apakah ada pertanyaan?',
     options: [
-      { t: 'Yes. Could you tell me who will interview me, please?', s: 2, reply: 'Certainly. You will meet {contactFull}, our {contactTitle}.', why: 'Pertanyaan yang relevan dan sopan ("Could you tell me…, please?").' },
-      { t: 'How much will you pay me?', s: 0, reply: 'We will discuss that after the interview. You will meet {contactFull}, our {contactTitle}.', why: 'Gaji dibahas nanti, setelah wawancara/tawaran. Jangan langsung menanyakannya di telepon undangan.' },
-      { t: 'No, thank you. Everything is clear.', s: 1, reply: 'Good. By the way, you will meet {contactFull}, our {contactTitle}.', why: 'Sopan, tetapi menanyakan siapa pewawancaranya menunjukkan persiapan.' },
+      { t: 'Yes. Could you tell me who will interview me, please?', s: 2, reply: 'Certainly. You will meet {contactFull}, our {contactTitle}.', why: 'Pertanyaan yang relevan dan sopan (“Could you tell me…, please?”).' },
+      { t: 'Yes. How much money will you pay me every month?', s: 0, reply: 'We will discuss that after the interview. You will meet {contactFull}, our {contactTitle}.', why: 'Gaji dibahas nanti, setelah wawancara/tawaran. Jangan menanyakannya di telepon undangan.' },
+      { t: 'No, thank you. Everything is very clear to me.', s: 1, reply: 'Good. By the way, you will meet {contactFull}, our {contactTitle}.', why: 'Sopan, tetapi menanyakan siapa pewawancaranya menunjukkan persiapan.' },
+      { t: 'Yes. Can I know who is interview me, please?', s: 1, reply: 'Certainly. You will meet {contactFull}, our {contactTitle}.', why: 'Tata bahasa: “Could you tell me who will interview me?”' },
+      { t: 'Yes. Is the job difficult? I prefer easy work.', s: 0, reply: 'We will discuss that after the interview. You will meet {contactFull}, our {contactTitle}.', why: 'Memberi kesan tidak mau berusaha.' },
     ],
   },
   {
@@ -249,8 +273,9 @@ const CALL = [
     tr: 'Baik. Kami menantikan pertemuan dengan Anda, {name}.',
     options: [
       { t: 'Thank you for calling, {hrFormal}. Goodbye.', s: 2, why: 'Menutup telepon dengan terima kasih + nama formal.' },
-      { t: 'See you, {hrFirst}!', s: 1, why: 'Ramah, tetapi memanggil nama depan terlalu akrab.' },
-      { t: 'OK bye bye!', s: 0, why: 'Terlalu santai.' },
+      { t: 'See you there, {hrFirst}! Bye!', s: 1, why: 'Ramah, tetapi memanggil nama depan terlalu akrab.' },
+      { t: 'Thank you for call me, {hrFormal}. Goodbye.', s: 1, why: 'Tata bahasa: “Thank you for calling (me)”.' },
+      { t: 'OK then, bye bye! Do not be late.', s: 0, why: 'Terlalu santai, dan tidak pantas mengingatkan perusahaan.' },
     ],
   },
 ];
@@ -263,8 +288,11 @@ const IQ = {
     tr: 'Selamat pagi, {first}. Silakan duduk. Apakah Anda mudah menemukan kantor kami?',
     options: [
       { t: 'Good morning. Yes, thank you. The directions were very clear.', s: 2, why: 'Membalas salam + menjawab + terima kasih. Kesan pertama yang baik.' },
-      { t: 'Yes.', s: 1, why: 'Terlalu singkat. Balas salamnya dan tambahkan sedikit kalimat.' },
-      { t: 'No! The traffic was terrible and your building is hard to find.', s: 0, why: 'Jangan mengeluh di awal wawancara.' },
+      { t: 'Yes, it was easy. I took an angkot and then walked for a few minutes.', s: 1, why: 'Jelas, tetapi lupa membalas salam “Good morning”.' },
+      { t: 'Yes, I did.', s: 1, why: 'Terlalu singkat. Balas salamnya dan tambahkan sedikit kalimat.' },
+      { t: 'Not really. Your building is hard to find and the traffic was terrible.', s: 0, why: 'Jangan mengeluh di awal wawancara.' },
+      { t: 'Morning! Yeah, it was super easy, I just followed the map on my phone.', s: 0, why: '“Yeah” dan “super” terlalu santai untuk wawancara.' },
+      { t: 'Good night. Yes, thank you for asking me to come to your office today.', s: 0, why: '“Good night” dipakai saat berpisah di malam hari. Pagi hari: “Good morning”.' },
     ],
   },
   about: {
@@ -272,9 +300,12 @@ const IQ = {
     tr: 'Jadi, ceritakan sedikit tentang diri Anda.',
     speak: true,
     options: [
-      { t: 'I have just graduated from SMA Negeri 2 Kota Cendana. I am hard-working and friendly, and I have experience in {exp}.', s: 2, why: 'Jawaban singkat: pendidikan + sifat positif + pengalaman yang sesuai pekerjaan.' },
-      { t: 'I was born in 2008. I like eating, sleeping and watching dramas. My favourite colour is blue.', s: 0, why: 'Hal pribadi yang tidak relevan. Ceritakan pendidikan, keterampilan, dan pengalaman.' },
-      { t: 'Everything is in my CV. You can read it.', s: 0, why: 'Tidak sopan. Pewawancara ingin mendengar kamu berbicara.' },
+      { t: 'I have just graduated from SMA Negeri 2 Kota Cendana. I am hard-working and friendly, and I have experience in {exp}.', s: 2, why: 'Jawaban ringkas: pendidikan + sifat positif + pengalaman yang sesuai pekerjaan.' },
+      { t: 'I am a graduate of SMA Negeri 2 Kota Cendana. I studied science there, I got good marks in many of my subjects, and my teachers usually said that I was a quiet and polite student.', s: 1, why: 'Baik, tetapi belum menyebut sifat dan pengalaman yang sesuai pekerjaan.' },
+      { t: 'I finished school this year. I am a nice person and I think I can do any job if somebody teaches me how to do it.', s: 1, why: 'Terlalu umum. Sebutkan sifat dan pengalaman yang cocok dengan pekerjaan ini.' },
+      { t: 'I was born in Kota Cendana in 2008. I have two younger brothers and a very fat orange cat, and in my free time I love watching dramas, sleeping late and eating fried noodles.', s: 0, why: 'Hal pribadi yang tidak relevan. Ceritakan pendidikan, keterampilan, dan pengalaman.' },
+      { t: 'I am graduate from SMA Negeri 2 Kota Cendana since last year. I am very diligence and friendly person, and I have many experience in everything, so you will not regret to choose me.', s: 0, why: 'Tata bahasa: “I graduated from…”, “diligent”, “a lot of experience”.' },
+      { t: 'Well, all the information about me is already written in my CV, so I think it is better if you just read it there.', s: 0, why: 'Tidak sopan. Pewawancara ingin mendengar kamu menjelaskan.' },
     ],
   },
   strength: {
@@ -282,8 +313,11 @@ const IQ = {
     tr: 'Menurut Anda, apa kelebihan terbesar Anda?',
     options: [
       { t: 'I am a quick learner and a good team player. For example, I learned to run our school\'s Instagram account in just two weeks.', s: 2, why: 'Sebutkan kelebihan + beri contoh nyata.' },
-      { t: 'I am perfect at everything.', s: 0, why: 'Terdengar sombong dan tidak bisa dibuktikan.' },
-      { t: 'I am friendly.', s: 1, why: 'Bagus, tetapi tambahkan contoh nyata.' },
+      { t: 'I think I am a friendly, honest and hard-working person. My friends, my teachers and also my neighbours often say these nice things about me.', s: 1, why: 'Bagus, tetapi tambahkan contoh nyata dari pengalamanmu.' },
+      { t: 'I am good at working with other people.', s: 1, why: 'Terlalu singkat. Beri satu contoh nyata.' },
+      { t: 'Honestly, I am very good at everything that I do. I never make any mistakes, so you will not need to train me or to check any of my work here.', s: 0, why: 'Terdengar sombong dan tidak bisa dibuktikan.' },
+      { t: 'My strength is teamwork. For example, I always let my friends do the difficult parts, because they are better than me.', s: 0, why: 'Contoh ini justru menunjukkan kamu tidak berkontribusi.' },
+      { t: 'My greatest strength is that I can fall asleep anywhere, so I will never feel tired when I am working here with your team.', s: 0, why: 'Tidak ada hubungannya dengan pekerjaan.' },
     ],
   },
   weakness: {
@@ -291,17 +325,23 @@ const IQ = {
     tr: 'Dan apa kelemahan terbesar Anda?',
     options: [
       { t: 'Sometimes I spend too long checking small details, so now I use a checklist and set a time limit for each task.', s: 2, why: 'Kelemahan yang jujur + cara kamu memperbaikinya.' },
-      { t: 'I don\'t have any weaknesses.', s: 0, why: 'Semua orang punya kelemahan; jawaban ini terdengar tidak jujur.' },
-      { t: 'I am always late. I hate mornings.', s: 0, why: 'Kelemahan yang fatal untuk pekerjaan — dan tidak ada usaha memperbaikinya.' },
+      { t: 'I get nervous when I speak in front of many people. It is just the way I am, and I do not think I can change it.', s: 1, why: 'Jujur, tetapi tunjukkan usahamu untuk memperbaikinya.' },
+      { t: 'Speaking in public.', s: 1, why: 'Terlalu singkat. Jelaskan juga cara kamu memperbaikinya.' },
+      { t: 'I do not really have any weaknesses. Everybody says that I am a perfect student, so it is hard for me to think of one.', s: 0, why: 'Semua orang punya kelemahan; jawaban ini terdengar tidak jujur.' },
+      { t: 'I am often late because it is very difficult for me to wake up in the morning, especially on Mondays and after holidays.', s: 0, why: 'Kelemahan yang fatal untuk pekerjaan, tanpa usaha memperbaikinya.' },
+      { t: 'I get angry when people disagree with me, so I prefer it when the rest of my team follows my ideas from the beginning.', s: 0, why: 'Menunjukkan sikap yang sulit diajak bekerja sama.' },
     ],
   },
   future: {
     q: 'Where do you see yourself in five years?',
     tr: 'Di mana Anda melihat diri Anda lima tahun lagi?',
     options: [
-      { t: 'I hope to have improved my skills in {field} and to have more responsibility, perhaps as a team leader.', s: 2, why: 'Menunjukkan ambisi yang realistis dan berhubungan dengan pekerjaan.' },
-      { t: 'Sitting in your chair as the boss!', s: 0, why: 'Bercanda seperti ini bisa terdengar sombong.' },
-      { t: 'I don\'t know. I never think about the future.', s: 0, why: 'Menunjukkan kamu tidak punya tujuan.' },
+      { t: 'I hope to have improved my skills in {field} and to have more responsibility, perhaps as a team leader.', s: 2, why: 'Ambisi realistis yang berhubungan dengan pekerjaan.' },
+      { t: 'I would like to be very successful and to have a good job with a high salary, so that I can help my parents, buy a house for them and travel to many countries with my friends.', s: 1, why: 'Wajar, tetapi hubungkan dengan bidang pekerjaan dan perusahaan ini.' },
+      { t: 'I want to continue my studies.', s: 1, why: 'Baik, tetapi jelaskan hubungannya dengan pekerjaan ini.' },
+      { t: 'In five years I will probably be sitting in your chair as the boss, so you should be very careful with me!', s: 0, why: 'Bercanda seperti ini terdengar sombong.' },
+      { t: 'I really have no idea. Life is full of surprises, so I never make any plans for next week, and certainly not for five years. I just prefer to wait and see what happens to me.', s: 0, why: 'Menunjukkan kamu tidak punya tujuan.' },
+      { t: 'I hope that I will already work at a bigger company, because this job is only for getting some money at first.', s: 0, why: 'Terdengar tidak berkomitmen pada pekerjaan ini.' },
     ],
   },
   hire: {
@@ -309,8 +349,10 @@ const IQ = {
     tr: 'Mengapa kami harus menerima Anda?',
     options: [
       { t: 'I have the right experience in {exp}, I am reliable, and I am eager to learn and grow with your team.', s: 2, why: 'Hubungkan pengalaman + sifat + motivasi dengan pekerjaan.' },
-      { t: 'Because I really need the money.', s: 0, why: 'Jujur, tetapi bukan alasan yang menguntungkan perusahaan.' },
-      { t: 'Because I am better than the other candidates.', s: 1, why: 'Percaya diri, tetapi jangan membandingkan; tunjukkan kelebihanmu sendiri.' },
+      { t: 'Because I am a good and polite person, I will always try to do my best in everything, and I promise that I will never make any kind of trouble for you or for your company.', s: 1, why: 'Terlalu umum. Sebutkan pengalaman dan sifat yang relevan.' },
+      { t: 'Because I am very interested in this job.', s: 1, why: 'Terlalu singkat: minat saja belum cukup.' },
+      { t: 'You should hire me because I am much better than all the other candidates who are waiting outside for this job.', s: 0, why: 'Membandingkan diri dan meremehkan kandidat lain terdengar sombong.' },
+      { t: 'Because I really need the money this year. I want to buy a new phone, pay for a long holiday with my friends, and also buy some new clothes before the end of the year comes.', s: 0, why: 'Alasan pribadi; bukan manfaat bagi perusahaan.' },
     ],
   },
   ask: {
@@ -318,8 +360,10 @@ const IQ = {
     tr: 'Kita hampir selesai. Apakah Anda punya pertanyaan untuk kami?',
     options: [
       { t: 'Yes, thank you. What would a typical day look like in this role?', s: 2, why: 'Pertanyaan tentang pekerjaan menunjukkan minat yang serius.' },
-      { t: 'How many holidays do I get? And can I come late sometimes?', s: 0, why: 'Menanyakan libur dan izin terlambat memberi kesan malas.' },
-      { t: 'No, I don\'t.', s: 1, why: 'Sopan, tetapi lebih baik siapkan satu pertanyaan tentang pekerjaan.' },
+      { t: 'No, thank you. I think you have already explained everything very clearly to me.', s: 1, why: 'Sopan, tetapi lebih baik siapkan satu pertanyaan tentang pekerjaan.' },
+      { t: 'Yes. When will I get my first salary?', s: 1, why: 'Soal gaji dibahas saat ada tawaran, bukan sekarang.' },
+      { t: 'Yes. How many days of holiday do I get, and is it all right if I sometimes come a little late?', s: 0, why: 'Menanyakan libur dan izin terlambat memberi kesan malas.' },
+      { t: 'Yes. Could you tell me how much your own salary is, and whether you are married?', s: 0, why: 'Terlalu pribadi dan tidak pantas.' },
     ],
   },
   close: {
@@ -327,9 +371,11 @@ const IQ = {
     tr: 'Terima kasih sudah datang hari ini, {first}. Kami akan menghubungi Anda dalam seminggu.',
     speak: true,
     options: [
-      { t: 'Thank you for your time, {contact}. I look forward to hearing from you.', s: 2, why: 'Penutup wawancara yang ideal: terima kasih + "I look forward to hearing from you".' },
-      { t: 'OK, see you!', s: 0, why: 'Terlalu santai untuk menutup wawancara.' },
-      { t: 'Please call me today. I really need this job!', s: 0, why: 'Terdengar memaksa dan putus asa.' },
+      { t: 'Thank you for your time, {contact}. I look forward to hearing from you.', s: 2, why: 'Penutup wawancara yang ideal: terima kasih + “I look forward to hearing from you”.' },
+      { t: 'Thank you for seeing me today. I am looking forward to hear from you.', s: 1, why: 'Tata bahasa: “looking forward to HEARING from you”.' },
+      { t: 'Thank you very much. Goodbye.', s: 1, why: 'Sopan; lebih baik tambahkan “I look forward to hearing from you”.' },
+      { t: 'OK, see you! Please do not forget to contact me, because I have other offers too.', s: 0, why: 'Terlalu santai dan terdengar mengancam.' },
+      { t: 'Please call me today. I am waiting you, because I really need this job.', s: 0, why: 'Terdengar memaksa. Juga: “waiting FOR you”.' },
     ],
   },
 };
@@ -350,61 +396,75 @@ const STAR = {
 const OFFER_TEXT = 'Following your interview on {date}, we are pleased to offer you the position of {job} at {company}.\n\nYour starting date will be {start}. {pay} {perks}\n\nPlease confirm in writing whether you accept this offer by {replyBy}.\n\nWe look forward to welcoming you to the team.';
 const REJECT_TEXT = 'Thank you for your interest in the position of {job} and for attending the interview on {date}.\n\nAfter careful consideration, we regret to inform you that we have decided not to offer you the position at this time. We encourage you to apply again in the future.\n\nWe wish you every success in your job search.';
 const ACCEPT = [
-  { t: 'Thank you for your letter. I am delighted to accept your offer of the position of {job}, and I confirm that I will start on {start}.', s: 2, why: 'Formal: terima kasih + "I am delighted to accept…" + konfirmasi tanggal mulai.' },
-  { t: 'YES!!! OMG thank you so much, see you on Monday!!!', s: 0, why: 'Terlalu emosional dan informal untuk surat balasan resmi.' },
-  { t: 'OK, I accept. When do I get my first salary?', s: 0, why: 'Kurang sopan; langsung menanyakan gaji.' },
+  { t: 'Thank you for your letter. I am delighted to accept your offer of the position of {job}, and I confirm that I will start on {start}.', s: 2, why: 'Formal: terima kasih + “I am delighted to accept…” + konfirmasi tanggal mulai.' },
+  { t: 'Thank you for your letter. I want to tell you that I will take the job, and I will come to your office to start working there on {start}, so please wait for me.', s: 1, why: 'Maksudnya jelas, tetapi “I am delighted to accept your offer of the position of…” jauh lebih formal.' },
+  { t: 'Thank you for your letter. I am delight to accept your offer of the position of {job}, and I will starting work on {start}.', s: 0, why: 'Tata bahasa: “I am delighted” dan “I will start”.' },
+  { t: 'Thank you for your letter. I will think about your offer for a while, and if I do not find a better one somewhere else, I will probably start working on {start}.', s: 0, why: 'Terdengar ragu dan merendahkan tawaran.' },
+  { t: 'YES!!! OMG thank you so much for giving me the job, I am so happy, see you on Monday everyone!!!', s: 0, why: 'Terlalu emosional dan informal untuk surat balasan resmi.' },
+  { t: 'OK, I accept. Before I start, please tell me exactly when I will receive my first salary and my first holiday.', s: 0, why: 'Kurang sopan: tidak berterima kasih dan langsung menuntut.' },
 ];
 
 /* ---------- formal or informal? (bonus rush) ---------- */
 const RUSH = [
-  ['I am writing to apply for the position of cashier.', 1], ['Hey, I want that job!', 0],
-  ['I look forward to hearing from you.', 1], ['Hope to hear from u soon!', 0],
-  ['Please find enclosed my CV.', 1], ['My CV is here, check it out.', 0],
-  ['Could you repeat that, please?', 1], ['What? Say it again.', 0],
-  ['I would be delighted to attend the interview.', 1], ['Cool, I\'ll come.', 0],
-  ['Dear Sir or Madam,', 1], ['Hi guys,', 0],
-  ['Yours faithfully,', 1], ['See ya,', 0],
-  ['Would Monday be convenient for you?', 1], ['Is Monday OK or what?', 0],
-  ['Thank you for your consideration.', 1], ['Thanks a bunch!', 0],
-  ['I am available for an interview at any time.', 1], ['I\'m free whenever, just call me.', 0],
-  ['I believe I am suitable for this position.', 1], ['I\'m totally perfect for this job.', 0],
-  ['May I speak to Ms. Wibowo, please?', 1], ['Is Laras there?', 0],
-  ['I regret to inform you that…', 1], ['Sorry, bad news…', 0],
-  ['Could you tell me more about the role?', 1], ['So what do I actually do?', 0],
-  ['I have three years of experience in customer service.', 1], ['I\'ve done customer stuff for ages.', 0],
-  ['I am eager to learn new skills.', 1], ['I wanna learn new things.', 0],
-  ['Thank you for your time.', 1], ['Thx!', 0],
-  ['I would welcome the opportunity to discuss my application.', 1], ['Let\'s chat about it sometime.', 0],
-  ['Yours sincerely,', 1], ['Love you, bye!', 0],
-  ['I am writing to confirm my attendance.', 1], ['Yep, I\'m coming.', 0],
-  ['Please do not hesitate to contact me.', 1], ['Just text me, OK?', 0],
-  ['Speaking. How may I help you?', 1], ['Yeah? Who\'s this?', 0],
+  ['I am writing to apply for the position of cashier.', 1, 'Kalimat lengkap, tujuan jelas, tanpa singkatan.'], ['Hey, I want that job!', 0, '“Hey” dan tanda seru terlalu santai.'],
+  ['I look forward to hearing from you.', 1, 'Penutup resmi yang baku.'], ['Hope to hear from u soon!', 0, '“u” = singkatan SMS, dan subjek “I” hilang.'],
+  ['Please find enclosed my CV.', 1, 'Ungkapan baku untuk lampiran surat.'], ['My CV is in there, go and check it out.', 0, '“check it out” adalah bahasa gaul.'],
+  ['Could you repeat that, please?', 1, '“Could you …, please?” = permintaan sopan.'], ['What? Say it again.', 0, 'Kalimat perintah tanpa “please” terdengar kasar.'],
+  ['I would be delighted to attend the interview.', 1, '“I would be delighted to…” sangat formal.'], ['Cool, I\'ll be there for sure.', 0, '“Cool” dan “I\'ll … for sure” santai.'],
+  ['Dear Sir or Madam,', 1, 'Sapaan resmi bila nama tidak diketahui.'], ['Hi guys,', 0, '“Hi guys” untuk teman.'],
+  ['Yours faithfully,', 1, 'Penutup untuk “Dear Sir or Madam”.'], ['Catch you later, take care!', 0, '“Catch you later” = sampai nanti (gaul).'],
+  ['Would Monday be convenient for you?', 1, '“Would … be convenient?” sangat sopan.'], ['So, is Monday OK for you or what?', 0, '“or what?” terdengar tidak sabar.'],
+  ['Thank you for your consideration.', 1, 'Ucapan terima kasih resmi.'], ['Thanks a bunch for reading all this stuff!', 0, '“a bunch” dan “stuff” informal.'],
+  ['I am available at any time.', 1, 'Lengkap dan tanpa singkatan.'], ['I\'m free whenever, so just give me a call.', 0, 'Singkatan dan “whenever, just…” santai.'],
+  ['I believe I am suitable for this position.', 1, '“I believe” + “suitable” = percaya diri tetapi sopan.'], ['I\'m totally perfect for this job, trust me.', 0, '“totally”, “trust me” berlebihan dan informal.'],
+  ['May I speak to Ms. Wibowo, please?', 1, '“May I speak to…?” = baku di telepon.'], ['Is Laras around? Put her on.', 0, 'Nama depan + perintah “Put her on” tidak sopan.'],
+  ['I regret to inform you that…', 1, 'Cara resmi menyampaikan kabar buruk.'], ['Sorry, I\'ve got some really bad news for you…', 0, '“I\'ve got” dan “really bad” santai.'],
+  ['Could you tell me more about the role?', 1, 'Pertanyaan tidak langsung yang sopan.'], ['So what do I actually have to do there?', 0, '“So what … actually” terdengar seperti mengeluh.'],
+  ['I have three years of experience.', 1, 'Fakta yang jelas dan baku.'], ['I\'ve been doing that customer stuff for ages.', 0, '“stuff” dan “for ages” informal.'],
+  ['I am eager to learn new skills.', 1, '“eager to” = sangat ingin (formal).'], ['I wanna learn loads of new things.', 0, '“wanna” dan “loads of” gaul.'],
+  ['Thank you for your time.', 1, 'Penutup sopan.'], ['Thx, you rock!', 0, '“Thx” dan “you rock” gaul.'],
+  ['Certainly.', 1, '“Certainly” = tentu (formal).'], ['Yeah, sure thing, no worries at all.', 0, '“Yeah, sure thing, no worries” santai.'],
+  ['Yours sincerely,', 1, 'Penutup bila nama penerima disebut.'], ['Love you, bye!', 0, 'Hanya untuk keluarga.'],
+  ['I am writing to confirm my attendance.', 1, '“confirm my attendance” = konfirmasi kehadiran.'], ['Yep, I\'m coming, don\'t worry about it.', 0, '“Yep” dan singkatan informal.'],
+  ['Please do not hesitate to contact me.', 1, 'Ungkapan baku di akhir surat.'], ['Just drop me a text whenever you like, OK?', 0, '“drop me a text” gaul.'],
+  ['Speaking. How may I help you?', 1, '“How may I help you?” sopan.'], ['Yeah? Who\'s this and what\'s up?', 0, '“what\'s up” sangat santai.'],
+  ['Noted, with thanks.', 1, 'Singkat tetapi tetap resmi.'], ['I was kind of wondering if you guys could maybe tell me about the pay and stuff.', 0, '“kind of”, “you guys”, “stuff” informal — panjang bukan berarti formal.'],
 ];
 
 /* ---------- ranks & badges ---------- */
 const RANKS = [
-  [0, 'Job Seeker', '🔍'], [150, 'Intern', '🎒'], [400, 'Junior Staff', '🪪'], [800, 'Staff', '💼'], [1300, 'Senior Staff', '📈'],
-  [1900, 'Supervisor', '📋'], [2600, 'Manager', '🗂️'], [3500, 'Director', '🏢'], [4800, 'CEO', '👑'],
+  [0, 'Job Seeker', 'search'], [150, 'Intern', 'bag'], [400, 'Junior Staff', 'idcard'], [800, 'Staff', 'briefcase'], [1300, 'Senior Staff', 'chart'],
+  [1900, 'Supervisor', 'clipboard'], [2600, 'Manager', 'folder'], [3500, 'Director', 'building'], [4800, 'CEO', 'crown'],
 ];
 const BADGES = {
-  first: { icon: '🎉', name: 'First Job', d: 'Get hired for the first time.' },
-  tailor: { icon: '✂️', name: 'Tailor-Made', d: 'Choose the perfect experience and skills for a CV.' },
-  letter: { icon: '✉️', name: 'Perfect Letter', d: 'Choose the best phrase for every part of a letter.' },
-  writer: { icon: '✍️', name: 'Wordsmith', d: 'Pass every check in your own letter sentence without help.' },
-  ears: { icon: '👂', name: 'Sharp Ears', d: 'Note every interview detail correctly from the phone call.' },
-  smooth: { icon: '🗣️', name: 'Smooth Talker', d: 'Give the best answer to every interview question.' },
-  voice: { icon: '🎙️', name: 'Clear Voice', d: 'Score 85%+ on three spoken answers.' },
-  star: { icon: '⭐', name: 'STAR Answer', d: 'Build the STAR answer perfectly.' },
-  words: { icon: '📚', name: 'Word Collector', d: 'Collect 25 words in your Word Bank.' },
-  rush: { icon: '⚡', name: 'Formal Pro', d: 'Score 20+ in Formal or Informal?' },
-  dream: { icon: '🌟', name: 'Dream Job', d: 'Get 3 stars on any job.' },
-  legend: { icon: '🏆', name: 'Career Legend', d: 'Get hired at all six companies.' },
+  first: { icon: 'trophy', name: 'First Job', d: 'Get hired for the first time.' },
+  tailor: { icon: 'scissors', name: 'Tailor-Made', d: 'Choose the perfect experience and skills for a CV.' },
+  letter: { icon: 'letter', name: 'Perfect Letter', d: 'Choose the best phrase for every part of a letter.' },
+  writer: { icon: 'pencil', name: 'Wordsmith', d: 'Pass every check in your own letter sentence without help.' },
+  ears: { icon: 'ear', name: 'Sharp Ears', d: 'Note every interview detail correctly from the phone call.' },
+  smooth: { icon: 'chat', name: 'Smooth Talker', d: 'Give the best answer to every interview question.' },
+  voice: { icon: 'mic', name: 'Clear Voice', d: 'Score 85%+ on three spoken answers.' },
+  star: { icon: 'star', name: 'STAR Answer', d: 'Build the STAR answer perfectly.' },
+  words: { icon: 'book', name: 'Word Collector', d: 'Collect 25 words in your Word Bank.' },
+  rush: { icon: 'bolt', name: 'Formal Pro', d: 'Score 20+ in Formal or Informal?' },
+  clinic: { icon: 'clinic', name: 'Comeback', d: 'Master 10 old mistakes in the Mistake Clinic.' },
+  dream: { icon: 'sparkle', name: 'Dream Job', d: 'Get 3 stars on any job.' },
+  legend: { icon: 'crown', name: 'Career Legend', d: 'Get hired at all six companies.' },
 };
+
+/* short Indonesian glosses for the abbreviations in the ads */
+const ABBR_ID = {
+  'P/t': 'paruh waktu', 'F/t': 'penuh waktu', 'Min.': 'minimal', 'min.': 'minimal', 'max.': 'maksimal', yrs: 'tahun', yr: 'tahun', mth: 'bulan', wk: 'minggu',
+  'Exp.': 'pengalaman', 'pref.': 'lebih disukai', 'req.': 'diwajibkan', 'approx.': 'kira-kira', 'appl.': 'lamaran', 'incl.': 'termasuk', 'neg.': 'bisa dinegosiasikan',
+  'intl.': 'internasional', 'equiv.': 'setara', 'ref.': 'nomor referensi', 'poss.': 'mungkin',
+};
+/* what each section of a job ad is about */
+const AD_SEC_ID = { Position: 'posisi yang ditawarkan', Responsibilities: 'tugas-tugas', Requirements: 'syarat pelamar', Benefits: 'gaji dan fasilitas', 'How to apply': 'cara melamar', Deadline: 'batas waktu' };
 
 /* ---------- handbook (Indonesian explanations) ---------- */
 const HANDBOOK = [
   {
-    id: 'ad', icon: '📄', title: 'Job Vacancy (Iklan Lowongan)',
+    id: 'ad', icon: 'ad', title: 'Job Vacancy (Iklan Lowongan)',
     html: `<p>Iklan lowongan biasanya berisi: <b>nama perusahaan</b>, <b>posisi</b>, <b>responsibilities</b> (tugas), <b>requirements</b> (syarat), <b>benefits</b> (fasilitas), <b>how to apply</b> (cara melamar) dan <b>deadline</b>.</p>
     <table><tr><th>Singkatan</th><th>Arti</th></tr>
     <tr><td>p/t, f/t</td><td>part-time, full-time</td></tr><tr><td>exp.</td><td>experience</td></tr><tr><td>min.</td><td>minimum</td></tr>
@@ -413,7 +473,7 @@ const HANDBOOK = [
     <tr><td>appl.</td><td>application</td></tr><tr><td>ref.</td><td>reference</td></tr><tr><td>neg.</td><td>negotiable (bisa ditawar)</td></tr></table>`,
   },
   {
-    id: 'cv', icon: '🧾', title: 'Curriculum Vitae (CV)',
+    id: 'cv', icon: 'cv', title: 'Curriculum Vitae (CV)',
     html: `<p>CV adalah ringkasan diri untuk melamar kerja. Bagian umum:</p>
     <ul><li><b>Personal Details</b> – nama, alamat, telepon, email.</li><li><b>Education</b> – sekolah & tahun.</li>
     <li><b>Experience</b> – kerja, magang, organisasi, kepanitiaan, volunteer.</li><li><b>Skills</b> – bahasa, komputer, dll.</li>
@@ -424,7 +484,7 @@ const HANDBOOK = [
     <li>Jangan cantumkan hal yang tidak relevan: berat badan, password, keluhan, kebiasaan buruk.</li></ul>`,
   },
   {
-    id: 'letter', icon: '✉️', title: 'Application Letter (Surat Lamaran)',
+    id: 'letter', icon: 'letter', title: 'Application Letter (Surat Lamaran)',
     html: `<p><b>Struktur:</b></p><ol><li>Sender's address (alamat pengirim)</li><li>Date</li><li>Inside address (alamat penerima)</li><li>Salutation – <i>Dear Ms. Wibowo, / Dear Sir or Madam,</i></li>
     <li>Opening paragraph – posisi yang dilamar & sumber info</li><li>Body paragraph – kualifikasi, pengalaman, alasan cocok</li><li>Closing paragraph – lampiran, harapan wawancara</li><li>Complimentary close – <i>Yours sincerely, / Yours faithfully,</i></li><li>Signature & full name</li></ol>
     <table><tr><th>Salutation</th><th>Complimentary close</th></tr><tr><td>Dear Mr./Ms. + nama belakang</td><td><b>Yours sincerely,</b></td></tr><tr><td>Dear Sir or Madam</td><td><b>Yours faithfully,</b></td></tr></table>
@@ -433,7 +493,7 @@ const HANDBOOK = [
     <p><b>Ciri kebahasaan:</b> bahasa formal, <b>tanpa singkatan</b> (I am, bukan I'm), tanpa kata gaul (gonna, ASAP, guys), kalimat lengkap, <i>simple present</i> (I am, I have), <i>present perfect</i> (I have worked), <i>simple past</i> untuk pengalaman lampau.</p>`,
   },
   {
-    id: 'phone', icon: '📞', title: 'Formal Expressions on the Phone',
+    id: 'phone', icon: 'phone', title: 'Formal Expressions on the Phone',
     html: `<table><tr><th>Fungsi</th><th>Ungkapan</th></tr>
     <tr><td>Menjawab</td><td>Speaking. / This is … speaking.</td></tr>
     <tr><td>Minta diulang</td><td>I'm sorry, could you repeat that, please? / Could you speak more slowly, please?</td></tr>
@@ -443,7 +503,7 @@ const HANDBOOK = [
     <p>Hindari: <i>Yeah, What?, Whatever, OK bye bye</i>.</p>`,
   },
   {
-    id: 'interview', icon: '🤝', title: 'Interview Questions & Tips',
+    id: 'interview', icon: 'chat', title: 'Interview Questions & Tips',
     html: `<table><tr><th>Pertanyaan</th><th>Tips menjawab</th></tr>
     <tr><td>Tell me about yourself.</td><td>Pendidikan + sifat positif + pengalaman yang relevan (30–60 detik).</td></tr>
     <tr><td>Why do you want to work here?</td><td>Sebutkan hal spesifik tentang perusahaan + hubungkan dengan dirimu.</td></tr>
@@ -455,5 +515,18 @@ const HANDBOOK = [
     <tr><td>Do you have any questions for us?</td><td>Siapkan pertanyaan tentang pekerjaan, bukan libur atau gaji dulu.</td></tr></table>
     <p><b>Grammar:</b> <i>I would + verb</i> untuk situasi pengandaian; <i>I have + V3</i> untuk pengalaman; <i>I hope to…</i> untuk rencana.</p>
     <p><b>Sikap:</b> datang tepat waktu, berpakaian rapi, salam dan senyum, kontak mata, berterima kasih di akhir.</p>`,
+  },
+  {
+    id: 'mistakes', icon: 'alert', title: 'Common Mistakes (Kesalahan Umum)',
+    html: `<table><tr><th>Salah</th><th>Benar</th></tr>
+    <tr><td>I am graduate from SMA.</td><td>I <b>graduated</b> from SMA.</td></tr>
+    <tr><td>I am interest to work here.</td><td>I am <b>interested in working</b> here.</td></tr>
+    <tr><td>I have many experience.</td><td>I have <b>a lot of</b> experience.</td></tr>
+    <tr><td>I look forward to hear from you.</td><td>I look forward to <b>hearing</b> from you.</td></tr>
+    <tr><td>I am waiting your answer.</td><td>I am waiting <b>for</b> your answer.</td></tr>
+    <tr><td>I want to apply this job.</td><td>I want to apply <b>for</b> this job.</td></tr>
+    <tr><td>I am very exciting.</td><td>I am very <b>excited</b>.</td></tr>
+    <tr><td>I am convenient on Monday.</td><td><b>Monday is</b> convenient for me.</td></tr>
+    <tr><td>Thank you for call me.</td><td>Thank you for <b>calling</b> me.</td></tr></table>`,
   },
 ];

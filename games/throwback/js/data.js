@@ -7,24 +7,24 @@
 const PASS = 60;
 
 const STAGES = {
-  roll: { icon: '🎞️', name: 'Camera Roll', title: 'Put the photos back in order', skills: 'Reading · Time connectors', hb: 'connectors' },
-  tag: { icon: '🏷️', name: 'Tag it', title: 'Tag the captions', skills: 'Text structure · Vocabulary', hb: 'structure' },
-  beat: { icon: '🥁', name: 'Past Tense Beat', title: 'Hit the past tense on the beat', skills: 'Grammar · Irregular verbs', hb: 'verbs' },
-  voice: { icon: '🎙️', name: 'Voice Note', title: 'A friend sent a voice note', skills: 'Listening', hb: 'lang' },
-  glitch: { icon: '🛠️', name: 'Glitch Fix', title: 'The auto-caption AI glitched', skills: 'Grammar · Reading', hb: 'tips' },
-  post: { icon: '📤', name: 'Post it', title: 'Write your caption & post', skills: 'Writing', hb: 'tips' },
+  roll: { icon: 'roll', name: 'Camera Roll', title: 'Put the photos back in order', skills: 'Reading · Time connectors', hb: 'connectors' },
+  tag: { icon: 'tag', name: 'Tag it', title: 'Tag the captions', skills: 'Text structure · Vocabulary', hb: 'structure' },
+  beat: { icon: 'beat', name: 'Past Tense Beat', title: 'Hit the past tense on the beat', skills: 'Grammar · Irregular verbs', hb: 'verbs' },
+  voice: { icon: 'voice', name: 'Voice Note', title: 'A friend sent a voice note', skills: 'Listening', hb: 'lang' },
+  glitch: { icon: 'glitch', name: 'Glitch Fix', title: 'The auto-caption AI glitched', skills: 'Grammar · Reading', hb: 'tips' },
+  post: { icon: 'post', name: 'Post it', title: 'Write your caption & post', skills: 'Writing', hb: 'tips' },
 };
 const SKILLS = {
-  reading: { icon: '📖', name: 'Reading & structure', id: 'Membaca, urutan & struktur teks' },
-  grammar: { icon: '⏪', name: 'Grammar', id: 'Simple past & past continuous' },
-  listening: { icon: '🎧', name: 'Listening', id: 'Menyimak voice note' },
-  writing: { icon: '✍️', name: 'Writing', id: 'Menulis caption (orientation/reorientation)' },
-  vocab: { icon: '🔤', name: 'Vocabulary', id: 'Kosakata & time connectors' },
+  reading: { icon: 'book', name: 'Reading & structure', id: 'Membaca, urutan & struktur teks' },
+  grammar: { icon: 'replay', name: 'Grammar', id: 'Simple past & past continuous' },
+  listening: { icon: 'ear', name: 'Listening', id: 'Menyimak voice note' },
+  writing: { icon: 'pen', name: 'Writing', id: 'Menulis caption (orientation/reorientation)' },
+  vocab: { icon: 'words', name: 'Vocabulary', id: 'Kosakata & time connectors' },
 };
 const KINDS = {
-  personal: { name: 'Personal recount', id: 'Pengalaman pribadi', icon: '🙋' },
-  factual: { name: 'Factual recount', id: 'Peristiwa nyata/sejarah', icon: '📰' },
-  imaginative: { name: 'Imaginative recount', id: 'Pengalaman khayalan', icon: '🌀' },
+  personal: { name: 'Personal recount', id: 'Pengalaman pribadi', icon: 'person' },
+  factual: { name: 'Factual recount', id: 'Peristiwa nyata/sejarah', icon: 'news' },
+  imaginative: { name: 'Imaginative recount', id: 'Pengalaman khayalan', icon: 'swirl' },
 };
 const TIERS = {
   1: { name: 'Personal Memories', sub: 'Your own experiences', lock: '' },
@@ -33,24 +33,25 @@ const TIERS = {
 };
 
 const RANKS = [
-  [0, 'Newbie Poster', '🌱'], [150, 'Casual Creator', '📸'], [400, 'Rising Star', '⭐'], [800, 'Trending', '🔥'],
-  [1300, 'Verified Vibes', '💠'], [1900, 'Viral Storyteller', '🚀'], [2600, 'Throwback Icon', '💎'], [3500, 'Recount Legend', '👑'],
+  [0, 'Newbie Poster', 'sprout'], [150, 'Casual Creator', 'cam'], [400, 'Rising Star', 'star'], [800, 'Trending', 'fire'],
+  [1300, 'Verified Vibes', 'check'], [1900, 'Viral Storyteller', 'rocket'], [2600, 'Throwback Icon', 'gem'], [3500, 'Recount Legend', 'crown'],
 ];
 
 const BADGES = {
-  first: { icon: '📤', name: 'First Post', d: 'Restore and post your first memory.' },
-  triple: { icon: '🌟', name: 'Three Stars', d: 'Get 3 stars on a memory.' },
-  combo: { icon: '🔥', name: 'On Beat', d: 'Reach a 20-note combo in Past Tense Beat.' },
-  fc: { icon: '💯', name: 'Full Combo', d: 'Finish a Past Tense Beat round with no misses.' },
-  glitch: { icon: '🛠️', name: 'Bug Hunter', d: 'Fix every glitch in a memory with no mistakes.' },
-  writer: { icon: '✍️', name: 'Caption King', d: 'Your own caption passes every check.' },
-  ears: { icon: '🎧', name: 'Good Listener', d: 'Answer every voice-note question correctly.' },
-  history: { icon: '📜', name: 'History Buff', d: 'Restore both factual recounts.' },
-  cat: { icon: '🐱', name: 'Meow Mode', d: 'Restore the imaginative recount.' },
-  speed: { icon: '⏳', name: 'Story Time', d: 'Finish the timed memory before the story expires.' },
-  arcade: { icon: '🕹️', name: 'Arcade Hero', d: 'Score 15,000+ in Endless Beat.' },
-  words: { icon: '📚', name: 'Word Collector', d: 'Collect 25 words in your Word Bank.' },
-  legend: { icon: '👑', name: 'Memory Keeper', d: 'Restore all nine memories.' },
+  first: { icon: 'post', name: 'First Post', d: 'Restore and post your first memory.' },
+  triple: { icon: 'star', name: 'Three Stars', d: 'Get 3 stars on a memory.' },
+  combo: { icon: 'fire', name: 'On Beat', d: 'Reach a 20-note combo in Endless Beat.' },
+  fc: { icon: 'target', name: 'Full Combo', d: 'Finish a Past Tense Beat round with no misses.' },
+  glitch: { icon: 'bug', name: 'Bug Hunter', d: 'Fix every glitch in a memory with no mistakes.' },
+  writer: { icon: 'pen', name: 'Caption King', d: 'Your own caption passes every check.' },
+  ears: { icon: 'ear', name: 'Good Listener', d: 'Answer every voice-note question correctly.' },
+  history: { icon: 'scroll', name: 'History Buff', d: 'Restore both factual recounts.' },
+  cat: { icon: 'cat', name: 'Meow Mode', d: 'Restore the imaginative recount.' },
+  speed: { icon: 'clock', name: 'Story Time', d: 'Finish the timed memory before the story expires.' },
+  arcade: { icon: 'bolt', name: 'Arcade Hero', d: 'Score 15,000+ in Endless Beat.' },
+  words: { icon: 'words', name: 'Word Collector', d: 'Collect 25 words in your Word Bank.' },
+  legend: { icon: 'crown', name: 'Memory Keeper', d: 'Restore all nine memories.' },
+  fixer: { icon: 'glitch', name: 'Repair Crew', d: 'Master 5 mistakes in one Fix-it Drafts round.' },
 };
 
 /* ---------- verb table: [base, past (V2), past participle (V3), common wrong form | null, meaning] ---------- */
@@ -126,7 +127,7 @@ const VERB_ROWS = [
 ];
 const VERBS = {};
 VERB_ROWS.forEach(([b, p, pp, x, id]) => {
-  VERBS[b] = { b, p, pp, x, id, irr: p !== b + 'ed' && p !== b + 'd' && !/ied$/.test(p) && !(p.length === b.length + 3 && p.endsWith(b.slice(-1) + 'ed')) };
+  VERBS[b] = { b, p, pp, x, id, irr: p !== b + 'ed' && !(p === b + 'd' && /e$/.test(b)) && !/ied$/.test(p) && !(p.length === b.length + 3 && p.endsWith(b.slice(-1) + 'ed')) };
 });
 const DOUBLE = new Set(['stop', 'run', 'swim', 'sit', 'get', 'put', 'cut', 'plan', 'shop', 'hit', 'begin', 'win', 'chat', 'drop', 'clap', 'set', 'dig', 'forget']);
 function ingForm(b) {
@@ -154,8 +155,8 @@ function spellRule(v) {
 function beatOptions(b) {
   const v = VERBS[b];
   const cands = [];
-  if (v.x) cands.push({ w: v.x, why: v.irr ? `“${v.x}” tidak ada. ${v.b} adalah irregular verb: ${v.b} → ${v.p}.` : `“${v.x}” salah eja. ${spellRule(v)}` });
-  if (v.pp !== v.p) cands.push({ w: v.pp, why: `“${v.pp}” adalah V3 (past participle), dipakai setelah have/has/had. V2-nya: ${v.p}.` });
+  if (v.x) cands.push({ w: v.x, why: v.irr ? `“${v.x}” salah. ${v.b} adalah irregular verb: ${v.b} → ${v.p}.` : `“${v.x}” salah eja. ${spellRule(v)}` });
+  if (v.pp !== v.p) cands.push({ w: v.pp, why: v.pp === v.b ? `“${v.pp}” adalah bentuk V1 dan V3, bukan V2. V2-nya: ${v.p}.` : `“${v.pp}” adalah V3 (past participle), dipakai setelah have/has/had. V2-nya: ${v.p}.` });
   const extra = shuffle([
     { w: ingForm(v.b), why: `“${ingForm(v.b)}” adalah bentuk -ing. Untuk past continuous perlu was/were (was ${ingForm(v.b)}).` },
     { w: sForm(v.b), why: `“${sForm(v.b)}” adalah simple present (he/she/it), bukan bentuk lampau.` },
@@ -183,7 +184,7 @@ const CONN_WORDS = ['at the end of the day', 'the next morning', 'the next day',
   'first', 'then', 'next', 'later', 'afterwards', 'finally', 'meanwhile', 'suddenly', 'when', 'while', 'before', 'after', 'eventually', 'soon'];
 
 /* ---------- language lexicon for the highlighter & checker ---------- */
-const PAST_IRREG = new Set(['was', 'were', 'had', 'did', 'could', 'would', 'got', 'went']);
+const PAST_IRREG = new Set(['was', 'were', 'had', 'did', 'could', 'would', 'got', 'went', 'used', 'died', 'built', 'lent', 'broke', 'froze', 'spoke', 'sank', 'struck']);
 Object.values(VERBS).forEach((v) => PAST_IRREG.add(v.p));
 const NOT_PAST = new Set(['feed', 'speed', 'seed', 'red', 'bed', 'shed', 'hundred', 'sacred', 'naked', 'wicked', 'weed', 'bleed', 'breed', 'proceed', 'succeed', 'indeed', 'embed']);
 const PRON = new Set(['i', 'we', 'my', 'our', 'me', 'us', 'mine', 'ours', 'myself', 'ourselves']);
@@ -199,8 +200,13 @@ const SLANG = ['gonna', 'wanna', 'gotta', 'lol', 'lmao', 'btw', 'bgt', 'banget',
 const PRES_SET = new Set();
 Object.values(VERBS).forEach((v) => { if (v.b !== 'read' && v.b !== 'put') PRES_SET.add(sForm(v.b)); });
 
+/* learner forms such as goed, buyed, writed → the real past form */
+const WRONG_PAST = {};
+Object.values(VERBS).forEach((v) => { if (v.x && v.x !== 'seed') WRONG_PAST[v.x] = v.p; });
+
 function isPast(w) {
   const lw = w.toLowerCase();
+  if (WRONG_PAST[lw]) return false;
   if (PAST_IRREG.has(lw)) return true;
   return lw.length > 4 && /ed$/.test(lw) && !NOT_PAST.has(lw);
 }
@@ -209,15 +215,15 @@ function classify(w) {
   if (isPast(lw)) return 'past';
   if (PRON.has(lw)) return 'pron';
   if (FEEL.has(lw)) return 'feel';
-  if (PRES_SLIP.has(lw) || PRES_SET.has(lw)) return 'pres';
+  if (PRES_SLIP.has(lw) || PRES_SET.has(lw) || WRONG_PAST[lw]) return 'pres';
   return '';
 }
 const HL = {
-  conn: { icon: '⏱️', name: 'Time connector' },
-  past: { icon: '⏪', name: 'Past tense verb' },
-  pron: { icon: '🙋', name: 'First person' },
-  feel: { icon: '💖', name: 'Feeling / comment' },
-  pres: { icon: '⚠️', name: 'Present/future (check!)' },
+  conn: { name: 'Time connector' },
+  past: { name: 'Past tense verb' },
+  pron: { name: 'First person' },
+  feel: { name: 'Feeling / comment' },
+  pres: { name: 'Present / wrong form (check!)' },
 };
 const CONN_RE = new RegExp(`\\b(${CONN_WORDS.slice().sort((a, b) => b.length - a.length).map(escRe).join('|')})\\b|[A-Za-z][A-Za-z'’]*`, 'gi');
 /* colour-highlight the language features of a recount sentence */
@@ -232,7 +238,7 @@ function hiText(t) {
   });
   return out + esc(t.slice(last));
 }
-function hlLegend(keys = Object.keys(HL)) { return keys.map((k) => `<span class="hl hl-${k}">${HL[k].icon} ${HL[k].name}</span>`).join(''); }
+function hlLegend(keys = Object.keys(HL)) { return keys.map((k) => `<span class="hl hl-${k}">${HL[k].name}</span>`).join(''); }
 
 /* ---------- the caption checker (rule-based) ----------
    kind 'reo' = reorientation, 'ori' = orientation; mem.kind 'factual' relaxes first person */
@@ -248,6 +254,23 @@ function hasTime(t) {
   const ws = words(t).map(norm);
   return ws.some((w) => TIME_W.has(w)) || /\b(1[0-9]{3}|20[0-9]{2})\b/.test(t) || /\b\d{1,2}(:\d\d)?\s?(a\.m\.|p\.m\.)/i.test(t) || /\b(on|in)\s+\d/i.test(t);
 }
+/* present-tense or wrongly built verbs right after a subject: "we go", "my class visit", "I buyed" */
+const SUBJ = new Set(['i', 'we', 'they', 'he', 'she', 'it', 'class', 'family', 'friends', 'friend', 'team', 'troop', 'mother', 'father', 'teacher']);
+const FILLER = new Set(['then', 'also', 'really', 'just', 'suddenly', 'quickly', 'finally', 'all', 'both', 'and', 'my', 'the']);
+const STATE = new Set(['think', 'know', 'understand', 'have', 'feel', 'keep']); // fine in a comment about now
+function tenseSlip(lw) {
+  for (let i = 0; i < lw.length; i++) {
+    if (WRONG_PAST[lw[i]]) return [lw[i], WRONG_PAST[lw[i]]];
+    if (!SUBJ.has(lw[i])) continue;
+    if (lw.slice(Math.max(0, i - 4), i).some((w) => /^(hope|wish|if|did|can|could|will|would|let|made|make|help|helped)$/.test(w))) continue;
+    let j = i + 1; while (j < lw.length && FILLER.has(lw[j]) && j < i + 3) j++;
+    const v = VERBS[lw[j]]; // base form after a subject
+    if (v && v.p !== v.b && !STATE.has(v.b)) return [`${lw[i]} ${v.b}`, `${lw[i]} ${v.p}`];
+    const s3 = Object.values(VERBS).find((x) => sForm(x.b) === lw[j] && x.p !== x.b && !STATE.has(x.b));
+    if (s3) return [`${lw[i]} ${lw[j]}`, `${lw[i]} ${s3.p}`];
+  }
+  return null;
+}
 function checkCaption(text, mem) {
   const t = Rich.plain(text).trim();
   const ws = words(t), lw = ws.map(norm);
@@ -255,8 +278,11 @@ function checkCaption(text, mem) {
   const checks = [];
   const add = (ok, label, tip) => checks.push({ ok: !!ok, label, tip });
   add(ws.length >= 8 && ws.length <= 50, 'Length: 8–50 words', `Tulis 1–2 kalimat lengkap (sekarang ${ws.length} kata).`);
-  add(/^["'“‘]?[A-Z0-9]/.test(t) && /[.!]["'”’]?$/.test(t), 'Capital letter at the start, full stop at the end', 'Awali dengan huruf kapital dan akhiri dengan titik (.) atau tanda seru (!).');
+  const smallI = /(^|\s)i(?=[\s,.!’']|$)/.test(t);
+  add(/^["'“‘]?[A-Z0-9]/.test(t) && /[.!]["'”’]?$/.test(t) && !smallI, 'Capital letters (also “I”) and a full stop at the end', smallI ? 'Kata “I” (saya) selalu ditulis dengan huruf kapital.' : 'Awali dengan huruf kapital dan akhiri dengan titik (.) atau tanda seru (!).');
   add(lw.some((w) => isPast(w)), 'Simple past tense (went, felt, was, joined…)', 'Recount menceritakan masa lalu: pakai minimal satu kata kerja bentuk lampau (V2).');
+  const slip = tenseSlip(lw);
+  add(!slip, 'No tense slips (not “we go”, “I buyed”)', slip ? `Cek “${slip[0]}”. Untuk kejadian masa lalu: “${slip[1]}”.` : '');
   if (factual) add(/\s[A-Z][a-z]/.test(t.slice(1)) || /\d/.test(t), 'Specific participants or facts (names, places, dates, numbers)', 'Factual recount menyebut partisipan dan fakta yang spesifik: nama tokoh, tempat, tanggal, atau angka.');
   else add(lw.some((w) => PRON.has(w)), 'First person (I / we / my / our)', 'Personal recount ditulis dari sudut pandang orang pertama: I, we, my, our.');
   if (kind === 'reo') add(lw.some((w) => FEEL.has(w)) || /\b(will never|will always)\b/i.test(t), 'A closing comment or feeling (proud, unforgettable, I learned…)', 'Reorientation berisi komentar/perasaan/pelajaran: It was unforgettable… I felt proud… I learned that…');
@@ -272,9 +298,7 @@ function checkCaption(text, mem) {
 }
 
 /* ---------- generic comments for the comment section ---------- */
-const FANS = [
-  ['dita.wp', '🐰'], ['bagas_rx', '🦁'], ['cindy.lou', '🌷'], ['fajar.gk', '🧤'], ['kevin.jpeg', '🐢'], ['aul.ia', '🍓'], ['yoga.mp4', '🎧'], ['tari.ss', '🌙'],
-];
+const FANS = ['dita.wp', 'bagas_rx', 'cindy.lou', 'kevin.jpeg', 'aul.ia', 'yoga.mp4', 'tari.ss'];
 const GENERIC_COMMENTS = {
   high: ['this caption is SO well written 😭👏', 'the storytelling >>> 🔥', 'felt like I was there fr', 'english teacher would be proud ngl 📚', 'perfect order, perfect vibes ✨'],
   mid: ['nice dump! 📸', 'aww this is cute 🥹', 'the 3rd pic 😂', 'love this memory 💜'],
@@ -303,25 +327,25 @@ function verbTable() {
 }
 const HANDBOOK = [
   {
-    id: 'what', icon: '📸', title: 'Apa itu Recount?',
+    id: 'what', icon: 'cam', title: 'Apa itu Recount?',
     html: `<p><b>Recount text</b> adalah teks yang <b>menceritakan kembali peristiwa atau pengalaman di masa lalu</b> secara berurutan. Fungsi sosialnya: <b>memberi informasi</b> atau <b>menghibur</b> pembaca.</p>
       <div class="hb-box"><b>Tiga jenis recount</b><br>
-      🙋 <b>Personal recount</b> – pengalaman pribadi penulis (hari pertama MPLS, study tour, kemah). Memakai <i>I / we</i> dan perasaan pribadi.<br>
-      📰 <b>Factual recount</b> – peristiwa nyata/sejarah yang dilaporkan secara akurat (letusan Krakatau 1883, Sumpah Pemuda 1928, berita kecelakaan). Biasanya orang ketiga, dengan tanggal, tempat, dan angka yang tepat.<br>
-      🌀 <b>Imaginative recount</b> – pengalaman khayalan yang ditulis seolah-olah benar terjadi (“the day I woke up as my cat”). Tetap urut waktu dan logis di dalam dunia ceritanya.</div>
+      {ic:person} <b>Personal recount</b> – pengalaman pribadi penulis (hari pertama MPLS, study tour, kemah). Memakai <i>I / we</i> dan perasaan pribadi.<br>
+      {ic:news} <b>Factual recount</b> – peristiwa nyata/sejarah yang dilaporkan secara akurat (letusan Krakatau 1883, Sumpah Pemuda 1928, berita kecelakaan). Biasanya orang ketiga, dengan tanggal, tempat, dan angka yang tepat.<br>
+      {ic:swirl} <b>Imaginative recount</b> – pengalaman khayalan yang ditulis seolah-olah benar terjadi (“the day I woke up as my cat”). Tetap urut waktu dan logis di dalam dunia ceritanya.</div>
       <div class="hb-box"><b>Recount vs Narrative</b><br>Recount hanya <b>urutan peristiwa</b> (tidak ada konflik utama). Narrative punya <b>complication</b> (masalah) dan <b>resolution</b> (penyelesaian).</div>
       <p>Di dunia nyata recount muncul sebagai caption <i>photo dump</i>, diary, laporan kegiatan, berita, biografi singkat, dan <i>story time</i> di media sosial.</p>`,
   },
   {
-    id: 'structure', icon: '🧱', title: 'Generic Structure',
+    id: 'structure', icon: 'tag', title: 'Generic Structure',
     html: `<table class="hb-t"><tr><th>Bagian</th><th>Isi</th><th>Contoh</th></tr>
       <tr><td><b class="tag tag-o">Orientation</b></td><td>Pengenalan: <b>who</b> (siapa), <b>where</b> (di mana), <b>when</b> (kapan), kadang <b>what</b> (kegiatan apa).</td><td><i>Last Sunday, my family and I went to Pangandaran Beach.</i></td></tr>
       <tr><td><b class="tag tag-e">Events</b></td><td>Rangkaian peristiwa <b>sesuai urutan waktu</b>, biasanya diawali time connector.</td><td><i>First, we… Then, we… After that,… </i></td></tr>
       <tr><td><b class="tag tag-r">Reorientation</b></td><td>Penutup: <b>komentar pribadi, perasaan, kesan, atau pelajaran</b>. (Opsional, tetapi membuat teks terasa selesai.)</td><td><i>It was a tiring but unforgettable day.</i></td></tr></table>
-      <p>⚠️ Reorientation <b>bukan</b> peristiwa baru. Kalimat yang tidak berhubungan dengan cerita (misalnya fakta umum yang tidak terjadi hari itu) sebaiknya dihapus.</p>`,
+      <p>{ic:warn} Reorientation <b>bukan</b> peristiwa baru. Kalimat yang tidak berhubungan dengan cerita (misalnya fakta umum yang tidak terjadi hari itu) sebaiknya dihapus.</p>`,
   },
   {
-    id: 'lang', icon: '🔤', title: 'Language Features',
+    id: 'lang', icon: 'words', title: 'Language Features',
     html: `<ul class="hb-l">
       <li>${hl1('past', 'Simple past tense')} – untuk peristiwa yang sudah selesai: <i>We <u>arrived</u> at 7 a.m. I <u>felt</u> nervous.</i> Kata kerja beraturan + <b>-ed</b>, tidak beraturan berubah bentuk (go → <b>went</b>).</li>
       <li><b>Past continuous</b> (<i>was/were + V-ing</i>) – kegiatan yang sedang berlangsung di masa lalu, sering dengan <b>when/while</b>: <i>While we <u>were eating</u>, it started to rain.</i> (I/he/she/it → <b>was</b>; we/you/they → <b>were</b>)</li>
@@ -331,34 +355,34 @@ const HANDBOOK = [
       <li><b>Adverbs of time & place</b> – <i>yesterday, last week, at noon, in the hall, near the river</i>.</li>
       <li><b>Action verbs</b> – kata kerja tindakan: <i>climbed, scored, sold, dug</i>.</li>
       <li>${hl1('feel', 'Feeling / comment words')} di reorientation: <i>unforgettable, proud, exhausted, I learned that…</i></li></ul>
-      <div class="hb-box"><b>Awas “tense slip”</b><br>❌ <i>Then we <u>go</u> to the canteen.</i> → ✅ <i>Then we <u>went</u> to the canteen.</i><br>❌ <i>While we <u>was</u> walking…</i> → ✅ <i>While we <u>were</u> walking…</i><br>Boleh: <i>I <u>will</u> never forget that day.</i> (komentar di reorientation tentang sekarang/nanti)</div>`,
+      <div class="hb-box"><b>Awas “tense slip”</b><br>{ic:x} <i>Then we <u>go</u> to the canteen.</i> → {ic:check} <i>Then we <u>went</u> to the canteen.</i><br>{ic:x} <i>While we <u>was</u> walking…</i> → {ic:check} <i>While we <u>were</u> walking…</i><br>Boleh: <i>I <u>will</u> never forget that day.</i> (komentar di reorientation tentang sekarang/nanti)</div>`,
   },
   {
-    id: 'verbs', icon: '🥁', title: 'Irregular Verbs',
+    id: 'verbs', icon: 'beat', title: 'Irregular Verbs',
     html: `<p>Di <b>Past Tense Beat</b> kamu harus memilih <b>V2 (past)</b> — bukan V1, bukan V3, bukan bentuk -ing.</p>
       <div class="hb-box"><b>Aturan ejaan kata kerja beraturan (regular)</b><br>• Biasa: + <b>-ed</b> (walk → walked)<br>• Berakhiran -e: + <b>-d</b> (arrive → arrived)<br>• Konsonan + y: y → <b>-ied</b> (try → tried, carry → carried)<br>• Vokal + y: + <b>-ed</b> (play → played, enjoy → enjoyed)<br>• Konsonan-vokal-konsonan pendek: gandakan huruf akhir (stop → stopped, plan → planned)</div>
-      <div class="hb-box"><b>Jebakan umum</b><br>❌ <i>goed, buyed, eated, falled</i> → ✅ <i>went, bought, ate, fell</i><br>❌ <i>I gone</i> (V3 tanpa have) → ✅ <i>I went</i> / <i>I have gone</i></div>
+      <div class="hb-box"><b>Jebakan umum</b><br>{ic:x} <i>goed, buyed, eated, falled</i> → {ic:check} <i>went, bought, ate, fell</i><br>{ic:x} <i>I gone</i> (V3 tanpa have) → {ic:check} <i>I went</i> / <i>I have gone</i></div>
       ${verbTable()}`,
   },
   {
-    id: 'connectors', icon: '⏱️', title: 'Time Connectors',
+    id: 'connectors', icon: 'clock', title: 'Time Connectors',
     html: `<table class="hb-t"><tr><th>Fungsi</th><th>Contoh</th></tr>
       <tr><td>Awal</td><td><i>First, / At first, / First of all, / In the beginning,</i></td></tr>
       <tr><td>Tengah</td><td><i>Then, / After that, / Next, / Later, / Afterwards, / After lunch, / Soon after,</i></td></tr>
       <tr><td>Akhir</td><td><i>Finally, / In the end, / At last, / At the end of the day,</i></td></tr>
       <tr><td>Waktu spesifik</td><td><i>At 6 a.m., / At noon, / That evening, / The next day, / On 27 August,</i></td></tr>
       <tr><td>Bersamaan</td><td><i>When</i> + simple past (aksi singkat), <i>While</i> + past continuous (aksi berlangsung):<br><i>While I was selling cireng, a vlogger stopped by.</i></td></tr></table>
-      <p>💡 Di <b>Camera Roll</b>, connector adalah petunjuk urutan foto. <i>Finally</i> tidak mungkin di tengah; <i>The next day</i> pasti sesudah kejadian hari sebelumnya.</p>`,
+      <p>{ic:bulb} Di <b>Camera Roll</b>, connector adalah petunjuk urutan foto. <i>Finally</i> tidak mungkin di tengah; <i>The next day</i> pasti sesudah kejadian hari sebelumnya.</p>`,
   },
   {
-    id: 'tips', icon: '✍️', title: 'Tips Menulis Caption',
-    html: `<div class="hb-box"><b>Checklist ORIENTATION</b><br>✅ WHO: <i>I, my class, Nayla…</i><br>✅ WHERE: <i>at school, in Yogyakarta…</i><br>✅ WHEN: <i>last Saturday, on 17 August…</i><br>✅ Simple past: <i>went, joined, had…</i><br>Contoh: <i>Last Saturday, my class and I joined a charity bazaar at school.</i></div>
-      <div class="hb-box"><b>Checklist REORIENTATION</b><br>✅ Komentar/perasaan: <i>unforgettable, proud, exhausted but happy</i><br>✅ Boleh pelajaran: <i>I learned that…</i><br>✅ Tidak menambah peristiwa baru<br>Contoh: <i>It was exhausting, but I felt proud of my class.</i></div>
-      <div class="hb-box"><b>Glitch yang sering muncul</b><br>⏪ Tense slip (present/future di tengah cerita)<br>⏱️ Connector salah (<i>Finally</i> untuk peristiwa pertama)<br>🔀 Peristiwa di posisi yang salah<br>🗑️ Kalimat yang tidak relevan dengan cerita</div>
+    id: 'tips', icon: 'pen', title: 'Tips Menulis Caption',
+    html: `<div class="hb-box"><b>Checklist ORIENTATION</b><br>{ic:check} WHO: <i>I, my class, Nayla…</i><br>{ic:check} WHERE: <i>at school, in Yogyakarta…</i><br>{ic:check} WHEN: <i>last Saturday, on 17 August…</i><br>{ic:check} Simple past: <i>went, joined, had…</i><br>Contoh: <i>Last Saturday, my class and I joined a charity bazaar at school.</i></div>
+      <div class="hb-box"><b>Checklist REORIENTATION</b><br>{ic:check} Komentar/perasaan: <i>unforgettable, proud, exhausted but happy</i><br>{ic:check} Boleh pelajaran: <i>I learned that…</i><br>{ic:check} Tidak menambah peristiwa baru<br>Contoh: <i>It was exhausting, but I felt proud of my class.</i></div>
+      <div class="hb-box"><b>Glitch yang sering muncul</b><br>{ic:replay} Tense slip (present/future di tengah cerita)<br>{ic:clock} Connector salah (<i>Finally</i> untuk peristiwa pertama)<br>{ic:shuffle} Peristiwa di posisi yang salah<br>{ic:trash} Kalimat yang tidak relevan dengan cerita</div>
       <p>Hindari slang chat (<i>gonna, lol, bgt</i>) dan jangan lupa huruf kapital + titik.</p>`,
   },
   {
-    id: 'example', icon: '📄', title: 'Contoh Teks',
+    id: 'example', icon: 'news', title: 'Contoh Teks',
     html: `<h4>Personal recount: A Day at Pangandaran Beach</h4>
       <p><span class="tag tag-o">Orientation</span> ${hiText('Last Sunday, my family and I went to Pangandaran Beach in West Java.')}</p>
       <p><span class="tag tag-e">Event 1</span> ${hiText('First, we left home at 5 a.m. and arrived at the beach before lunch.')}</p>

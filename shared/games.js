@@ -1,7 +1,7 @@
 /* English Arcade · game registry (shared by the Home hub and the cloud-save script inside each game). */
 window.HUB_GAMES = [
   { slug: 'night-warden', level: 'SMP', title: 'Night Warden', src: 'Prison Break', key: 'night-warden-progress', levels: 10, nameField: null,
-    icon: '🔦', color: '#f4b400', tag: 'Escape · Grammar & vocabulary', desc: 'Kabur dari penjara malam hari dengan menjawab tantangan bahasa Inggris.' },
+    icon: '🔦', color: '#f4b400', tag: 'Manhunt · Grammar & vocabulary', desc: 'Seorang napi kabur saat badai. Baca petunjuk bahasa Inggris dan temukan dia sebelum pagi.' },
   { slug: 'night-detective', level: 'SMA', title: 'Night Detective', src: 'Night Detective', key: 'night-detective-v1', levels: 9, nameField: 'name',
     icon: '🕵️', color: '#7c5cff', tag: 'Mystery · Grammar & texts', desc: 'Pecahkan kasus pencurian di museum lewat kesaksian, bukti, dan teks.' },
   { slug: 'breaking-news', level: 'SMA', title: 'Breaking News', src: 'Breaking News', key: 'breaking-news-v1', levels: 6, nameField: 'name',

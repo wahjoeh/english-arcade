@@ -37,7 +37,7 @@ DAYS.push({
         q: 'What is the main purpose of this postcard?', qId: 'Apa tujuan utama kartu pos ini?',
         opts: [
           { t: 'To share holiday news with a friend.', ok: true, why: 'Dinda bercerita tentang liburannya (hotel, tari Kecak, snorkeling) — berbagi kabar.' },
-          { t: 'To invite Kiki to Bali.', why: '"Wish you were here" hanya ungkapan rindu, bukan undangan.' },
+          { t: 'To invite Kiki to join the family in Bali.', why: '"Wish you were here" hanya ungkapan rindu, bukan undangan.' },
           { t: 'To say sorry for not writing.', why: 'Tidak ada permintaan maaf di kartu pos ini.' },
         ],
       }],
@@ -87,7 +87,7 @@ DAYS.push({
       },
       qs: [
         { q: 'Why does Aunt Sari say "Thank you" at the beginning?', qId: 'Mengapa Tante Sari berterima kasih di awal surat?', opts: [
-          { t: 'She received a letter and a drawing of a lighthouse.', ok: true, why: '"Thank you for your lovely letter and the drawing of the lighthouse."' },
+          { t: 'She got a letter and a drawing.', ok: true, why: '"Thank you for your lovely letter and the drawing of the lighthouse."' },
           { t: 'She received a birthday present.', why: 'Tidak ada hadiah. Ulang tahun yang disebut adalah ulang tahun Nenek bulan depan.' },
           { t: 'The receiver visited her in Surabaya.', why: 'Tidak ada kunjungan ke Surabaya; justru Tante Sari yang akan berkunjung.' }] },
         { q: "What is Aunt Sari's own news?", qId: 'Apa kabar terbaru Tante Sari sendiri?', opts: [
@@ -139,7 +139,7 @@ DAYS.push({
         { q: 'Which note is the best reply to Pip?', qId: 'Catatan mana balasan terbaik untuk Pip?', skill: 'language', notes: true, opts: [
           { t: "Hi Pip,\nNo problem! I'll come over after lunch to check your email. Can't wait for that hot chocolate!\nSee you,\n{me}", ok: true, why: 'Ramah, informal, menjawab permintaan dengan waktu yang benar.' },
           { t: 'Dear Sir,\nI hereby confirm that I shall examine your document this afternoon.\nYours faithfully,\n{me}', why: 'Terlalu formal untuk teman (Dear Sir, hereby, Yours faithfully).' },
-          { t: "Hi Pip,\nSure! I'll come tomorrow morning to check it. Save me some hot chocolate!\nSee you,\n{me}", why: 'Waktunya salah — Pip minta datang setelah makan siang, bukan besok pagi.' }] },
+          { t: "Hi Pip,\nSure! I'll come tomorrow morning to check your email. Save me some of that hot chocolate, please!\nSee you,\n{me}", why: 'Waktunya salah — Pip minta datang setelah makan siang, bukan besok pagi.' }] },
       ],
     },
     {
@@ -170,8 +170,8 @@ DAYS.push({
     },
     {
       type: 'mend',
-      intro: "Here's Pip's draft reply to Ella. It has 3 problems. Tap the lines that are wrong, then choose the fix.",
-      introId: 'Ini draf balasan Pip. Ada 3 kesalahan. Ketuk baris yang salah lalu pilih perbaikannya.',
+      intro: "Here's Pip's draft reply to Ella. It has 4 problems. Tap the lines that are wrong, then choose the fix.",
+      introId: 'Ini draf balasan Pip. Ada 4 kesalahan. Ketuk baris yang salah lalu pilih perbaikannya.',
       letter: {
         form: 'email', from: 'Pip', head: { from: 'pip@lumi.post', to: 'ella.w@kooka-mail.au', subject: 'Re: Hello from Perth!' },
         sumId: 'Balasan Pip untuk Ella: memperkenalkan diri, ayahnya nelayan, punya kucing, dan mengajarkan kata bahasa Indonesia.',
@@ -179,7 +179,7 @@ DAYS.push({
           { p: 'greeting', t: '{Dear Sir or Madam,}', fix: { why: '"Dear Sir or Madam" dipakai untuk surat resmi kepada orang yang tidak dikenal. Pip tahu nama Ella dan ia teman.', opts: [
             { t: 'Hi Ella,', ok: true, why: 'Sapaan akrab + nama + koma.' },
             { t: 'Dear Ms. Ella Watson,', why: 'Masih terlalu formal (gelar + nama lengkap).' },
-            { t: 'Hi Ella', why: 'Hampir benar, tapi salutation diikuti koma: "Hi Ella,".' }] } },
+            { t: 'To Ella Watson:', why: 'Ini bukan sapaan surat. Pakai "Hi" atau "Dear" + nama + koma.' }] } },
           { p: 'opening', t: 'Thanks for your email! I was so happy to read it.' },
           { p: 'body', t: "I'm 15 and I live in a little hut next to the pier. My dad is a [[fisherman]], so I {goes} fishing with him every Sunday.", fix: { why: 'Subjek "I" + Simple Present memakai verb dasar, tanpa -es.', opts: [
             { t: 'go', ok: true, why: 'I go fishing every Sunday — kebiasaan, Simple Present.' },
@@ -203,7 +203,7 @@ DAYS.push({
       type: 'write', purpose: 'intro', form: 'email', name: 'Josh', toName: 'Josh (Ella\'s friend in Perth)',
       task: "Ella's best friend Josh wants a pen pal too! Write a short email to Josh: greet him, introduce yourself (name, age, where you live, hobbies) and ask him a question.",
       taskId: 'Josh, sahabat Ella, juga ingin punya sahabat pena. Tulis email singkat: sapa, perkenalkan dirimu (nama, umur, tempat tinggal, hobi), dan ajukan satu pertanyaan.',
-      keywords: ['name', 'live', 'school', 'hobby', 'like', 'love', 'years old', 'indonesia', 'island'],
+      keywords: ['name', 'live', 'school', 'hobby', 'like', 'love', 'years old', 'indonesia', 'island', 'student', 'free time', 'play', 'enjoy', 'read'],
       min: 35, max: 130,
       model: "Hi Josh,\nHow are you? Ella told me you're looking for a pen pal, so here I am! My name is Sinta and I'm 16. I live on Lumi Island in Indonesia, and I work part-time as a mail carrier. I love badminton and reading comics.\nWhat do you like doing at the weekend? Write back soon!\nBest wishes,\nSinta",
     },
@@ -284,7 +284,7 @@ DAYS.push({
           { t: 'She made batik.', why: 'Membuat batik terjadi hari ini (today), bukan kemarin.' },
           { t: 'She guided some foreign visitors.', why: 'Itu peran Laras secara umum, bukan kejadian kemarin.' }] },
         { q: 'Why does Laras thank the receiver?', qId: 'Mengapa Laras berterima kasih?', opts: [
-          { t: 'His English lessons helped her become the class tour guide.', ok: true, why: '"Thanks to you, I\'m the class tour guide."' },
+          { t: 'His lessons helped her become a tour guide.', ok: true, why: '"Thanks to you, I\'m the class tour guide."' },
           { t: 'He sent her a batik shirt.', why: 'Tidak ada kiriman baju batik.' },
           { t: 'He taught her how to make batik.', why: 'Ia belajar membatik di Yogyakarta, bukan dari si penerima.' }] },
       ],
@@ -300,7 +300,7 @@ DAYS.push({
         { q: 'Which postcard should Rara send to her grandma?', qId: 'Kartu pos mana yang tepat untuk nenek Rara?', skill: 'language', notes: true, opts: [
           { t: 'Dear Grandma,\nGuess what? My sunflowers won first prize at the Blossom Festival! I wish you could see them.\nLots of love,\nRara', ok: true, why: 'Informasi tepat, nada hangat, struktur lengkap.' },
           { t: 'To whom it may concern,\nI wish to inform you that my sunflowers have been awarded first prize.\nYours faithfully,\nRara', why: 'Terlalu formal untuk nenek sendiri.' },
-          { t: 'Dear Grandma,\nGuess what? My roses won second prize at the Blossom Festival! I wish you could see them.\nLots of love,\nRara', why: 'Informasinya salah — yang menang bunga matahari (sunflowers), juara pertama.' }] },
+          { t: 'Dear Grandma,\nGuess what? My roses won second prize at the Blossom Festival flower show! I wish you could see them.\nLots of love,\nRara', why: 'Informasinya salah — yang menang bunga matahari (sunflowers), juara pertama.' }] },
       ],
     },
     {

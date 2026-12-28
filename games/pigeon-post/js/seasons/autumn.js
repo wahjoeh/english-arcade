@@ -35,11 +35,11 @@ DAYS.push({
         { q: 'What is the main purpose of the letter?', qId: 'Apa tujuan utama surat ini?', opts: [
           { t: 'To apologise for missing the recital.', ok: true, why: '"I\'m so sorry I missed your recital" + "Please forgive me."' },
           { t: 'To congratulate a friend on a new violin.', why: 'Tidak ada biola baru; Kiki memang menyebut standing ovation, tapi tujuan utamanya minta maaf.' },
-          { t: 'To invite a friend to a recital.', why: 'Resitalnya sudah lewat (last night).' }] },
+          { t: 'To invite a friend to the next recital.', why: 'Resitalnya sudah lewat (last night).' }] },
         { q: "Why couldn't Kiki go?", qId: 'Mengapa Kiki tidak bisa datang?', opts: [
-          { t: 'She had to look after her grandma while Mum took her brother to the clinic.', ok: true, why: 'Adiknya demam, ibunya ke klinik, Kiki menjaga nenek.' },
+          { t: 'She had to look after her grandma.', ok: true, why: 'Adiknya demam, ibunya ke klinik, Kiki menjaga nenek.' },
           { t: 'She had a high fever.', why: 'Yang demam adalah adiknya (my little brother).' },
-          { t: 'She forgot about it.', why: 'Kiki sebenarnya ingin datang ("I really wanted to come").' }] },
+          { t: 'She forgot the date of the recital.', why: 'Kiki sebenarnya ingin datang ("I really wanted to come").' }] },
         { q: 'How does Kiki want to "make it up" to her friend?', qId: 'Bagaimana Kiki ingin menebus kesalahannya?', opts: [
           { t: 'By treating her to es teler on Saturday.', ok: true, why: '"I\'d like to treat you to es teler at Bamboo Warung this Saturday."' },
           { t: 'By playing the violin for her.', why: 'Kiki tidak bermain biola.' },
@@ -66,8 +66,8 @@ DAYS.push({
           { p: 'body', t: "I've already bought a new pot from the market, and I'll [[replant]] your orchid this afternoon." },
           { p: 'closing', t: '{Have a wonderful birthday party!}', fix: { why: 'Kalimat penutup harus sesuai tujuan surat. Ini surat minta maaf, bukan ucapan ulang tahun.', opts: [
             { t: "Again, I'm so sorry. It won't happen again!", ok: true, why: 'Mengulang permintaan maaf + janji — penutup yang pas.' },
-            { t: 'Thank you for the lovely flowers!', why: 'Tidak sesuai: Tomo tidak menerima bunga.' },
-            { t: 'Congratulations on your new shop!', why: 'Tidak sesuai tujuan surat.' }] } },
+            { t: 'Thank you so much for the lovely flowers you sent!', why: 'Tidak sesuai: Tomo tidak menerima bunga.' },
+            { t: 'Congratulations on opening your new flower shop!', why: 'Tidak sesuai tujuan surat.' }] } },
           { p: 'close', t: 'Your [[clumsy]] neighbour,' },
           { p: 'sign', t: 'Tomo' },
         ],
@@ -87,7 +87,7 @@ DAYS.push({
           { t: 'Go to Melody House together.', why: 'Melody House hanya alamat paketnya.' }] },
         { q: 'Which reply accepts his apology kindly?', qId: 'Balasan mana yang menerima permintaan maafnya dengan ramah?', skill: 'language', notes: true, opts: [
           { t: "Dear Grandpa Ollie,\nDon't worry about it — everyone makes mistakes! The parcel arrived safely in the end. I'd love to come for tea this afternoon.\nSee you later,\n{me}", ok: true, why: 'Menerima maaf dengan ramah (Don\'t worry about it) dan menerima undangan.' },
-          { t: 'Grandpa Ollie,\nYou should be more careful. I walked all over the island because of you.\n{me}', why: 'Tidak ramah, tanpa salam penutup — tidak menerima permintaan maaf.' },
+          { t: 'Grandpa Ollie,\nYou should be more careful next time. I walked all over the island because of you, and my feet still hurt. Please check every address twice.\n{me}', why: 'Tidak ramah, tanpa salam penutup — tidak menerima permintaan maaf.' },
           { t: 'Dear Sir,\nYour apology is accepted. I shall attend the tea at 4 p.m.\nYours faithfully,\n{me}', why: 'Terlalu formal untuk kakek yang akrab.' }] },
       ],
     },
@@ -138,7 +138,7 @@ DAYS.push({
         opts: [
           { t: "Tomo's hard work brought a great result.", ok: true, why: 'pay off = kerja keras membuahkan hasil.' },
           { t: 'Tomo paid for the lab himself.', why: '"paid off" di sini bukan tentang uang.' },
-          { t: 'Tomo worked too late and got sick.', why: 'Tidak ada yang menyebut sakit.' }],
+          { t: 'Tomo worked too late at night and got sick.', why: 'Tidak ada yang menyebut sakit.' }],
       }],
     },
     {
@@ -189,8 +189,8 @@ DAYS.push({
           { t: 'He has moved to Lumi Island.', why: 'Kafenya di Bandung.' },
           { t: 'He has won a baking competition.', why: 'Tidak ada lomba yang disebut.' }] },
         { q: '"I\'ve finally opened my own café." Why does Danu use the present perfect here?', qId: 'Mengapa Danu memakai present perfect?', skill: 'language', opts: [
-          { t: 'The news is recent and still important now.', ok: true, why: 'Present perfect (have + V3) dipakai untuk kabar baru yang masih terasa dampaknya sekarang.' },
-          { t: 'It happened a very long time ago.', why: 'Kejadian lama yang sudah selesai biasanya memakai Simple Past.' },
+          { t: 'The news is recent and matters now.', ok: true, why: 'Present perfect (have + V3) dipakai untuk kabar baru yang masih terasa dampaknya sekarang.' },
+          { t: 'It is a finished story from a long time ago.', why: 'Kejadian lama yang sudah selesai biasanya memakai Simple Past.' },
           { t: 'It will happen in the future.', why: 'Kafenya sudah buka, bukan rencana.' }] },
         { q: 'What does Danu ask for?', qId: 'Apa yang Danu minta?', opts: [
           { t: 'A recipe for honey buns', ok: true, why: '"Could you share your secret recipe with me?"' },
@@ -202,7 +202,7 @@ DAYS.push({
       type: 'write', purpose: 'congrats', form: 'card', to: 'tomo', name: 'Tomo',
       task: 'Write a congratulations card to Tomo for winning gold at the National Science Olympiad. Say how you feel and suggest a way to celebrate.',
       taskId: 'Tulis kartu ucapan selamat untuk Tomo yang meraih emas di Olimpiade Sains Nasional. Ungkapkan perasaanmu dan ajak merayakan.',
-      keywords: ['olympiad', 'medal', 'gold', 'science', 'win', 'won', 'invention', 'competition'],
+      keywords: ['olympiad', 'medal', 'gold', 'science', 'win', 'won', 'invention', 'competition', 'champion', 'winner', 'prize', 'celebrate'],
       min: 30, max: 110,
       model: "Dear Tomo,\nI've just heard the amazing news! Congratulations on winning the gold medal at the National Science Olympiad! You worked so hard in your lab and you totally deserve it.\nLet's celebrate with es campur this weekend. Can't wait to hear all about it!\nBest wishes,\nAnisa",
     },
@@ -231,13 +231,13 @@ DAYS.push({
           { t: 'She broke her leg.', why: 'Tidak disebut.' },
           { t: 'She has a cold.', why: 'Kiki menyebut dengue fever (demam berdarah).' }] },
         { q: 'What does Kiki ask you to do?', qId: 'Apa yang Kiki minta?', opts: [
-          { t: "Pick up a card from Kiki's house tomorrow at four and take it to the clinic.", ok: true, why: '"Can you pick it up from my house tomorrow at four and take it to the clinic?"' },
-          { t: 'Visit Rara today at four.', why: 'Waktunya besok jam empat, dan tugasnya mengambil kartu dulu.' },
+          { t: "Take a card from Kiki's house to the clinic.", ok: true, why: '"Can you pick it up from my house tomorrow at four and take it to the clinic?"' },
+          { t: 'Visit Rara at the clinic today at four p.m.', why: 'Waktunya besok jam empat, dan tugasnya mengambil kartu dulu.' },
           { t: 'Buy flowers for Rara.', why: 'Kiki tidak meminta bunga.' }] },
         { q: 'Which message is right for the get-well card?', qId: 'Pesan mana yang tepat untuk kartu "cepat sembuh"?', skill: 'language', notes: true, opts: [
           { t: "Dear Rara,\nWe're so sorry to hear you're ill. Get well soon! Drink lots of water and rest well. The island isn't the same without your flowers.\nHugs,\nKiki & friends", ok: true, why: 'Simpati + doa cepat sembuh + semangat. Hangat dan sesuai.' },
           { t: 'Dear Rara,\nCongratulations on your stay at the clinic! Have fun!\nHugs,\nKiki & friends', why: 'Congratulations dan Have fun tidak cocok untuk orang sakit.' },
-          { t: 'Dear Rara,\nDengue is very dangerous. My cousin was in hospital for a month!\nHugs,\nKiki & friends', why: 'Tidak menghibur — kartu simpati harus memberi semangat, bukan menakuti.' }] },
+          { t: 'Dear Rara,\nDengue is very dangerous! My cousin was in hospital for a whole month, and he was very weak for a long time after that. I hope you will not be like him!\nHugs,\nKiki & friends', why: 'Tidak menghibur — kartu simpati harus memberi semangat, bukan menakuti.' }] },
       ],
     },
     {
@@ -259,16 +259,16 @@ DAYS.push({
       },
       qs: [
         { q: 'What is the social function of this letter?', qId: 'Apa fungsi sosial surat ini?', opts: [
-          { t: 'To show sympathy and offer help after a flood.', ok: true, why: 'Ungkapan simpati (I was so sorry to hear…) + tawaran bantuan.' },
+          { t: 'To show sympathy and offer some help.', ok: true, why: 'Ungkapan simpati (I was so sorry to hear…) + tawaran bantuan.' },
           { t: 'To complain about the food at the warung.', why: 'Justru Bayu memuji kue lapisnya.' },
           { t: 'To invite the receiver to an OSIS party.', why: 'OSIS datang untuk membantu bersih-bersih, bukan pesta.' }] },
         { q: 'What will the OSIS team do on Saturday?', qId: 'Apa yang akan dilakukan tim OSIS hari Sabtu?', opts: [
           { t: 'Help clean up the warung.', ok: true, why: '"…coming on Saturday morning to help you clean up."' },
           { t: 'Buy a new rice cooker at the market.', why: 'Mereka masih mengumpulkan uang untuk itu.' },
-          { t: 'Carry heavy tables home.', why: 'Bayu justru meminta penerima tidak mengangkat barang berat.' }] },
+          { t: 'Carry the heavy tables home.', why: 'Bayu justru meminta penerima tidak mengangkat barang berat.' }] },
         { q: '"Please don\'t carry anything heavy by yourself!" shows that Bayu is…', qId: 'Kalimat itu menunjukkan Bayu…', opts: [
           { t: 'caring', ok: true, why: 'Ia khawatir dan peduli pada penerima.' },
-          { t: 'angry', why: 'Tidak ada nada marah.' },
+          { t: 'impatient', why: 'Nadanya lembut dan penuh perhatian, bukan tidak sabar.' },
           { t: 'bored', why: 'Tidak ada tanda bosan.' }] },
       ],
     },
@@ -284,15 +284,15 @@ DAYS.push({
           { p: 'opening', t: "Kiki told me you're in the clinic. {Congratulations!}", fix: { why: '"Congratulations" dipakai untuk kabar baik. Untuk kabar sakit, pakai ungkapan simpati.', opts: [
             { t: "I'm so sorry to hear that.", ok: true, why: 'Ungkapan simpati: I\'m so sorry to hear that.' },
             { t: 'Well done!', why: 'Well done = pujian atas keberhasilan, tidak cocok.' },
-            { t: 'What a pity for me!', why: 'Fokus pada diri sendiri, bukan pada teman yang sakit.' }] } },
+            { t: "What a pity! Now I can't buy flowers.", why: 'Fokus pada diri sendiri, bukan pada teman yang sakit.' }] } },
           { p: 'body', t: "Don't worry about the flower shop. Bo and I {waters} your plants every morning, and Tomo is helping with the deliveries.", fix: { why: 'Subjek jamak (Bo and I) → verb Simple Present tanpa -s.', opts: [
             { t: 'water', ok: true, why: 'Bo and I water… (subjek jamak).' },
             { t: 'watering', why: 'Perlu are: Bo and I are watering. Tanpa are, kalimatnya salah.' },
             { t: 'is watering', why: 'Subjek jamak memakai are, bukan is.' }] } },
           { p: 'body', t: 'Kiki says you {must to} drink lots of [[fluids]] and rest.', fix: { why: 'Setelah modal "must" langsung verb dasar, tanpa "to".', opts: [
-            { t: 'need to', ok: true, why: '"need to drink" benar. (Bisa juga: must drink.)' },
+            { t: 'must', ok: true, why: 'must + verb dasar: you must drink. (Bisa juga: you need to drink.)' },
             { t: 'needs to', why: 'Subjek "you" memakai need, bukan needs.' },
-            { t: 'must drinking', why: 'Setelah must pakai verb dasar: must drink.' }] } },
+            { t: 'musts', why: 'Modal "must" tidak pernah memakai -s, untuk subjek apa pun.' }] } },
           { p: 'closing', t: 'We all miss your smile at the market. Get well soon!' },
           { p: 'close', t: '{Yours truly,}', fix: { why: '"Yours truly" adalah penutup formal.', opts: [
             { t: 'Hugs,', ok: true, why: 'Penutup hangat untuk teman yang sakit.' },

@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <!-- english-arcade:cloud -->
-<script src="../../shared/config.js?v=12dcc16d"></script>
-<script src="../../shared/games.js?v=12dcc16d"></script>
-<script src="../../shared/cloud.js?v=12dcc16d" data-game="breaking-news"></script>
+<script src="../../shared/config.js?v=6bd25d34"></script>
+<script src="../../shared/games.js?v=6bd25d34"></script>
+<script src="../../shared/cloud.js?v=6bd25d34" data-game="breaking-news"></script>
 
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#14161c">
 <meta name="description" content="Breaking News: The Investigation — an English news-item game for Indonesian high-school students (SMA).">
 <title>Breaking News &middot; The Investigation</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%93%B0</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Special+Elite&family=Caveat:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Special+Elite&family=Caveat:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="app">
@@ -24,39 +24,43 @@
   <section id="screen-page" class="screen"></section>
   <section id="screen-play" class="screen">
     <header id="hud">
-      <div class="hud-l"><button id="hud-exit" class="hbtn" title="Back to the assignment board">&#10094;</button><div id="hud-story"></div></div>
+      <div class="hud-l"><button id="hud-exit" class="hbtn" title="Back to the assignment board" aria-label="Kembali ke papan tugas">&#10094;</button><div id="hud-story"></div></div>
       <div id="hud-clock"><span class="lbl">TIME</span><b id="hud-time">07:00</b><span class="lbl">DEADLINE</span><b id="hud-dead">14:00</b><div id="hud-bar"><i></i></div></div>
       <div class="hud-r">
-        <button id="hud-notes" class="hbtn" title="Reporter's notebook">&#128210; <span>Notebook</span> <b id="hud-clues">0</b></button>
-        <button id="hud-book" class="hbtn" title="Handbook">&#128214;</button>
-        <button id="hud-tr" class="hbtn" title="Show Indonesian translations">ID</button>
-        <button id="hud-sound" class="hbtn" title="Sound">&#128266;</button>
+        <button id="hud-notes" class="hbtn" title="Reporter's notebook" aria-label="Buku catatan">&#128210; <span>Notebook</span> <b id="hud-clues">0</b></button>
+        <button id="hud-book" class="hbtn" title="Handbook" aria-label="Handbook">&#128214;</button>
+        <button id="hud-tr" class="hbtn" title="Show Indonesian translations" aria-label="Terjemahan Indonesia">ID</button>
+        <button id="hud-sound" class="hbtn" title="Sound" aria-label="Suara">&#128266;</button>
+        <button id="hud-menu" class="hbtn" title="Menu" aria-label="Menu">&#9776;</button>
       </div>
     </header>
+    <div id="goal" class="hidden" aria-live="polite"></div>
     <div id="phase"></div>
   </section>
 </div>
-<div id="modal" class="hidden"><div class="modal-card"></div></div>
+<div id="modal" class="hidden"><div class="modal-card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="vw-pop" class="hidden"></div>
-<div id="toasts"></div>
+<div id="toasts" aria-live="polite"></div>
 <div id="flash" class="hidden"></div>
 
-<script src="audio/index.js?v=1"></script>
+<script src="audio/index.js?v=2"></script>
 <script src="js/kvoice.js?v=1"></script>
-<script src="js/core.js?v=6"></script>
-<script src="js/data.js?v=4"></script>
-<script src="js/stories/flood.js?v=4"></script>
-<script src="js/stories/robots.js?v=4"></script>
-<script src="js/stories/fire.js?v=4"></script>
-<script src="js/stories/leopard.js?v=4"></script>
-<script src="js/stories/ferry.js?v=4"></script>
-<script src="js/stories/blackout.js?v=4"></script>
-<script src="js/ui.js?v=5"></script>
-<script src="js/fx.js?v=4"></script>
-<script src="js/field.js?v=5"></script>
-<script src="js/desk.js?v=4"></script>
-<script src="js/write.js?v=4"></script>
-<script src="js/publish.js?v=5"></script>
-<script src="js/main.js?v=4"></script>
+<script src="js/core.js?v=7"></script>
+<script src="js/data.js?v=5"></script>
+<script src="js/stories/flood.js?v=5"></script>
+<script src="js/stories/robots.js?v=5"></script>
+<script src="js/stories/fire.js?v=5"></script>
+<script src="js/stories/leopard.js?v=5"></script>
+<script src="js/stories/ferry.js?v=5"></script>
+<script src="js/stories/blackout.js?v=5"></script>
+<script src="js/art.js?v=1"></script>
+<script src="js/ui.js?v=6"></script>
+<script src="js/fx.js?v=5"></script>
+<script src="js/review.js?v=1"></script>
+<script src="js/field.js?v=6"></script>
+<script src="js/desk.js?v=5"></script>
+<script src="js/write.js?v=5"></script>
+<script src="js/publish.js?v=6"></script>
+<script src="js/main.js?v=5"></script>
 </body>
 </html>

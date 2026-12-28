@@ -25,7 +25,7 @@ RECIPES.push({
     { t: 'How to Make a Phone Stand from Cardboard', ok: 1, why: 'Judul “How to …” = goal procedure text.' },
     { t: 'Cardboard Is Made from Wood Pulp', ok: 0, why: 'Itu judul report (fakta umum).' },
     { t: 'Phones Should Be Banned in Class', ok: 0, why: 'Itu judul exposition (argumen/opini).' },
-    { t: 'The Day My Phone Fell', ok: 0, why: 'Itu judul recount (pengalaman).' },
+    { t: 'How Cardboard Is Recycled in a Factory', ok: 0, why: 'Ada kata “How”, tapi ini explanation text (proses di pabrik), bukan petunjuk untuk kita.' },
   ],
   matLabel: 'Materials', toolLabel: 'Tools',
   items: [
@@ -46,12 +46,12 @@ RECIPES.push({
     { t: 'a pair of scissors', bad: ['a scissor', 'two scissor'], why: 'Gunting selalu jamak: scissors, dan dihitung “a pair of scissors”.' },
   ],
   steps: [
-    { t: 'Draw a rectangle 30 cm long and 10 cm wide on the cardboard.', id: 'Gambar persegi panjang 30 cm × 10 cm di atas kardus.', v: 'Draw', opts: ['Fry', 'Pour'], why: 'Membuat garis/gambar dengan pensil = draw.' },
-    { t: 'Cut out the rectangle carefully with the scissors.', id: 'Gunting persegi panjang itu dengan hati-hati.', v: 'Cut', opts: ['Boil', 'Stir'], why: 'Memotong dengan gunting = cut.', adv: 'carefully', advWhy: 'hati-hati supaya tangan tidak tergores.' },
-    { t: 'Fold the rectangle into a triangle shape.', id: 'Lipat persegi panjang menjadi bentuk segitiga.', v: 'Fold', opts: ['Peel', 'Drain'], why: 'Menekuk kertas/kardus = fold.', orderWhy: 'kardus harus digunting dulu sebelum dilipat.' },
+    { t: 'Draw a rectangle 30 cm long and 10 cm wide on the cardboard.', id: 'Gambar persegi panjang 30 cm × 10 cm di atas kardus.', v: 'Draw', opts: ['Pour', 'Peel'], why: 'Membuat garis/gambar dengan pensil = draw.' },
+    { t: 'Cut out the rectangle carefully with the scissors.', id: 'Gunting persegi panjang itu dengan hati-hati.', v: 'Cut', opts: ['Fold', 'Stir'], why: 'Memotong dengan gunting = cut.', adv: 'carefully', advWhy: 'hati-hati supaya tangan tidak tergores.' },
+    { t: 'Fold the rectangle into a triangle shape.', id: 'Lipat persegi panjang menjadi bentuk segitiga.', v: 'Fold', opts: ['Drain', 'Melt'], why: 'Menekuk kertas/kardus = fold.', orderWhy: 'kardus harus digunting dulu sebelum dilipat.' },
     { t: 'Glue the two ends together firmly.', id: 'Lem kedua ujungnya dengan kuat.', v: 'Glue', opts: ['Crack', 'Pour'], why: 'Merekatkan dengan lem = glue.', adv: 'firmly', advWhy: 'tekan kuat supaya lemnya menempel.' },
-    { t: 'Make a 1 cm slot on one side to hold the phone.', id: 'Buat celah 1 cm di satu sisi untuk menahan HP.', v: 'Make', opts: ['Boil', 'Soak'], why: 'Membuat (lubang/celah) = make.' },
-    { t: 'Leave the glue to dry for fifteen minutes before you use the stand.', id: 'Biarkan lem kering selama lima belas menit sebelum dudukan dipakai.', v: 'Leave', opts: ['Fry', 'Peel'], why: 'Membiarkan = leave.', adv: 'for fifteen minutes', advWhy: 'lama menunggu lem kering.' },
+    { t: 'Make a 1 cm slot on one side to hold the phone.', id: 'Buat celah 1 cm di satu sisi untuk menahan HP.', v: 'Make', opts: ['Boil', 'Soak'], why: 'Membuat (lubang/celah) = make.', needs: [1] },
+    { t: 'Leave the glue to dry for fifteen minutes before you use the stand.', id: 'Biarkan lem kering selama lima belas menit sebelum dudukan dipakai.', v: 'Leave', opts: ['Shake', 'Stir'], why: 'Membiarkan = leave.', adv: 'for fifteen minutes', advWhy: 'lama menunggu lem kering.', needs: [3, 4] },
   ],
   fix: {
     by: '@nana.nyam', icon: '📦',
@@ -59,9 +59,9 @@ RECIPES.push({
     noteId: 'Dudukan HP-ku jatuh tiga kali 😭 Mungkin langkahku salah?',
     lines: [
       { t: 'How to Make a Cardboard Phone Stand', head: true },
-      { t: 'Materials: a piece of cardboard, a ruler, a pencil, scissors.', head: true, e: { type: 'missing', fix: 'Materials: a piece of cardboard, glue, a ruler, a pencil, scissors.', opts: ['Materials: a piece of cardboard, cooking oil, a ruler, a pencil, scissors.', 'Materials: a ruler.'], why: 'Langkah “glue the ends” butuh lem, jadi glue harus ada di daftar.' } },
+      { t: 'Materials: a piece of cardboard, a ruler, a pencil, scissors.', head: true, e: { type: 'missing', fix: 'Materials: a piece of cardboard, glue, a ruler, a pencil, scissors.', opts: ['Materials: a piece of cardboard, a nail, a ruler, a pencil, scissors.', 'Materials: a piece of cardboard, paint, a ruler, a pencil, scissors.'], why: 'Langkah “glue the ends” butuh lem, jadi glue harus ada di daftar.' } },
       { t: 'First, draw a rectangle on the cardboard.' },
-      { t: 'Then, fold the rectangle into a triangle.', e: { type: 'order', fix: '⬇ Swap it with the “cut out” step below', opts: ['⬆ Move it above the title', '🗑️ Delete it — folding is not needed'], why: 'Kardus harus digunting dulu, baru dilipat.', swap: 4, to: 'Next, fold the rectangle into a triangle.', otherTo: 'Then, cut out the rectangle carefully.' } },
+      { t: 'Then, fold the rectangle into a triangle.', e: { type: 'order', fix: '⬇ Swap it with the “cut out” step below', opts: ['⬇ Swap it with the “glue” step below', '⬆ Swap it with the “draw” step above'], why: 'Kardus harus digunting dulu, baru dilipat.', swap: 4, to: 'Next, fold the rectangle into a triangle.', otherTo: 'Then, cut out the rectangle carefully.' } },
       { t: 'Next, cut out the rectangle carefully.' },
       { t: 'After that, the ends is glued together.', e: { type: 'verb', fix: 'After that, glue the ends together.', opts: ['After that, you glued the ends together.', 'After that, gluing the ends together.'], why: 'Kalimat pasif “is glued” bukan instruksi (dan “ends is” salah). Imperative: “glue the ends together”.' } },
       { t: 'Finally, leave it to dry for fifteen minutes.' },

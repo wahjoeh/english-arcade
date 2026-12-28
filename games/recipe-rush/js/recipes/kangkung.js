@@ -24,7 +24,7 @@ RECIPES.push({
   goals: [
     { t: 'How to Grow Kangkung in a Plastic Bottle', ok: 1, why: 'Judul “How to …” = goal procedure text.' },
     { t: 'Kangkung Is a Popular Vegetable', ok: 0, why: 'Itu judul report (fakta umum).' },
-    { t: 'Our Visit to a Hydroponic Farm', ok: 0, why: 'Itu judul recount (pengalaman).' },
+    { t: 'How Plants Make Their Own Food', ok: 0, why: 'Ada kata “How”, tapi ini explanation text (proses alam), bukan petunjuk.' },
     { t: 'Every School Must Have a Garden', ok: 0, why: 'Itu judul exposition (argumen).' },
   ],
   matLabel: 'Materials', toolLabel: 'Tools',
@@ -48,13 +48,13 @@ RECIPES.push({
     { t: 'a strip of flannel', bad: ['a clove of flannel', 'a pinch of flannel'], why: 'Kain panjang tipis = a strip of. Pinch untuk garam/bumbu, clove untuk bawang putih.' },
   ],
   steps: [
-    { t: 'Soak the kangkung seeds in warm water for six hours.', id: 'Rendam biji kangkung dalam air hangat selama enam jam.', v: 'Soak', opts: ['Fry', 'Glue'], why: 'Merendam dalam air = soak.', adv: 'for six hours', advWhy: 'lama perendaman (adverb of time).' },
-    { t: 'Cut the bottle into two parts.', id: 'Potong botol menjadi dua bagian.', v: 'Cut', opts: ['Boil', 'Stir'], why: 'Memotong = cut.' },
-    { t: 'Make a hole in the bottle cap carefully with a nail.', id: 'Buat lubang di tutup botol dengan hati-hati memakai paku.', v: 'Make', opts: ['Pour', 'Peel'], why: 'Membuat lubang = make a hole.', adv: 'carefully', advWhy: 'hati-hati karena paku tajam.' },
-    { t: 'Push the flannel strip through the hole.', id: 'Masukkan kain flanel melalui lubang.', v: 'Push', opts: ['Fry', 'Drain'], why: 'Mendorong masuk melalui lubang = push.', orderWhy: 'lubangnya harus dibuat dulu.' },
-    { t: 'Pour the water and the nutrient into the bottom part.', id: 'Tuang air dan nutrisi ke bagian bawah botol.', v: 'Pour', opts: ['Chop', 'Fold'], why: 'Menuang cairan = pour.' },
-    { t: 'Turn the top part upside down and put it into the bottom part.', id: 'Balik bagian atas botol lalu masukkan ke bagian bawah.', v: 'Turn', opts: ['Fry', 'Peel'], why: 'Membalik posisi = turn.', adv: 'upside down', advWhy: 'posisi terbalik (adverb of manner/position).' },
-    { t: 'Fill the top part with cocopeat and plant three seeds in it.', id: 'Isi bagian atas dengan cocopeat lalu tanam tiga biji.', v: 'Fill', opts: ['Crack', 'Boil'], why: 'Mengisi wadah = fill.' },
+    { t: 'Soak the kangkung seeds in warm water for six hours.', id: 'Rendam biji kangkung dalam air hangat selama enam jam.', v: 'Soak', opts: ['Fry', 'Freeze'], why: 'Merendam dalam air = soak.', adv: 'for six hours', advWhy: 'lama perendaman (adverb of time).', needs: [] },
+    { t: 'Cut the bottle into two parts.', id: 'Potong botol menjadi dua bagian.', v: 'Cut', opts: ['Melt', 'Stir'], why: 'Memotong = cut.', needs: [] },
+    { t: 'Make a hole in the bottle cap carefully with a nail.', id: 'Buat lubang di tutup botol dengan hati-hati memakai paku.', v: 'Make', opts: ['Pour', 'Peel'], why: 'Membuat lubang = make a hole.', adv: 'carefully', advWhy: 'hati-hati karena paku tajam.', needs: [] },
+    { t: 'Push the flannel strip through the hole.', id: 'Masukkan kain flanel melalui lubang.', v: 'Push', opts: ['Fry', 'Drain'], why: 'Mendorong masuk melalui lubang = push.', orderWhy: 'lubangnya harus dibuat dulu.', needs: [2] },
+    { t: 'Pour the water and the nutrient into the bottom part.', id: 'Tuang air dan nutrisi ke bagian bawah botol.', v: 'Pour', opts: ['Chop', 'Fold'], why: 'Menuang cairan = pour.', needs: [1] },
+    { t: 'Turn the top part upside down and put it into the bottom part.', id: 'Balik bagian atas botol lalu masukkan ke bagian bawah.', v: 'Turn', opts: ['Tear', 'Peel'], why: 'Membalik posisi = turn.', adv: 'upside down', advWhy: 'posisi terbalik (adverb of manner/position).', needs: [3, 4] },
+    { t: 'Fill the top part with cocopeat and plant three seeds in it.', id: 'Isi bagian atas dengan cocopeat lalu tanam tiga biji.', v: 'Fill', opts: ['Feel', 'Crack'], why: 'Mengisi wadah = fill.', needs: [0, 5] },
   ],
   advDecoys: [
     { w: 'deliciously', why: 'Deliciously (dengan lezat) tidak cocok untuk menanam.' },
@@ -67,7 +67,7 @@ RECIPES.push({
     noteId: 'Kangkungku mati setelah seminggu. Sepertinya kartu langkahku salah…',
     lines: [
       { t: 'How to Grow Kangkung in a Bottle', head: true },
-      { t: 'Materials: a plastic bottle, kangkung seeds, cocopeat, a strip of flannel, water.', head: true, e: { type: 'missing', fix: 'Materials: a plastic bottle, kangkung seeds, cocopeat, a strip of flannel, water, liquid nutrient.', opts: ['Materials: a plastic bottle, kangkung seeds, cocopeat, a strip of flannel, water, sugar.', 'Materials: a plastic bottle, kangkung seeds, a bag of soil.'], why: 'Tanpa tanah, tanaman hidroponik butuh nutrisi cair (AB mix). Langkah menuang nutrisi butuh bahan ini di daftar.' } },
+      { t: 'Materials: a plastic bottle, kangkung seeds, cocopeat, a strip of flannel, water.', head: true, e: { type: 'missing', fix: 'Materials: a plastic bottle, kangkung seeds, cocopeat, a strip of flannel, water, liquid nutrient.', opts: ['Materials: a plastic bottle, kangkung seeds, cocopeat, a strip of flannel, water, sugar.', 'Materials: a plastic bottle, kangkung seeds, cocopeat, a strip of flannel, water, a bag of soil.'], why: 'Tanpa tanah, tanaman hidroponik butuh nutrisi cair (AB mix). Langkah menuang nutrisi butuh bahan ini di daftar.' } },
       { t: 'First, soak the seeds in warm water for six hours.' },
       { t: 'Then, cut the bottle into two parts.' },
       { t: 'Next, pushing the flannel through the hole in the cap.', e: { type: 'verb', fix: 'Next, push the flannel through the hole in the cap.', opts: ['Next, pushed the flannel through the hole in the cap.', 'Next, you will pushing the flannel through the hole in the cap.'], why: 'Imperative memakai V1: “push”, bukan “pushing” atau “pushed”.' } },

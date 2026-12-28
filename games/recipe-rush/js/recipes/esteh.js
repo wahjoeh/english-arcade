@@ -25,7 +25,7 @@ RECIPES.push({
     { t: 'How to Make Iced Sweet Tea', ok: 1, why: 'Judul “How to …” menyatakan tujuan (goal) procedure text.' },
     { t: 'Iced Tea Is the Best Drink in Indonesia', ok: 0, why: 'Itu opini/thesis (analytical exposition), bukan goal procedure.' },
     { t: 'My Trip to a Tea Plantation', ok: 0, why: 'Itu judul recount (cerita pengalaman).' },
-    { t: 'Tea: A Drink Made from Leaves', ok: 0, why: 'Itu judul report (fakta umum), bukan petunjuk cara membuat.' },
+    { t: 'How Tea Leaves Are Processed in a Factory', ok: 0, why: 'Ada kata “How”, tapi ini explanation text (menjelaskan proses), bukan petunjuk untuk kita lakukan.' },
   ],
   matLabel: 'Ingredients', toolLabel: 'Tools',
   items: [
@@ -47,12 +47,12 @@ RECIPES.push({
     { t: '300 ml of hot water', bad: ['300 grams of hot waters', 'three pieces of hot water'], why: 'Air diukur dengan ml / litre / glass, dan “water” tidak diberi -s.' },
   ],
   steps: [
-    { t: 'Boil 300 ml of water in a kettle.', id: 'Didihkan 300 ml air di dalam ketel.', v: 'Boil', opts: ['Fry', 'Chop'], why: 'Memanaskan air sampai mendidih = boil. Fry = menggoreng dengan minyak; chop = mencincang.' },
-    { t: 'Pour the hot water into a tall glass.', id: 'Tuang air panas ke dalam gelas tinggi.', v: 'Pour', opts: ['Peel', 'Fold'], why: 'Memindahkan cairan dari ketel ke gelas = pour (menuang).', orderWhy: 'airnya harus mendidih dulu sebelum dituang.' },
-    { t: 'Put two tea bags in the water and wait for three minutes.', id: 'Masukkan dua kantong teh ke dalam air dan tunggu selama tiga menit.', v: 'Put', opts: ['Cut', 'Fry'], why: 'Memasukkan/menaruh sesuatu = put.', adv: 'for three minutes', advWhy: 'menunjukkan berapa lama menunggu (adverb of time).' },
-    { t: 'Remove the tea bags from the glass.', id: 'Angkat kantong teh dari gelas.', v: 'Remove', opts: ['Boil', 'Glue'], why: 'Mengeluarkan/mengangkat sesuatu = remove.' },
-    { t: 'Add three tablespoons of sugar and stir gently.', id: 'Tambahkan tiga sendok makan gula dan aduk perlahan.', v: 'Add', opts: ['Slice', 'Drain'], why: 'Menambahkan bahan = add.', adv: 'gently', advWhy: 'aduk pelan supaya teh tidak tumpah (adverb of manner).' },
-    { t: 'Fill the glass with ice cubes and serve immediately.', id: 'Isi gelas dengan es batu dan segera sajikan.', v: 'Fill', opts: ['Peel', 'Fry'], why: 'Mengisi wadah sampai penuh = fill.', adv: 'immediately', advWhy: 'sajikan segera sebelum esnya mencair (adverb of time).' },
+    { t: 'Boil 300 ml of water in a kettle.', id: 'Didihkan 300 ml air di dalam ketel.', v: 'Boil', opts: ['Melt', 'Fry'], why: 'Memanaskan air sampai mendidih = boil. Melt = melelehkan (es, mentega).' },
+    { t: 'Pour the hot water into a tall glass.', id: 'Tuang air panas ke dalam gelas tinggi.', v: 'Pour', opts: ['Squeeze', 'Spread'], why: 'Memindahkan cairan dari ketel ke gelas = pour (menuang).', orderWhy: 'airnya harus mendidih dulu sebelum dituang.' },
+    { t: 'Put two tea bags in the water and wait for three minutes.', id: 'Masukkan dua kantong teh ke dalam air dan tunggu selama tiga menit.', v: 'Put', opts: ['Pull', 'Press'], why: 'Memasukkan/menaruh sesuatu = put.', adv: 'for three minutes', advWhy: 'menunjukkan berapa lama menunggu (adverb of time).' },
+    { t: 'Remove the tea bags from the glass.', id: 'Angkat kantong teh dari gelas.', v: 'Remove', opts: ['Repeat', 'Rinse'], why: 'Mengeluarkan/mengangkat sesuatu = remove.', needs: [2] },
+    { t: 'Add three tablespoons of sugar and stir gently.', id: 'Tambahkan tiga sendok makan gula dan aduk perlahan.', v: 'Add', opts: ['Drain', 'Slice'], why: 'Menambahkan bahan = add.', adv: 'gently', advWhy: 'aduk pelan supaya teh tidak tumpah (adverb of manner).', needs: [2], advOk: ['immediately'] },
+    { t: 'Fill the glass with ice cubes and serve immediately.', id: 'Isi gelas dengan es batu dan segera sajikan.', v: 'Fill', opts: ['Feel', 'Fold'], why: 'Mengisi wadah sampai penuh = fill. Hati-hati: “feel” berarti merasakan.', adv: 'immediately', advWhy: 'sajikan segera sebelum esnya mencair (adverb of time).', needs: [3, 4] },
   ],
   advDecoys: [
     { w: 'loudly', why: 'Loudly (dengan keras/berisik) tidak cocok untuk cara mengaduk atau menyajikan.' },

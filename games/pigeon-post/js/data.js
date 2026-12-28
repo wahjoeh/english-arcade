@@ -1,7 +1,7 @@
 'use strict';
 /* ============================================================
-   DATA: villagers, seasons, letter parts & flaws, the reply
-         checker, ranks, badges, shop, glossary, handbook
+   DATA: villagers, seasons, letter parts & flaws, sentence
+         starters, practice drills, ranks, badges, shop, glossary, handbook
    ============================================================ */
 const PASS = 60;
 
@@ -15,39 +15,44 @@ const SEASON_ORDER = ['spring', 'summer', 'autumn', 'winter'];
 
 /* ---------- the villagers of Lumi Island (all fictional) ---------- */
 const VILLAGERS = {
-  bo: { e: '🐻', name: 'Bo', c: '#f6c89f', house: 'Honey Bun Bakery', icon: '🍞', job: 'Baker', g: 'm', pitch: 0.8,
+  bo: { name: 'Bo', c: '#f6c89f', house: 'Honey Bun Bakery', icon: '🍞', job: 'Baker', g: 'm', pitch: 0.8,
     about: 'A cheerful bear who bakes bread, buns and cakes for the whole island. Generous and always covered in flour.', aboutId: 'Beruang ceria pemilik toko roti. Murah hati dan selalu belepotan tepung.' },
-  kiki: { e: '🐰', name: 'Kiki', c: '#ffc8dd', house: 'Carrot Cottage', icon: '🥕', job: 'SMA student · OSIS secretary', g: 'f', pitch: 1.35,
+  kiki: { name: 'Kiki', c: '#ffc8dd', house: 'Carrot Cottage', icon: '🥕', job: 'SMA student · OSIS secretary', g: 'f', pitch: 1.35,
     about: 'A chatty rabbit, secretary of the OSIS at SMA Lumi. Loves badminton, vlogging and organising events.', aboutId: 'Kelinci cerewet, sekretaris OSIS. Suka bulu tangkis, nge-vlog, dan mengurus acara.' },
-  pip: { e: '🐧', name: 'Pip', c: '#bde0fe', house: 'Harbour Hut', icon: '⚓', job: "Fisherman's son · comic artist", g: 'm', pitch: 1.25,
+  pip: { name: 'Pip', c: '#bde0fe', house: 'Harbour Hut', icon: '⚓', job: "Fisherman's son · comic artist", g: 'm', pitch: 1.25,
     about: 'A shy penguin who lives by the pier. He draws comics of the fishing boats every evening.', aboutId: 'Penguin pemalu yang tinggal dekat dermaga. Setiap sore menggambar komik perahu nelayan.' },
-  mimi: { e: '🐱', name: 'Mimi', c: '#e0c3fc', house: 'Melody House', icon: '🎻', job: 'Violinist · school orchestra', g: 'f', pitch: 1.2,
+  mimi: { name: 'Mimi', c: '#e0c3fc', house: 'Melody House', icon: '🎻', job: 'Violinist · school orchestra', g: 'f', pitch: 1.2,
     about: 'An elegant cat who plays the violin in the school orchestra. A little dramatic, very kind.', aboutId: 'Kucing anggun pemain biola di orkestra sekolah. Agak dramatis, tapi baik hati.' },
-  ollie: { e: '🦉', name: 'Grandpa Ollie', c: '#d4c1a6', house: "Owl's Nest", icon: '📚', job: 'Postmaster · retired English teacher', g: 'm', pitch: 0.75,
+  ollie: { name: 'Grandpa Ollie', c: '#d4c1a6', house: "Owl's Nest", icon: '📚', job: 'Postmaster · retired English teacher', g: 'm', pitch: 0.75,
     about: 'The wise old Postmaster. He taught English for forty years and loves jasmine tea and crosswords.', aboutId: 'Kepala kantor pos yang bijak. Dulu guru bahasa Inggris 40 tahun; suka teh melati dan teka-teki silang.' },
-  rara: { e: '🦊', name: 'Rara', c: '#ffb38a', house: 'Blossom Shop', icon: '🌻', job: 'Florist', g: 'f', pitch: 1.15,
+  rara: { name: 'Rara', c: '#ffb38a', house: 'Blossom Shop', icon: '🌻', job: 'Florist', g: 'f', pitch: 1.15,
     about: 'An energetic fox who runs the flower shop and delivers bouquets on her old scooter.', aboutId: 'Rubah enerjik pemilik toko bunga; mengantar buket dengan skuter tuanya.' },
-  tomo: { e: '🐸', name: 'Tomo', c: '#b9e4a0', house: 'Lily Pad Lab', icon: '🔬', job: 'Science club captain · inventor', g: 'm', pitch: 1.1,
+  tomo: { name: 'Tomo', c: '#b9e4a0', house: 'Lily Pad Lab', icon: '🔬', job: 'Science club captain · inventor', g: 'm', pitch: 1.1,
     about: 'A curious frog, captain of the science club. He builds gadgets and joins science olympiads.', aboutId: 'Katak serba ingin tahu, ketua klub sains. Suka membuat alat dan ikut olimpiade sains.' },
-  lili: { e: '🐼', name: 'Nenek Lili', c: '#e5e5e5', house: 'Bamboo Warung', icon: '🍵', job: 'Warung owner', g: 'f', pitch: 0.9,
+  lili: { name: 'Nenek Lili', c: '#e5e5e5', house: 'Bamboo Warung', icon: '🍵', job: 'Warung owner', g: 'f', pitch: 0.9,
     about: "Everyone's grandma. She runs the bamboo warung and makes the best kue lapis on the island.", aboutId: 'Nenek semua orang. Pemilik warung bambu, kue lapisnya paling enak di pulau.' },
 };
-const COCO = { e: '🕊️', name: 'Coco', c: '#dfe9ff' };
 
 const TASK_INFO = {
-  inspect: { icon: '🔍', name: 'Inspection Desk', id: 'Periksa surat: kirim (SEND) atau kembalikan (RETURN) dengan alasan', skill: 'structure', hb: 'structure' },
-  anatomy: { icon: '🧩', name: 'Letter Anatomy', id: 'Beri label bagian-bagian surat', skill: 'structure', hb: 'structure' },
-  deliver: { icon: '🗺️', name: 'Read & Deliver', id: 'Baca surat, jawab soal, antar ke rumah yang benar', skill: 'reading', hb: 'function' },
-  mend: { icon: '🩹', name: 'Mend the Letter', id: 'Temukan & perbaiki kesalahan surat', skill: 'language', hb: 'language' },
-  voice: { icon: '📞', name: 'Voice Mail', id: 'Dengarkan pesan suara & pilih balasan', skill: 'listening', hb: 'expressions' },
-  write: { icon: '✍️', name: 'Write Back', id: 'Tulis balasan suratmu sendiri', skill: 'writing', hb: 'tips' },
+  inspect: { icon: '🔍', name: 'Inspection Desk', id: 'Periksa surat: kirim (SEND) atau kembalikan (RETURN) dengan alasan', skill: 'structure', hb: 'structure',
+    how: `Baca surat di meja. Kalau semua bagian benar tekan <b>SEND</b>. Kalau ada yang salah tekan <b>RETURN</b>, lalu pilih alasannya. Cek: sapaan, salam penutup, nama, urutan (dan tanggal untuk <i>letter</i>).` },
+  anatomy: { icon: '🧩', name: 'Letter Anatomy', id: 'Beri label bagian-bagian surat', skill: 'structure', hb: 'structure',
+    how: `Ketuk satu label, lalu ketuk bagian surat yang cocok. Boleh juga ketuk bagiannya dulu, baru labelnya. Di laptop label juga bisa diseret.` },
+  deliver: { icon: '🗺️', name: 'Read & Deliver', id: 'Baca surat, jawab soal, antar ke rumah yang benar', skill: 'reading', hb: 'function',
+    how: `Nama penerima luntur. Baca suratnya, jawab soal, lalu antar ke rumah yang benar. Perhatikan hobi, pekerjaan, dan tempat yang disebut.` },
+  mend: { icon: '🩹', name: 'Mend the Letter', id: 'Temukan & perbaiki kesalahan surat', skill: 'language', hb: 'language',
+    how: `Ketuk bagian surat yang salah, lalu pilih penggantinya. Mengetuk bagian yang sudah benar mengurangi poin.` },
+  voice: { icon: '📞', name: 'Voice Mail', id: 'Dengarkan pesan suara & pilih balasan', skill: 'listening', hb: 'expressions',
+    how: `Tekan Play dan dengarkan. Boleh diulang. Transkrip bisa dibuka, tetapi poin listening jadi setengah.` },
+  write: { icon: '✍️', name: 'Write Back', id: 'Tulis balasan suratmu sendiri', skill: 'writing', hb: 'tips',
+    how: `Ketik suratmu sendiri. Pilihan kalimat di atas kertas boleh dipakai sebagai awalan. Tekan <b>Check</b>, perbaiki, lalu kirim.` },
 };
 const SKILLS = {
-  structure: { icon: '🧩', name: 'Text structure', id: 'Generic structure surat' },
-  reading: { icon: '📖', name: 'Reading', id: 'Memahami isi surat' },
-  listening: { icon: '🎧', name: 'Listening', id: 'Memahami pesan suara' },
-  language: { icon: '🔤', name: 'Language & tone', id: 'Grammar, ungkapan & nada informal' },
-  writing: { icon: '✍️', name: 'Writing', id: 'Menulis surat pribadi' },
+  structure: { icon: '🧩', name: 'Text structure', id: 'Generic structure surat', hb: 'structure', tip: 'Urutan: tanggal → greeting → opening → body → closing → salam penutup → nama.' },
+  reading: { icon: '📖', name: 'Reading', id: 'Memahami isi surat', hb: 'function', tip: 'Cari dulu tujuan suratnya, lalu detail: siapa, kapan, di mana.' },
+  listening: { icon: '🎧', name: 'Listening', id: 'Memahami pesan suara', hb: 'expressions', tip: 'Baca soalnya dulu, lalu putar ulang pesan sebelum menjawab.' },
+  language: { icon: '🔤', name: 'Language & tone', id: 'Grammar, ungkapan & nada informal', hb: 'language', tip: 'Cek tenses dan pilih ungkapan yang akrab, bukan resmi.' },
+  writing: { icon: '✍️', name: 'Writing', id: 'Menulis surat pribadi', hb: 'tips', tip: 'Pastikan ada sapaan, pembuka, tujuan, penutup, dan namamu.' },
 };
 
 /* ---------- parts of a personal letter ---------- */
@@ -132,129 +137,6 @@ function applyFlaw(L0, f) {
   return L;
 }
 
-/* ---------- the reply checker (Write Back) ---------- */
-const RX = {
-  greeting: /^\s*(dear|hi|hello|hey|hiya|good (?:morning|afternoon|evening))\b[ \t]*([^,\n!.]{0,32})([,!])?/i,
-  close: /^(lots of love|love always|love from|all my love|with love|love|best wishes|warm(?:est)? wishes|best regards|kind regards|regards|cheers|take care|big hugs|hugs(?: and kisses)?|xoxo|your (?:best |old |true |dear )?friend(?: forever)?|see you(?: soon| later)?|bye for now|talk soon|thanks again|many thanks|best|yours(?: faithfully| sincerely| truly)?|respectfully(?: yours)?|missing you|with (?:love and )?hugs)\b[^\n]{0,24}$/i,
-  opening: /\b(how are you|how's (?:it going|life|everything|your)|how have you been|how was your|i hope (?:you|this|everything|all)|hope (?:you're|you are|you've|you have|all is|everything|this)|thanks? (?:you )?(?:so much |a lot |a million )?for (?:inviting|your|the)\b|it was (?:so )?(?:great|nice|lovely|good) to|long time no|what's up|greetings from|i've (?:just )?heard|i (?:just )?heard|kiki told me|guess what)/i,
-  closing: /\b(write (?:back|soon|to me)|see you|can't wait|cannot wait|take care|keep in touch|talk (?:to you )?soon|let me know|hope to (?:hear|see)|reply soon|hear from you|miss you|stay (?:healthy|safe|well|strong)|get well soon|say hi to|give my love|hope you can (?:come|make it)|have (?:a great|a wonderful|fun|a nice))/i,
-  formal: /\b(yours faithfully|yours sincerely|yours truly|dear sir|dear madam|sir or madam|sir\/madam|to whom it may concern|respectfully|i am writing to inform|please be informed|please be advised|hereby|kindly)\b/i,
-  contraction: /\b(i'm|i've|i'll|i'd|it's|that's|can't|don't|won't|didn't|isn't|aren't|wasn't|weren't|couldn't|wouldn't|shouldn't|you're|you've|you'll|you'd|we're|we've|we'll|they're|let's|there's|here's|what's|who's|he's|she's|haven't|hasn't|doesn't|how's|it'll)\b/i,
-};
-const PURPOSES = {
-  thank: { icon: '🙏', name: 'Thanking', id: 'berterima kasih', ex: 'Thank you so much for… / Thanks a lot for…', rx: /\b(thanks?\b|thank you|grateful|appreciate)/i },
-  apology: { icon: '😔', name: 'Apologising', id: 'meminta maaf', ex: "I'm really sorry… / Please forgive me.", rx: /\b(sorry|apologi[sz]e|forgive me|my bad)\b/i },
-  congrats: { icon: '🎉', name: 'Congratulating', id: 'memberi selamat', ex: 'Congratulations on… / Well done! / I\'m so proud of you.', rx: /\b(congratulations|congrats|well done|proud of you|great job|you did it|you deserve)/i },
-  invite: { icon: '💌', name: 'Inviting', id: 'mengundang', ex: 'Would you like to come to…? / Do you want to join us?', rx: /\b(would you like to|do you want to|can you come|could you come|want to come|come (?:to|over|along|and)|join (?:us|me)|you're invited|you are invited|are you free|i'd love you to come|hope you can (?:come|make it))/i },
-  accept: { icon: '👍', name: 'Accepting an invitation', id: 'menerima undangan', ex: "I'd love to come! / Count me in! / I'll be there.", rx: /\b(i'd love to|i would love to|count me in|i'll be there|i will be there|i can come|i'm coming|i'll come|of course i'll|wouldn't miss it)/i },
-  decline: { icon: '🙅', name: 'Declining an invitation', id: 'menolak undangan', ex: "I'm afraid I can't come because…", rx: /\b(i'm afraid i can't|i can't come|i won't be able|i'm sorry i can't|unfortunately|can't make it)/i },
-  sympathy: { icon: '💐', name: 'Showing sympathy', id: 'menunjukkan simpati', ex: "I'm so sorry to hear that… / Get well soon!", rx: /\b(sorry to hear|get well|feel better|hope you recover|thinking of you|speedy recovery|rest well|take it easy|stay strong)/i },
-  greeting: { icon: '🎊', name: 'Holiday greetings', id: 'ucapan hari raya / liburan', ex: 'Happy New Year! / Eid Mubarak! / Wishing you…', rx: /\b(happy (?:new year|holidays?|lebaran|eid|birthday|christmas|chinese new year)|merry christmas|eid mubarak|selamat|season's greetings|wish(?:ing)? you)/i },
-  farewell: { icon: '👋', name: 'Saying goodbye', id: 'berpamitan / perpisahan', ex: "I'll miss you! / Good luck in… / Keep in touch!", rx: /\b(miss you|good ?bye|good luck|keep in touch|farewell|safe trip|never forget|bon voyage)/i },
-  news: { icon: '📰', name: 'Sharing news', id: 'berbagi kabar', ex: "Guess what? I've just… / Last weekend I…", rx: /\b(guess what|good news|big news|exciting news|i've just|i have just|i just|i've (?:been|got|started|joined|won|finished|moved|learnt|learned|made|had)|last (?:week|weekend|month|year|night|saturday|sunday)|yesterday)/i },
-  intro: { icon: '🙋', name: 'Introducing yourself', id: 'memperkenalkan diri', ex: "My name is… I'm 16 and I live in…", rx: /\b(my name is|i'm \d+|i am \d+|\d+ years old|i live|i'm from|i come from|my hobb(?:y|ies)|i (?:really )?(?:like|love|enjoy))/i },
-};
-const purposeList = (task) => (Array.isArray(task.purpose) ? task.purpose : [task.purpose]);
-const normQ = (t) => String(t).replace(/[’‘]/g, "'").replace(/\r/g, '');
-
-/* split a typed reply into greeting / body / close / sign */
-function splitReply(raw) {
-  const t = normQ(raw).trim();
-  const psM = t.match(/(^|\n)\s*P\.?\s?S\.?[:\s]/i);
-  const main = (psM ? t.slice(0, psM.index) : t).trim();
-  const lines = main.split('\n').map((s) => s.trim()).filter(Boolean);
-  const r = { text: t, main, lines, ps: !!psM, greet: null, close: null, sign: null, body: main };
-  const g = main.match(RX.greeting);
-  if (g) r.greet = g;
-  const isSign = (s) => s && s.length <= 40 && words(s).length <= 5 && /^[A-Z]/.test(s) && !/[.?:;]$/.test(s) && !RX.close.test(s);
-  const n = lines.length;
-  if (n >= 3 && isSign(lines[n - 1])) {
-    const c = lines[n - 2];
-    if (RX.close.test(c.replace(/[,!]\s*$/, '')) || (/,$/.test(c) && words(c).length <= 5)) {
-      r.close = c; r.sign = lines[n - 1];
-      r.body = lines.slice(0, n - 2).join('\n');
-    }
-  }
-  if (!r.close) { // everything on one line?  "...See you! Love, Rina"
-    const m = main.match(/(?:^|[.!?\n]\s*)((?:lots of love|love|best wishes|warm wishes|cheers|take care|hugs|xoxo|your friend|see you|yours(?: faithfully| sincerely| truly)?|best regards|regards)[^,\n]{0,12},)\s*([A-Z][\w'.-]*(?:\s+(?:&|and)?\s*[A-Z][\w'.-]*){0,3})\s*!?\s*$/i);
-    if (m) { r.close = m[1]; r.sign = m[2]; r.body = main.slice(0, m.index + (m[0].length - m[0].trimStart().length)); }
-  }
-  return r;
-}
-
-function checkReply(raw, task) {
-  const R = splitReply(raw), t = R.text, lower = t.toLowerCase();
-  const checks = [];
-  const add = (id, icon, label, ok, tip) => checks.push({ id, icon, label, ok: !!ok, tip });
-  const names = task.name ? (Array.isArray(task.name) ? task.name : [task.name]) : null;
-  // 1 greeting
-  let gTip = 'Mulai dengan sapaan + nama + koma, mis. "Hi ' + (names ? names[0] : 'Rina') + ',"';
-  let gOk = false;
-  if (R.greet) {
-    const who = (R.greet[2] || '').trim();
-    if (FORMAL_GREET.test(R.greet[0])) gTip = '"Dear Sir/Madam" terlalu formal — sapa temanmu dengan namanya.';
-    else if (!who) gTip = 'Sebutkan nama penerima setelah sapaan, mis. "Dear ' + (names ? names[0] : 'Rina') + ',".';
-    else if (names && !names.some((n) => who.toLowerCase().includes(n.toLowerCase()))) gTip = 'Surat ini untuk ' + names[0] + ' — tulis namanya di salam pembuka.';
-    else if (!R.greet[3]) gTip = 'Beri koma setelah salam pembuka: "Hi ' + who + ',"';
-    else gOk = true;
-  }
-  add('greeting', '👋', 'Greeting with the name', gOk, gTip);
-  // 2 opening
-  add('opening', '💬', 'Friendly opening', RX.opening.test(R.body), 'Buka dengan ramah: "How are you?", "I hope you\'re well.", "Thanks for your letter!"');
-  // 3 purpose
-  const miss = purposeList(task).filter((p) => !PURPOSES[p].rx.test(t));
-  add('purpose', '🎯', 'Purpose expression: ' + purposeList(task).map((p) => PURPOSES[p].name.toLowerCase()).join(' + '), !miss.length,
-    'Gunakan ungkapan untuk ' + miss.map((p) => PURPOSES[p].id + ' (' + PURPOSES[p].ex + ')').join('; '));
-  // 4 topic
-  const kws = task.keywords || [];
-  add('topic', '🗒️', 'About the topic', !kws.length || kws.some((k) => lower.includes(k.toLowerCase())), 'Sebutkan detail sesuai tugas, mis.: ' + kws.slice(0, 4).join(', '));
-  // 5 closing line
-  add('closing', '🔚', 'Closing line', RX.closing.test(R.body), 'Tambahkan kalimat penutup: "Write back soon!", "See you soon!", "Can\'t wait to…", "Take care!"');
-  // 6 complimentary close + signature
-  add('signoff', '💌', 'Sign-off + your name', R.close && R.sign && !RX.formal.test(R.close),
-    R.close && RX.formal.test(R.close) ? '"' + R.close + '" adalah penutup surat resmi. Pakai "Love," "Best wishes," "Cheers,".' : 'Akhiri dengan salam penutup + koma di satu baris, lalu namamu di baris berikutnya: "Love,⏎Rina"');
-  // 7 informal tone
-  const fm = t.match(RX.formal);
-  add('tone', '😊', 'Friendly, informal tone', !fm && RX.contraction.test(t),
-    fm ? '"' + fm[0] + '" terlalu formal untuk surat pribadi.' : 'Pakai kontraksi agar terdengar akrab: I\'m, it\'s, can\'t, don\'t, I\'ll…');
-  // 8 capitals & punctuation
-  let mTip = '';
-  if (/(^|[\s(])i([\s,.!?']|$)/.test(t)) mTip = 'Kata ganti "I" selalu huruf kapital (bukan "i").';
-  else if (/^[a-z]/.test(t)) mTip = 'Awali suratmu dengan huruf kapital.';
-  else if (/[.!?]\s+[a-z]/.test(R.body)) mTip = 'Setiap kalimat diawali huruf kapital (setelah . ! ?).';
-  else if (!/[.!?]/.test(R.body)) mTip = 'Akhiri kalimat-kalimatmu dengan tanda baca (. ! ?).';
-  add('mech', '🔤', 'Capital letters & punctuation', !mTip, mTip);
-  // 9 length
-  const n = words(t).length, min = task.min || 30, max = task.max || 150;
-  add('length', '📏', `Length: ${min}–${max} words (${n})`, n >= min && n <= max, n < min ? `Terlalu pendek — tambah detail (minimal ${min} kata).` : `Terlalu panjang — ruangnya terbatas (maksimal ${max} kata).`);
-  const passed = checks.filter((c) => c.ok).length;
-  return { checks, passed, total: checks.length, R };
-}
-
-/* colour highlights of the parts found in a typed reply */
-function highlightReply(raw, task) {
-  const R = splitReply(raw), t = R.text;
-  const ranges = [];
-  const addRx = (rx, cls, from = 0, to = t.length) => {
-    const g = new RegExp(rx.source, 'gi'); g.lastIndex = from; let m;
-    while ((m = g.exec(t)) && m.index < to) { if (!m[0].length) { g.lastIndex++; continue; } ranges.push([m.index, m.index + m[0].length, cls]); }
-  };
-  if (R.greet) ranges.push([R.greet.index, R.greet.index + R.greet[0].length, 'hl-greet']);
-  if (R.close) { const i = t.lastIndexOf(R.close); if (i >= 0) ranges.push([i, i + R.close.length, 'hl-close']); }
-  if (R.sign) { const i = t.lastIndexOf(R.sign); if (i >= 0) ranges.push([i, i + R.sign.length, 'hl-sign']); }
-  addRx(RX.formal, 'hl-formal');
-  purposeList(task).forEach((p) => addRx(PURPOSES[p].rx, 'hl-purpose'));
-  addRx(RX.opening, 'hl-open');
-  addRx(RX.closing, 'hl-closing');
-  addRx(RX.contraction, 'hl-contr');
-  ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
-  let out = '', pos = 0;
-  ranges.forEach(([s, e, c]) => { if (s < pos) return; out += esc(t.slice(pos, s)) + `<mark class="${c}">${esc(t.slice(s, e))}</mark>`; pos = e; });
-  out += esc(t.slice(pos));
-  return out.replace(/\n/g, '<br>');
-}
-const HL_LEGEND = [['hl-greet', '👋 Greeting'], ['hl-open', '💬 Opening'], ['hl-purpose', '🎯 Purpose'], ['hl-closing', '🔚 Closing'], ['hl-close', '💌 Sign-off'], ['hl-sign', '✍️ Name'], ['hl-contr', '😊 Contraction'], ['hl-formal', '🎩 Too formal']];
-
 /* default sentence starters for the writing pad */
 const STARTERS = {
   greeting: ['Hi {name},', 'Dear {name},', 'Hello {name},'],
@@ -282,6 +164,48 @@ const REACT = {
   confused: ['Hmm… I\'m a bit confused by this letter.', 'Wait — who is this from? What do you mean?', 'Oh… this sounds a bit strange.'],
 };
 
+/* ---------- practice drills for the Write Back checks (Practice my mistakes) ---------- */
+const DR = (q, qId, ok, why, ...bad) => ({ q, qId, opts: [{ t: ok, ok: true, why }, ...bad.map(([t, w]) => ({ t, why: w }))] });
+const WRITE_DRILLS = {
+  greeting: [
+    DR('Which greeting is right for your friend Mimi?', 'Salam pembuka mana yang tepat untuk temanmu, Mimi?', 'Hi Mimi,', 'Sapaan + nama + koma.', ['Dear Madam,', 'Untuk surat resmi kepada orang yang tidak dikenal.'], ['Mimi, listen', 'Bukan salam pembuka surat. Pakai Hi / Dear + nama.']),
+    DR('Which greeting is right for your grandma?', 'Salam pembuka mana yang tepat untuk nenekmu?', 'Dear Grandma,', 'Dear + sapaan keluarga + koma.', ['To whom it may concern,', 'Untuk instansi, bukan untuk keluarga.'], ['Dear,', 'Nama atau sapaan penerima belum disebut.']),
+  ],
+  opening: [
+    DR('Which sentence is a friendly opening?', 'Kalimat mana yang merupakan pembuka yang ramah?', "How are you? I hope you're well.", 'Menanyakan kabar adalah pembuka khas surat pribadi.', ['Best wishes from your old friend,', 'Ini salam penutup, bukan pembuka.'], ['Write back soon and take care!', 'Ini kalimat penutup (closing).']),
+    DR('Your friend wrote to you last week. How can you start your reply?', 'Temanmu menyuratimu minggu lalu. Bagaimana membuka balasanmu?', 'Thanks for your letter! It made me smile.', 'Menanggapi surat sebelumnya adalah pembuka yang baik.', ['I am writing to inform you of the following.', 'Terlalu formal untuk teman.'], ["That's all for now. Bye!", 'Ini kalimat penutup.']),
+  ],
+  purpose: [
+    DR('You want to thank Bo for the cake. Which sentence is correct?', 'Kamu ingin berterima kasih kepada Bo. Kalimat mana yang benar?', 'Thank you so much for baking the cake!', 'thank you for + noun / verb-ing.', ['Thank you so much for bake the cake!', 'Setelah "for" pakai verb-ing: baking.'], ['Congratulations on baking the cake!', 'Ini memberi selamat, bukan berterima kasih.']),
+    DR('Your friend is ill. Which sentence shows sympathy?', 'Temanmu sakit. Kalimat mana yang menunjukkan simpati?', "I'm so sorry to hear you're ill.", 'I\'m so sorry to hear… = ungkapan simpati.', ["I'm so sorry I forgot your birthday.", 'Ini meminta maaf.'], ["I'm so happy to hear you're ill.", 'Tidak cocok untuk kabar buruk.']),
+    DR('Which sentence INVITES a friend?', 'Kalimat mana yang MENGUNDANG teman?', 'Would you like to come to my house?', 'Would you like to…? = ungkapan mengundang.', ["I'd love to come to your house!", 'Ini menerima undangan.'], ["I'm afraid I can't come to your house.", 'Ini menolak undangan.']),
+  ],
+  topic: [
+    DR('Task: "Say sorry because you broke Tomo\'s robot." Which sentence stays on the topic?', 'Kalimat mana yang sesuai dengan tugas?', 'I dropped your robot when I was cleaning.', 'Menjelaskan apa yang terjadi pada robot Tomo.', ['The weather on the island is lovely today.', 'Tidak ada hubungannya dengan robot.'], ['My robot is much better than yours!', 'Tidak menjelaskan kesalahanmu.']),
+    DR('Task: "Thank Grandma for a present." Which detail is best to add?', 'Detail mana yang paling tepat ditambahkan?', 'I wear the red scarf to school every day.', 'Menyebut hadiahnya dan cara memakainya.', ['My school has three hundred students.', 'Tidak ada hubungannya dengan hadiah.'], ['I have a maths test on Tuesday morning.', 'Tidak ada hubungannya dengan hadiah.']),
+  ],
+  closing: [
+    DR('Which sentence is a good closing line?', 'Kalimat mana yang cocok sebagai penutup?', "Write back soon! I can't wait to hear from you.", 'Mengajak penerima membalas = closing line.', ['How are you? I hope everything is fine.', 'Ini kalimat pembuka (opening).'], ['Dear Kiki, thank you for the nice card.', 'Ini salam pembuka dan pembuka surat.']),
+    DR('Put this in the right place: "See you on Saturday!"', 'Di mana kalimat ini ditulis?', 'After the body, before "Love,"', 'Closing line: setelah isi, sebelum salam penutup.', ['Before "Dear Kiki,"', 'Surat dibuka dengan salam pembuka.'], ['After your name, at the very end', 'Setelah nama hanya boleh ada P.S.']),
+  ],
+  signoff: [
+    DR('How should a letter to a friend end?', 'Bagaimana surat untuk teman diakhiri?', 'Love,\nSinta', 'Salam penutup informal + koma, lalu nama di baris berikutnya.', ['Yours faithfully,\nSinta', 'Penutup surat resmi.'], ['Sinta\nLove,', 'Urutannya terbalik: salam penutup dulu, baru nama.']),
+    DR('Which sign-off is right for a friend?', 'Salam penutup mana yang tepat untuk teman?', 'Best wishes,', 'Hangat dan informal.', ['Respectfully yours,', 'Sangat formal.'], ['Dear friend,', 'Ini salam pembuka.']),
+  ],
+  tone: [
+    DR('Which sentence sounds friendly and informal?', 'Kalimat mana yang terdengar akrab?', "I can't wait to see you!", 'Memakai kontraksi (can\'t) dan tanda seru.', ['I look forward to your prompt response.', 'Nada surat bisnis.'], ['It is hoped that you will be present.', 'Kalimat pasif yang sangat kaku.']),
+    DR('Make it friendlier: "I am not able to attend."', 'Buat kalimat ini lebih akrab.', "I'm sorry, I can't come.", 'Kontraksi + kata sehari-hari (come).', ['I am unable to be in attendance.', 'Malah lebih formal.'], ['Please be advised that I will be absent.', 'Bahasa kantor.']),
+  ],
+  mech: [
+    DR('Which sentence has correct capital letters?', 'Kalimat mana yang huruf kapitalnya benar?', 'My cousin and I live in Bandung.', '"I" dan nama kota selalu huruf kapital.', ['My cousin and i live in Bandung.', 'Kata ganti "I" harus kapital.'], ['my cousin and I live in bandung.', 'Awal kalimat dan nama kota harus kapital.']),
+    DR('Which one is punctuated correctly?', 'Mana yang tanda bacanya benar?', 'How are you? I hope you are fine.', 'Pertanyaan diakhiri "?", kalimat baru diawali huruf kapital.', ['How are you, i hope you are fine', 'Tanpa tanda tanya dan titik; "i" kecil.'], ['How are you. I hope you are fine?', 'Tanda tanya dan titiknya tertukar.']),
+  ],
+  length: [
+    DR('Your letter is too short. What should you add?', 'Suratmu terlalu pendek. Apa yang sebaiknya ditambah?', 'One detail: who, when, where or why', 'Detail membuat isi surat lebih lengkap.', ['The same sentence, but three times', 'Mengulang kalimat tidak menambah isi.'], ['More greetings after the first one', 'Cukup satu salam pembuka.']),
+    DR('A postcard has little space. Which version is best?', 'Kartu pos itu sempit. Versi mana yang terbaik?', "Bali is great! Today I tried surfing.", 'Singkat, jelas, tetap ada kabarnya.', ['I am writing this postcard to you because I want to tell you that I am in Bali and it is great here in Bali.', 'Terlalu panjang dan berulang.'], ['Bali.', 'Terlalu singkat, tidak ada kabarnya.']),
+  ],
+};
+
 /* ---------- XP ranks & badges ---------- */
 const RANKS = [
   [0, 'Trainee Carrier', '🐣'], [150, 'Mail Runner', '👟'], [400, 'Postcard Pro', '📮'], [750, 'Letter Whisperer', '💌'],
@@ -303,6 +227,8 @@ const BADGES = {
   album: { icon: '🏷️', name: 'Philatelist', d: 'Collect 12 stamps for your album.' },
   cozy: { icon: '🏡', name: 'Cozy Home', d: 'Put 5 decorations in your post office.' },
   friend: { icon: '💞', name: 'Best Friends', d: 'Reach 5 hearts with a villager.' },
+  mender: { icon: '🌱', name: 'Mistake Master', d: 'Master 10 mistakes in Practice my mistakes.' },
+  streak: { icon: '🔥', name: 'On Fire', d: 'Answer 10 questions right in a row in one day.' },
   navigator: { icon: '🗺️', name: 'Island Navigator', d: 'Deliver 6 smudged letters on the first try.' },
 };
 
@@ -325,9 +251,9 @@ const DECOR = [
 
 /* ---------- Sorting Rush ---------- */
 const BINS = {
-  thank: { icon: '🙏', name: 'Thank-you', at: 0 }, invite: { icon: '💌', name: 'Invitation', at: 0 }, apology: { icon: '😔', name: 'Apology', at: 0 },
-  congrats: { icon: '🎉', name: 'Congrats', at: 6 }, sympathy: { icon: '💐', name: 'Get well', at: 12 }, greeting: { icon: '🎊', name: 'Holiday', at: 18 },
-  farewell: { icon: '👋', name: 'Farewell', at: 24 }, formal: { icon: '🎩', name: 'Formal → Return', at: 30 },
+  thank: { icon: '🙏', name: 'Thank-you', id: 'ucapan terima kasih', at: 0 }, invite: { icon: '💌', name: 'Invitation', id: 'undangan', at: 0 }, apology: { icon: '😔', name: 'Apology', id: 'permintaan maaf', at: 0 },
+  congrats: { icon: '🎉', name: 'Congrats', id: 'ucapan selamat', at: 6 }, sympathy: { icon: '💐', name: 'Sympathy', id: 'simpati (sakit / musibah)', at: 12 }, greeting: { icon: '🎊', name: 'Holiday', id: 'ucapan hari raya', at: 18 },
+  farewell: { icon: '👋', name: 'Farewell', id: 'perpisahan', at: 24 }, formal: { icon: '🎩', name: 'Formal → Return', id: 'resmi (formal), bukan surat pribadi', at: 30 },
 };
 const RUSH_CARDS = [
   ['Thanks a million for the batik shirt, Grandma! It fits perfectly.', 'thank'], ['Thank you for helping me move my desk last Sunday!', 'thank'],
@@ -354,6 +280,30 @@ const RUSH_CARDS = [
   ['Dear Sir or Madam, I am writing to apply for the position of cashier.', 'formal'], ['To whom it may concern: please find attached my complaint.', 'formal'],
   ['Dear Sir, I wish to request a refund for the broken kettle. Yours faithfully.', 'formal'], ['Please be informed that the office will be closed on Monday.', 'formal'],
   ['Dear Madam, I hereby confirm my booking. Yours sincerely, B. Santoso.', 'formal'], ['Kindly send the invoice to our finance department.', 'formal'],
+  ["Thank you for watching my cat while we were in Bogor!", 'thank'],
+  ["Thanks a lot for the notes. I understand the lesson now!", 'thank'],
+  ["The scarf you knitted is so warm. Thank you, Aunt Rina!", 'thank'],
+  ["We're going camping next weekend. Would you like to come with us?", 'invite'],
+  ["Do you want to watch a film at my place on Friday night?", 'invite'],
+  ["Please come to our farewell concert on 12 June. Let me know by Monday!", 'invite'],
+  ["I feel terrible about last night. Sorry I shouted at you.", 'apology'],
+  ["Sorry I'm late with your book. Can I make it up to you with ice cream?", 'apology'],
+  ["Please forgive me for telling Dodi your secret.", 'apology'],
+  ["Wow, first place in the chess cup! Well done, champ!", 'congrats'],
+  ["Congratulations on your new job! We're all so proud of you.", 'congrats'],
+  ["You passed the exam! I knew you could do it. Congrats!", 'congrats'],
+  ["I'm sorry to hear that your grandfather passed away. We're thinking of you.", 'sympathy'],
+  ["I heard you broke your arm. I hope you feel better soon!", 'sympathy'],
+  ["Stay strong. Tell me if there's anything I can do to help.", 'sympathy'],
+  ["Happy New Year! May all your dreams come true.", 'greeting'],
+  ["Happy Eid to your whole family! See you at Grandma's house.", 'greeting'],
+  ["Merry Christmas! We hope you have a peaceful day.", 'greeting'],
+  ["We're moving to Medan tomorrow. Let's keep in touch!", 'farewell'],
+  ["Goodbye for now! Have a safe flight to Japan.", 'farewell'],
+  ["Saying goodbye is hard. I'll miss our walks to school.", 'farewell'],
+  ["Dear Sir or Madam, I would like to enquire about your English course.", 'formal'],
+  ["We regret to inform you that your order has been delayed.", 'formal'],
+  ["Dear Mr Hartono, please find attached the report for March. Yours sincerely.", 'formal'],
 ];
 
 /* ---------- glossary ---------- */

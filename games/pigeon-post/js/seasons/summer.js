@@ -19,7 +19,7 @@ DAYS.push({
       clue: 'Kiki meminta penerima membawa speaker menyala buatannya sendiri untuk lomba sains (science fair) → Tomo si katak penemu di Lily Pad Lab.',
       letter: {
         form: 'card', from: 'Kiki', smudge: true,
-        sumId: 'Kartu undangan pesta ulang tahun ke-17 Kiki: Sabtu 11 Juli, jam 4–8 sore di Carrot Cottage, tema ungu, balas sebelum Rabu.',
+        sumId: 'Kartu undangan pesta ulang tahun ke-17 Kiki: Sabtu 11 Juli, jam 4–8 sore di Carrot Cottage, tema ungu, balas paling lambat Rabu.',
         parts: [
           { p: 'greeting', t: 'Hi %%,' },
           { p: 'opening', t: "Guess what? I'm turning 17 next week!" },
@@ -40,9 +40,9 @@ DAYS.push({
           { t: 'A carrot costume', why: 'Wortel hanya ada di nama rumah dan kue Kiki.' },
           { t: 'Something white', why: 'Temanya ungu (purple).' }] },
         { q: 'What does "Can you let me know by Wednesday?" mean?', qId: 'Apa arti "Can you let me know by Wednesday?"', opts: [
-          { t: 'Kiki wants a reply before Wednesday.', ok: true, why: 'Let me know by… = beri tahu aku paling lambat… (RSVP).' },
+          { t: 'Kiki needs a reply no later than Wednesday.', ok: true, why: '"Let me know by Wednesday" = beri tahu aku paling lambat hari Rabu (RSVP).' },
           { t: 'The party is on Wednesday.', why: 'Pestanya hari Sabtu; Rabu adalah batas waktu membalas.' },
-          { t: 'Kiki will phone everyone on Wednesday.', why: 'Kiki meminta tamu yang memberi kabar, bukan menelepon.' }] },
+          { t: 'Kiki will phone all her guests on Wednesday.', why: 'Kiki meminta tamu yang memberi kabar, bukan menelepon.' }] },
       ],
     },
     {
@@ -79,18 +79,18 @@ DAYS.push({
         { q: "Why can't Bo go to the party?", qId: 'Mengapa Bo tidak bisa datang?', opts: [
           { t: 'He has to make a big wedding cake.', ok: true, why: '"I have a huge wedding cake order that day."' },
           { t: "He's ill.", why: 'Bo tidak menyebut sakit.' },
-          { t: "He doesn't like parties.", why: 'Bo justru tidak ingin Kiki sedih — ia ingin datang tapi sibuk.' }] },
+          { t: "He doesn't like birthday parties at all.", why: 'Bo justru tidak ingin Kiki sedih — ia ingin datang tapi sibuk.' }] },
         { q: 'Which reply should Bo send?', qId: 'Balasan mana yang sebaiknya Bo kirim?', skill: 'language', notes: true, opts: [
-          { t: "Hi Kiki,\nThanks so much for inviting me! I'm afraid I can't come because I'm making a wedding cake that day. The carrot cake is my gift to you. Happy birthday and have a great party!\nCheers,\nBo", ok: true, why: 'Menolak dengan sopan: terima kasih + alasan + ucapan selamat.' },
+          { t: "Hi Kiki,\nThanks for inviting me! I'm afraid I can't come because I have a wedding cake order. The carrot cake is my gift. Happy birthday!\nCheers,\nBo", ok: true, why: 'Menolak dengan sopan: terima kasih + alasan + ucapan selamat.' },
           { t: "Kiki,\nNo. I'm busy on Saturday.\nBo", why: 'Terlalu singkat dan kurang sopan: tanpa terima kasih, tanpa ucapan selamat. Menolak undangan harus tetap ramah.' },
-          { t: "Hi Kiki,\nThanks for inviting me! I'd love to come. See you on Saturday!\nCheers,\nBo", why: 'Ini menerima undangan, padahal Bo tidak bisa datang.' }] },
+          { t: "Hi Kiki,\nThanks so much for inviting me! I'd love to come to your party. I'll bring the carrot cake and help with the decorations. See you on Saturday!\nCheers,\nBo", why: 'Ini menerima undangan, padahal Bo tidak bisa datang.' }] },
       ],
     },
     {
       type: 'write', purpose: 'accept', form: 'card', to: 'kiki', name: 'Kiki',
       task: "You got Kiki's invitation too! Write a reply to ACCEPT it: thank her, say you will come, mention a detail (the theme, the date or the food) and offer to help.",
       taskId: 'Kamu juga diundang Kiki! Tulis balasan untuk MENERIMA undangan: berterima kasih, bilang kamu akan datang, sebut satu detail (tema, tanggal, makanan), dan tawarkan bantuan.',
-      keywords: ['party', 'birthday', 'saturday', 'seventeen', '17', 'cake', 'purple', 'karaoke', 'bakso'],
+      keywords: ['party', 'birthday', 'saturday', 'seventeen', '17', 'cake', 'purple', 'karaoke', 'bakso', 'invitation', 'card', 'food', 'snack', 'balloon', 'pudding', 'game', 'theme', 'decoration'],
       min: 30, max: 110,
       model: "Hi Kiki,\nThanks a lot for inviting me to your sweet seventeen party! Of course I'll be there on Saturday. I've got a purple shirt, so I'm ready for the theme. Do you need any help with the karaoke corner?\nCan't wait to see you!\nLove,\nAyu",
     },
@@ -120,7 +120,7 @@ DAYS.push({
         parts: [
           { p: 'greeting', t: '{To whom it may concern,}', fix: { why: '"To whom it may concern" dipakai untuk surat resmi kepada pihak yang tidak dikenal — bukan untuk nenek sendiri.', opts: [
             { t: 'Dear Grandma,', ok: true, why: 'Sapaan hangat untuk keluarga.' },
-            { t: 'Dear Madam,', why: 'Masih formal; nenek dipanggil dengan sapaan keluarga.' },
+            { t: 'Dear Respected Madam,', why: 'Masih formal; nenek dipanggil dengan sapaan keluarga.' },
             { t: 'Hey you,', why: 'Terlalu kasar dan tidak menyebut siapa — tidak sopan untuk nenek.' }] } },
           { p: 'opening', t: 'How are you? I hope your knee is feeling better.' },
           { p: 'body', t: 'Thank you so much for the [[microscope]] you sent for my birthday! Yesterday I {look} at a drop of pond water and saw tiny creatures swimming around. It was amazing!', fix: { why: '"Yesterday" menunjukkan masa lampau → Simple Past.', opts: [
@@ -130,7 +130,7 @@ DAYS.push({
           { p: 'body', t: '{I would like to express my sincere gratitude for your generosity.}', fix: { why: 'Kalimat ini terlalu formal dan kaku untuk nenek.', opts: [
             { t: "You're the best grandma in the world!", ok: true, why: 'Ungkapan terima kasih yang hangat, akrab, dan pakai kontraksi.' },
             { t: 'Your generosity is hereby acknowledged.', why: 'Lebih formal lagi (hereby acknowledged) — seperti surat kantor.' },
-            { t: 'Please send more presents next year.', why: 'Tidak sopan meminta hadiah lagi.' }] } },
+            { t: 'Please send me more presents next year.', why: 'Tidak sopan meminta hadiah lagi.' }] } },
           { p: 'closing', t: "I'll show you my pond-water photos when you visit in August." },
           { p: 'close', t: '{Yours sincerely,}', fix: { why: '"Yours sincerely" adalah penutup surat resmi.', opts: [
             { t: 'Lots of love,', ok: true, why: 'Penutup hangat untuk keluarga.' },
@@ -159,8 +159,8 @@ DAYS.push({
       },
       qs: [
         { q: 'Why is Nadia thanking the receiver?', qId: 'Mengapa Nadia berterima kasih?', opts: [
-          { t: 'She made and delivered a bouquet for Nadia\'s mum.', ok: true, why: '"you made a beautiful bouquet in just one hour… rode your scooter… to bring it".' },
-          { t: 'She gave Nadia a birthday present.', why: 'Acaranya pesta pensiun ibunya, bukan ulang tahun Nadia.' },
+          { t: 'She made a bouquet and delivered it in a storm.', ok: true, why: '"you made a beautiful bouquet in just one hour… rode your scooter… to bring it".' },
+          { t: 'She gave Nadia a lovely present for her birthday.', why: 'Acaranya pesta pensiun ibunya, bukan ulang tahun Nadia.' },
           { t: 'She taught Nadia how to make sambal.', why: 'Sambal itu justru akan diberikan Nadia sebagai tanda terima kasih.' }] },
         { q: 'In "You even rode your scooter through the storm", "rode" is the past form of…', qId: '"rode" adalah bentuk lampau (V2) dari…', skill: 'language', opts: [
           { t: 'ride', ok: true, why: 'ride – rode – ridden (irregular verb).' },
@@ -202,7 +202,7 @@ DAYS.push({
       type: 'write', purpose: 'thank', form: 'email', name: ['Grandma', 'Granny', 'Nenek', 'Oma', 'Grandmother'], toName: 'your grandma',
       task: 'Your grandma sent you a birthday present. Write a thank-you email: say WHAT the present is, WHY you like it and HOW you will use it.',
       taskId: 'Nenekmu mengirim hadiah ulang tahun. Tulis email terima kasih: sebutkan APA hadiahnya, MENGAPA kamu suka, dan BAGAIMANA kamu akan memakainya.',
-      keywords: ['present', 'gift', 'birthday'],
+      keywords: ['present', 'gift', 'birthday', 'you sent', 'you gave', 'you bought', 'shirt', 'shoe', 'bag', 'book', 'watch', 'bicycle', 'bike', 'dress', 'jacket', 'hat', 'thank you for the', 'thanks for the', 'thank you so much for the', 'thanks a lot for the'],
       min: 35, max: 130,
       model: "Dear Grandma,\nHow are you? I hope you're enjoying the rainy season in Bandung.\nThank you so much for the batik shirt you sent me for my birthday! The colours are beautiful and it fits perfectly. I'm going to wear it to my cousin's wedding next week.\nI miss you! Can't wait to visit you in the holidays.\nLots of love,\nRizky",
     },
@@ -237,7 +237,7 @@ DAYS.push({
         { q: "You can't go because it's your cousin's wedding. Which reply is best?", qId: 'Kamu tidak bisa datang karena pernikahan sepupumu. Balasan mana yang terbaik?', skill: 'language', notes: true, opts: [
           { t: "Hi Mimi,\nThanks for the invite! I'm afraid I can't come on Sunday because it's my cousin's wedding. I hope the clean-up goes well. Save me a coconut!\nTake care,\n{me}", ok: true, why: 'Berterima kasih + menolak dengan sopan + alasan + harapan baik.' },
           { t: "Hi Mimi,\nThanks for the invite! I'm afraid I can't come. Sorry!\nTake care,\n{me}", part: true, why: 'Sopan, tapi tanpa alasan. Saat menolak undangan, sebutkan alasan singkat.' },
-          { t: "Hi Mimi,\nCount me in! I'll bring a hat and a bottle. See you at seven!\nTake care,\n{me}", why: 'Ini menerima undangan, padahal kamu tidak bisa datang.' }] },
+          { t: "Hi Mimi,\nThanks for the invite! Count me in! I'll bring a hat, a reusable bottle and some snacks. I can't wait for the picnic. See you at seven!\nTake care,\n{me}", why: 'Ini menerima undangan, padahal kamu tidak bisa datang.' }] },
       ],
     },
     {
@@ -294,9 +294,9 @@ DAYS.push({
       qs: [{
         q: 'Why was Rara "really worried"?', qId: 'Mengapa Rara sangat khawatir?',
         opts: [
-          { t: 'She had forty wedding bouquets to deliver and her scooter was broken.', ok: true, why: 'Skuternya rusak padahal ada 40 buket pernikahan yang harus diantar.' },
-          { t: "She forgot Pip's mum's birthday.", why: 'Ulang tahun ibu Pip baru minggu depan.' },
-          { t: 'Pip was too tired to help.', why: '"Hope you\'re not too tired" hanya basa-basi pembuka.' }],
+          { t: 'Her scooter broke before a big flower delivery.', ok: true, why: 'Skuternya rusak padahal ada 40 buket pernikahan yang harus diantar.' },
+          { t: "She forgot to buy a present for Pip's mum's birthday.", why: 'Ulang tahun ibu Pip baru minggu depan.' },
+          { t: 'Pip was too tired to help her with the flower delivery.', why: '"Hope you\'re not too tired" hanya basa-basi pembuka.' }],
       }],
     },
     {

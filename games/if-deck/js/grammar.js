@@ -46,24 +46,106 @@ const MODAL_W = new Set(['will', 'can', 'may', 'must', 'shall']);
 const MODAL_D = new Set(['would', 'could', 'might']);
 const NOT_BASE_ING = new Set(['bring', 'sing', 'ring', 'swing', 'sting', 'cling', 'fling', 'string', 'spring', 'king', 'thing']);
 
-const NOUNISH = new Set(['fun', 'time', 'money', 'breakfast', 'lunch', 'dinner', 'homework', 'enough', 'more', 'less', 'fewer', 'lots', 'plenty', 'nothing',
-  'everything', 'something', 'anything', 'many', 'much', 'any', 'no', 'some', 'to', 'two', 'three', 'free', 'extra', 'better', 'great', 'peace', 'power', 'food', 'courage', 'friends']);
-/* index of the verb after a subject that starts at index s (pronoun, "the + noun", or one noun) */
-function verbAfterSubject(W, s) {
-  let k = s;
-  if (DET.has(W[k])) { k += 2; if (W[k] && !looksBase(W[k]) && !isPastV(W[k]) && !/s$/.test(W[k]) && W[k + 1]) k++; } else k += 1;
-  while (W[k] && ADV.has(W[k])) k++;
-  return k;
+const NOUNISH = new Set(('fun time money breakfast lunch dinner homework enough more less fewer lots plenty nothing everything something anything many much any no some to two three free '
+  + 'extra better great peace power food courage friends work plan plans dream dreams help rest hope practice access love trouble need water sleep talent faith fear class exam exams test tests').split(' '));
+/* common regular verbs (base form): used to tell "had study" / "she go" / "will happy" apart from correct forms */
+const REGV = new Set(('accept achieve act add admire admit advise agree allow annoy answer apologise apologize appear apply appreciate argue arrive ask attend avoid bake beg behave believe belong boil book borrow brush burn bury call camp cancel care carry '
+  + 'celebrate change charge chase chat check choke clap clean climb close collect compete complain complete concentrate confess connect contact continue contribute cook copy correct cough count cover crash create cry cycle dance decide decorate '
+  + 'delay delete deliver depend deserve destroy develop die disagree disappear disappoint discover discuss dislike donate download drag dream dress drop dry earn encourage end enjoy enter escape exercise expand explain explore express fail faint fill '
+  + 'finish fix float follow forgive freeze fry gain graduate greet guess handle happen hate heat help hope hug hurry hunt ignore imagine improve include increase inform install invent invite join joke jump kick kill kiss knock laugh learn lie like '
+  + 'listen live lock look love manage march marry melt mention mess miss mix move need notice obey offer open order organise organize own pack paint park participate pass perform phone pick plan plant play please post practise practice pray '
+  + 'prefer prepare press print promise protect provide pull punish push rain raise reach realise realize receive recommend record recycle reduce refuse regret relax remember remind remove rent repair repeat replace reply report rescue respect rest '
+  + 'return review ruin rush save score scream search seem share shop shout sign skip slip smell smile snow solve sound sprint stay stop stream struggle study submit succeed suffer suggest support surprise switch talk taste thank tidy tie touch train '
+  + 'translate travel treat trust try turn type upload use visit vote wait walk want warn wash waste watch water weigh win wipe wish wonder work worry').split(' '));
+/* words that are nouns as often as verbs: only a verb straight after a pronoun or a plural noun */
+const NOUNV = new Set(('phone water plant plants play work rain snow help test train park cook travel sleep drink drinks need plan dream book ride order call text score heat light show watch match change end start fall look talk walk run post charge cost care '
+  + 'record report review shop stream surprise taste touch type use visit vote wish rest exercise dance hope love like dress kick kiss laugh lie march order pack paint pick print promise return share sign smell smile sound step stop support switch trust '
+  + 'turn wait wash waste own open close clean dry free set cut hit put bet cry fish catch throw win lead fight break hurt bite blow deal hold practice study exam works plays shows rains').split(' '));
+const ADJ = new Set(('happy sad rich poor late tired hungry thirsty angry sick ill famous proud healthy smart clever strong weak sleepy bored busy lazy brave shy confused afraid scared sorry ready able absent lucky unhappy tall short beautiful handsome '
+  + 'successful careful careless diligent excited worried disappointed bad good safe popular nervous dizzy fat thin hot cold wet lonely calm honest jealous surprised embarrassed stressed active invisible okay ok').split(' '));
+const AUXF = new Set(['am', 'is', 'are', 'was', 'were', 'do', 'does', 'did', 'has', 'have', 'had', 'can', 'could', 'may', 'might', 'must', 'shall', 'should', 'will', 'would']);
+const LEAD = new Set(['then', 'so', 'and', 'but', 'maybe', 'perhaps', 'probably', 'definitely', 'surely', 'of', 'course', 'honestly', 'because', 'well', 'actually', 'personally', 'today', 'tomorrow', 'yesterday', 'now', 'tonight', 'sometimes', 'usually', 'also', 'for', 'example', 'however', 'therefore', 'luckily', 'sadly']);
+const PLURAL = new Set(['people', 'children', 'men', 'women', 'police', 'mice', 'feet', 'teeth', 'fish', 'both', 'many', 'some', 'all', 'most', 'others', 'anyone', 'team', 'family', 'class', 'data', 'staff']);
+const isBaseV = (w) => (BASE.has(w) || REGV.has(w)) && w !== 'be';
+/* 3rd person form (goes, studies, watches) → its base verb, or '' */
+function stem3(w) {
+  if (w === 'has') return 'have'; if (!/s$/.test(w) || /ss$/.test(w)) return '';
+  const c = [w.slice(0, -1)]; if (/es$/.test(w)) c.push(w.slice(0, -2)); if (/ies$/.test(w)) c.push(w.slice(0, -3) + 'y');
+  return c.find(isBaseV) || '';
 }
+/* first finite verb of a clause: { i, k } with k = aux · past · pp · amb · pres · pres3 · adj, or null */
+function finite(W, s = 0) {
+  while (LEAD.has(W[s])) s++;
+  for (let i = s; i < W.length; i++) {
+    const w = W[i];
+    if (AUXF.has(w)) return { i, k: 'aux', w };
+    if (i === s || ADV.has(w)) continue;
+    let p = i - 1; while (p > s && ADV.has(W[p])) p--;
+    const prev = W[p], pron = PRON.has(prev);
+    if (pron && ADJ.has(w)) return { i, k: 'adj', w };
+    if (DET.has(prev)) { if (!(pron && isBaseV(w))) continue; }
+    const pluralish = pron || (/[^s]s$/.test(prev) && !/(us|is)$/.test(prev)) || SUBJ_START.has(prev) && !DET.has(prev);
+    if (PAST.has(w) && BASE.has(w)) { if (NOUNV.has(w) && !pluralish) continue; return { i, k: 'amb', w }; }
+    if ((PAST.has(w) || isRegEd(w)) && !LINK.has(prev)) return { i, k: 'past', w };
+    if (ppOnly(w) && pron) return { i, k: 'pp', w };
+    if (w === 'like' && !pron && !PLURAL.has(prev)) continue;
+    if (isBaseV(w) && (!NOUNV.has(w) || pluralish)) return { i, k: 'pres', w };
+    if (stem3(w) && (!NOUNV.has(w) || pluralish) && !(NOUNV.has(stem3(w)) && DET.has(W[p - 1]) && W[i + 1] && (AUXF.has(W[i + 1]) || isPastV(W[i + 1]) || stem3(W[i + 1]) || isBaseV(W[i + 1])))) return { i, k: 'pres3', w };
+  }
+  return null;
+}
+/* subject–verb agreement in the present: "she go", "they has", "my mother don't" */
+function agreeBad(W, f, s = 0) {
+  if (!f) return false;
+  while (LEAD.has(W[s])) s++;
+  let p = f.i - 1; while (p > s && ADV.has(W[p])) p--;
+  if (p < s) return false;
+  const subj = W[p], w = f.w;
+  const baseForm = f.k === 'pres' || ['have', 'do', 'are', 'am'].includes(w), sForm = f.k === 'pres3' || ['has', 'does', 'is'].includes(w);
+  if (!baseForm && !sForm) return false;
+  if (p > s && PRON.has(subj)) return false; // "my sister and I"
+  if (PRON.has(subj)) {
+    if (['he', 'she', 'it'].includes(subj)) return baseForm;
+    if (w === 'am') return subj !== 'i';
+    if (w === 'are') return subj === 'i';
+    return sForm;
+  }
+  if (['everyone', 'everybody', 'nobody', 'someone', 'somebody', 'anyone', 'water'].includes(subj) && p === s) return baseForm;
+  if (PLURAL.has(subj)) return false;
+  const plural = /[^su]s$/.test(subj) && !/(ss|us|is|news|maths)$/.test(subj);
+  // one noun, or determiner + one noun
+  if (p === s || (p === s + 1 && DET.has(W[s]) && !['some', 'these', 'those', 'no'].includes(W[s]))) {
+    if (plural) return sForm && p === s + 1;
+    return baseForm && (w === 'have' || w === 'do' || w === 'are' || !NOUNV.has(w));
+  }
+  return false;
+}
+/* a verb after "had" / "would have" that should have been V3 */
+const wantsPP = (w) => !!w && !isPP(w) && !NOUNISH.has(w) && !DET.has(w) && !PRON.has(w) && (pastOnly(w) || isBaseV(w) || !!stem3(w));
 /* a word right after a modal should be the base form (V1) */
 function looksBase(w) {
   if (!w) return false;
   if (BASE.has(w)) return true;
-  if (pastOnly(w) || ppOnly(w) || isRegEd(w)) return false;
+  if (PAST.has(w) || PP.has(w) || isRegEd(w) || AUXF.has(w) || w === 'to') return false;
   if (/ing$/.test(w) && w.length > 4 && !NOT_BASE_ING.has(w)) return false;
   if (/[^su]s$/.test(w) && !/(ss|us|is)$/.test(w)) return false;
-  if (w === 'has' || w === 'does' || w === 'goes') return false;
   return true;
+}
+/* index of the verb after a subject that starts at index s (inversion, questions) */
+function verbAfterSubject(W, s) {
+  let k = s;
+  if (DET.has(W[k])) { k += 2; while (W[k] && W[k + 1] && k < s + 4 && !isBaseV(W[k]) && !isPP(W[k]) && !isPastV(W[k]) && !ADJ.has(W[k]) && W[k] !== 'to' && W[k] !== 'been' && !/s$/.test(W[k])) k++; } else k += 1;
+  while (W[k] && ADV.has(W[k])) k++;
+  return k;
+}
+/* flags shared by both clauses for the word(s) after an auxiliary */
+const BE_V1 = new Set(('go eat study come buy agree want need know have get learn sleep win pass help play join visit travel bring make take give see write do try happen cry fail arrive become feel think say tell').split(' '));
+function auxFlags(W, i, flags) {
+  const w = W[i]; let j = i + 1; while (W[j] && ADV.has(W[j])) j++;
+  const n = W[j];
+  if (['do', 'does', 'did'].includes(w) && n && W[j - 1] === 'not' && !looksBase(n)) flags.push('baseAfterDid');
+  if (['am', 'is', 'are', 'was', 'were'].includes(w) && n && (BE_V1.has(n) || ((n === 'rain' || n === 'snow') && W[i - 1] === 'it'))) flags.push('beV1');
+  return j;
 }
 
 /* ---------- tokenising ---------- */
@@ -91,6 +173,7 @@ function expandWords(list) { // list: [{w (lower), o}]
     else if (/'re$/.test(w)) push(w.slice(0, -3), 'are');
     else if (/'m$/.test(w)) push(w.slice(0, -2), 'am');
     else if (/'s$/.test(w)) { const st = w.slice(0, -2); if (['he', 'she', 'it', 'that', 'there', 'what', 'who', 'here'].includes(st)) push(st, 'is'); else push(st); }
+    else if (/s'$/.test(w)) push(w.slice(0, -1));
     else if (/'$/.test(w)) push(w.slice(0, -1));
     else push(w);
   });
@@ -119,81 +202,92 @@ function ifForm(ws, inv) {
     if (aux === 'had') {
       const v = [0];
       if (W[k] && (isPP(W[k]) || W[k] === 'been')) v.push(k);
-      else if (W[k] && (pastOnly(W[k]) || BASE.has(W[k]))) { v.push(k); flags.push('ppAfterHad'); }
+      else if (W[k] && (pastOnly(W[k]) || isBaseV(W[k]) || stem3(W[k]))) { v.push(k); flags.push('ppAfterHad'); }
       return { form: 'pp', flags, vp: v };
     }
   }
+  const f = finite(W);
   // will / would inside the if-clause
-  const mi = W.findIndex((w) => w === 'will' || w === 'would');
-  if (mi >= 0) { flags.push('modalInIf'); vp.push(mi); if (W[mi + 1]) vp.push(mi + 1); }
-  // had + V3
-  const hi = W.indexOf('had');
-  if (hi >= 0) {
-    let j = hi + 1; while (W[j] && ADV.has(W[j])) j++;
-    const w = W[j];
-    if (w && (isPP(w) || w === 'been')) return { form: 'pp', flags, vp: vp.concat([hi, j]) };
-    if (w && (pastOnly(w) || (BASE.has(w) && !PP.has(w)))) { flags.push('ppAfterHad'); return { form: 'pp', flags, vp: vp.concat([hi, j]) }; }
-    return { form: 'past', flags, vp: vp.concat([hi]) };
-  }
+  const mi = f && (f.w === 'will' || f.w === 'would') ? f.i : -1;
   if (mi >= 0) {
+    flags.push('modalInIf'); vp.push(mi); let j = mi + 1; while (W[j] && ADV.has(W[j])) j++; if (W[j]) vp.push(j);
+    if (W[j] === 'have' && W[j + 1] && isPP(W[j + 1])) return { form: 'pp', flags, vp: vp.concat([j + 1]) };
     // "If it will rain" → the student meant a present-time condition; "If I would be" → past
     return { form: W[mi] === 'would' ? 'past' : 'pres', flags, vp };
   }
-  const wr = W.indexOf('were'); if (wr >= 0) return { form: 'past', flags, vp: [wr] };
-  const wa = W.indexOf('was'); if (wa >= 0) { flags.push('was'); return { form: 'past', flags, vp: [wa] }; }
-  const di = W.findIndex((w) => w === 'did' || w === 'could');
-  if (di >= 0) { const v = [di]; let j = di + 1; while (W[j] && ADV.has(W[j])) j++; if (W[j]) v.push(j); return { form: 'past', flags, vp: v }; }
-  const pm = W.findIndex((w) => ['am', 'is', 'are', 'do', 'does', 'has', 'have', 'can'].includes(w));
-  if (pm >= 0) { const v = [pm]; if ((W[pm] === 'do' || W[pm] === 'does' || W[pm] === 'can') && W[pm + 1] === 'not' && W[pm + 2]) v.push(pm + 1, pm + 2); else if (['do', 'does', 'can'].includes(W[pm]) && W[pm + 1]) v.push(pm + 1); return { form: 'pres', flags, vp: v }; }
-  let amb = -1;
-  for (let i = 1; i < W.length; i++) {
-    const w = W[i], prev = W[i - 1];
-    if (PAST.has(w) && !BASE.has(w)) { if (!(PP.has(w) && LINK.has(prev))) return { form: 'past', flags, vp: [i] }; }
-    else if (isRegEd(w) && !LINK.has(prev) && !DET.has(prev)) return { form: 'past', flags, vp: [i] };
-    else if (PAST.has(w) && BASE.has(w) && amb < 0 && (PRON.has(prev) || i <= 3)) amb = i;
+  if (!f) return { form: 'pres', flags, vp: [] };
+  const i = f.i, w = f.w;
+  if (f.k === 'aux') {
+    const j = auxFlags(W, i, flags), n = W[j];
+    if (w === 'had') {
+      if (n && (isPP(n) || n === 'been')) return { form: 'pp', flags, vp: [i, j] };
+      if (wantsPP(n)) { flags.push('ppAfterHad'); return { form: 'pp', flags, vp: [i, j] }; }
+      return { form: 'past', flags, vp: [i] };
+    }
+    if (w === 'were') return { form: 'past', flags, vp: [i] };
+    if (w === 'was') { flags.push('was'); return { form: 'past', flags, vp: [i] }; }
+    if (['did', 'could', 'might'].includes(w)) return { form: 'past', flags, vp: n ? [i, j] : [i] };
+    if (agreeBad(W, f)) flags.push('agree');
+    const v = [i]; if (['do', 'does', 'can', 'may', 'must', 'should'].includes(w)) for (let k = i + 1; k <= j && W[k]; k++) v.push(k);
+    return { form: 'pres', flags, vp: v };
   }
-  // present: highlight the verb after the subject
-  if (amb >= 0) return { form: 'amb', flags, vp: [amb] };
-  const v = verbAfterSubject(W, 0);
-  return { form: 'pres', flags, vp: W[v] ? [v] : [] };
+  if (f.k === 'adj') { flags.push('missBe'); return { form: 'amb', flags, vp: [i] }; }
+  if (f.k === 'pp') { flags.push('ppAlone'); return { form: 'past', flags, vp: [i] }; }
+  if (f.k === 'past') return { form: 'past', flags, vp: [i] };
+  if (f.k === 'amb') return { form: 'amb', flags, vp: [i], agree: agreeBad(W, { i, w, k: 'pres' }) };
+  if (agreeBad(W, f)) flags.push('agree');
+  return { form: 'pres', flags, vp: [i] };
 }
 
 function resForm(ws) {
   const W = ws.map((x) => x.w), flags = [];
   const skip = (j) => { while (W[j] && ADV.has(W[j])) j++; return j; };
-  const m = W.findIndex((w) => MODAL_D.has(w));
-  if (m >= 0) {
-    const j = skip(m + 1);
-    if (W[j] === 'have') {
-      const k = skip(j + 1);
-      if (W[k] && (isPP(W[k]) || W[k] === 'been')) return { form: 'wh', flags, vp: [m, j, k] };
-      // "would have more time" (have = main verb) vs "would have join" (wrong V1 after would have)
-      if (!W[k] || NOUNISH.has(W[k]) || DET.has(W[k]) || PRON.has(W[k]) || /^\d/.test(W[k]) || (/[^s]s$/.test(W[k]) && !BASE.has(W[k]))) return { form: 'would', flags, vp: [m, j] };
-      flags.push('ppAfterWouldHave'); return { form: 'wh', flags, vp: [m, j, k] };
-    }
-    if (W[j] && !looksBase(W[j])) flags.push('baseAfterModal');
-    return { form: 'would', flags, vp: W[j] ? [m, j] : [m] };
-  }
-  let w = W.findIndex((x) => MODAL_W.has(x));
-  const gi = W.findIndex((x, i) => x === 'going' && W[i + 1] === 'to');
-  if (w < 0 && gi >= 0) return { form: 'will', flags, vp: [gi, gi + 1] };
-  if (w >= 0) {
-    const j = skip(w + 1);
-    if (W[w] === 'will' && W[j] === 'have' && W[skip(j + 1)] && isPP(W[skip(j + 1)])) { flags.push('willHave'); return { form: 'will', flags, vp: [w, j, skip(j + 1)] }; }
-    if (W[j] && !looksBase(W[j])) flags.push('baseAfterModal');
-    return { form: 'will', flags, vp: W[j] ? [w, j] : [w] };
-  }
+  let s = 0; while (LEAD.has(W[s]) || (s === 0 && ADV.has(W[s]) && W[s] !== 'never')) s++;
   // imperative (no subject): "call me", "please contact…", "don't worry"
-  if (W[0] === 'please' || (W[0] === 'do' && W[1] === 'not') || (IMP.has(W[0]) && !PRON.has(W[0]) && !DET.has(W[0]))) {
-    const v = W[0] === 'please' ? 1 : W[0] === 'do' ? 2 : 0;
+  const w0 = W[s], w1 = W[s + 1];
+  if (w0 === 'please' || (w0 === 'do' && w1 === 'not') || (w0 === 'never' && isBaseV(w1)) || (!PRON.has(w0) && !DET.has(w0) && (IMP.has(w0) || (isBaseV(w0) && (!NOUNV.has(w0) || DET.has(w1) || ['me', 'him', 'them', 'us', 'it', 'to', 'up', 'off', 'for'].includes(w1))))
+    && !AUXF.has(w1) && !(stem3(w1) && !NOUNV.has(w1)))) {
+    const v = w0 === 'please' || w0 === 'never' ? s + 1 : w0 === 'do' && w1 === 'not' ? s + 2 : s;
     return { form: 'imp', flags, vp: [v] };
   }
-  const hi = W.indexOf('had');
-  if (hi >= 0 && W[skip(hi + 1)] && isPP(W[skip(hi + 1)])) return { form: 'pperf', flags, vp: [hi, skip(hi + 1)] };
-  const pi = W.findIndex((x, i) => x === 'was' || x === 'were' || x === 'did' || (pastOnly(x) && i > 0) || (isRegEd(x) && i > 0 && (PRON.has(W[i - 1]) || DET.has(W[i - 2] || '')) && !LINK.has(W[i - 1])));
-  if (pi >= 0) return { form: 'past', flags, vp: [pi] };
-  const v = verbAfterSubject(W, 0);
-  return { form: 'pres', flags, vp: W[v] ? [v] : [] };
+  const gi = W.findIndex((x, i) => x === 'going' && W[i + 1] === 'to');
+  const m = W.findIndex((w) => MODAL_D.has(w) || MODAL_W.has(w) || w === 'should');
+  if (gi >= 0 && (m < 0 || gi < m)) return { form: 'will', modal: 'will', flags, vp: [gi, gi + 1] };
+  const f0 = finite(W, s);
+  if (m >= 0 && (!f0 || f0.i >= m)) {
+    const w = W[m], D = MODAL_D.has(w);
+    let j = skip(m + 1);
+    if (PRON.has(W[j]) && isBaseV(W[skip(j + 1)] || '') || (PRON.has(W[j]) && W[skip(j + 1)] === 'be')) j = skip(j + 1); // question: would you do
+    else if (DET.has(W[j]) && W[j + 2] && looksBase(W[j + 2])) j = skip(j + 2);
+    const n = W[j];
+    if (n === 'have') {
+      const k = skip(j + 1);
+      if (W[k] && (isPP(W[k]) || W[k] === 'been')) {
+        if (w === 'will' || w === 'shall') { flags.push('willHave'); return { form: 'will', modal: w, flags, vp: [m, j, k] }; }
+        if (D || w === 'should') return { form: 'wh', modal: w, flags, vp: [m, j, k] };
+      }
+      // "would have more time" (have = main verb) vs "would have join" (V3 needed after would have)
+      if (D && wantsPP(W[k])) { flags.push('ppAfterWouldHave'); return { form: 'wh', modal: w, flags, vp: [m, j, k] }; }
+      return { form: D ? 'would' : 'will', modal: w, flags, vp: [m, j] };
+    }
+    if (ADJ.has(n)) flags.push('missBe');
+    else if (n && !looksBase(n)) flags.push('baseAfterModal');
+    else if (n === 'be') { const k = skip(j + 1); if (BE_V1.has(W[k]) || W[k] === 'rain') flags.push('beV1'); }
+    return { form: D ? 'would' : 'will', modal: w, flags, vp: n ? [m, j] : [m] };
+  }
+  if (!f0) return { form: 'pres', flags, vp: [] };
+  const i = f0.i, w = f0.w;
+  if (f0.k === 'adj') { flags.push('missBe'); return { form: 'pres', flags, vp: [i] }; }
+  if (f0.k === 'aux') {
+    const j = auxFlags(W, i, flags);
+    if (w === 'had') return isPP(W[j] || '') || W[j] === 'been' ? { form: 'pperf', flags, vp: [i, j] } : { form: 'past', flags, vp: [i] };
+    if (['was', 'were', 'did'].includes(w)) return { form: 'past', flags, vp: [i] };
+    if (agreeBad(W, f0, s)) flags.push('agree');
+    return { form: 'pres', flags, vp: ['do', 'does'].includes(w) && W[j] ? [i, j] : [i] };
+  }
+  if (f0.k === 'past' || f0.k === 'pp') return { form: 'past', flags, vp: [i] };
+  if (agreeBad(W, f0.k === 'amb' ? { i, w, k: 'pres' } : f0, s)) flags.push('agree');
+  return { form: 'pres', flags, vp: [i] };
 }
 
 /* ---------- conditional types ---------- */
@@ -254,7 +348,10 @@ function analyze(sentence) {
   else if (['had', 'were', 'should', 'was'].includes(lw[0]) && lw.length > 3 && hasLater(2)) { kwAt = 0; inv = true; }
   else {
     const i = lw.findIndex((w, k) => k > 0 && (w === 'if' || w === 'unless'));
-    if (i > 0) { kwAt = i; first = 'res'; }
+    // a short lead-in without a verb ("Honestly, if I were…") is not the result clause
+const pre = lw.slice(0, i), commaBefore = i > 0 && parts.slice(0, parts.findIndex((p) => p.wi === i)).filter((p) => p.t.trim()).pop().t === ',';
+    if (i > 0 && (pre.every((w) => LEAD.has(w) || ADV.has(w)) || (commaBefore && i <= 3 && !finite(pre) && !IMP.has(pre[0]) && !isBaseV(pre[0])))) kwAt = i;
+    else if (i > 0) { kwAt = i; first = 'res'; }
     else {
       const subj = (x) => PRON.has(x) || DET.has(x) || ['anyone', 'anybody', 'someone', 'somebody'].includes(x);
       const j = lw.findIndex((w, k) => k > 1 && ['had', 'were', 'should'].includes(w) && subj(lw[k + 1])
@@ -265,13 +362,18 @@ function analyze(sentence) {
   if (kwAt < 0) return A;
   let ifR, resR, commaPresent = false, commaIdx = -1;
   if (first === 'if') {
-    const ci = parts.findIndex((p) => p.t === ',');
+    const from = parts.findIndex((p) => p.wi === kwAt);
+    const commas = parts.map((p, k) => (p.t === ',' && k > from ? k : -1)).filter((k) => k >= 0).map((k) => ({ k, n: parts.slice(0, k).filter((p) => p.isW).length }));
+    // several commas ("If I had time, money, and courage, I would…"): take the one a full clause follows
+    const clauseAt = (n) => { const W = expandWords(lw.slice(n).map((w, o) => ({ w, o }))).map((x) => x.w); const f = finite(W); return !!(f && f.i <= 4) || /^(please|don't|never)$/.test(lw[n] || '') || IMP.has(lw[n]); };
+    const cm = commas.find((c) => c.n >= kwAt + 3 && clauseAt(c.n)) || commas[0];
+    const ci = cm ? cm.k : -1;
     if (ci >= 0) {
-      const n = parts.slice(0, ci).filter((p) => p.isW).length;
-      ifR = [0, n]; resR = [n, lw.length]; commaPresent = true; commaIdx = ci;
+      const n = cm.n;
+      ifR = [kwAt, n]; resR = [n, lw.length]; commaPresent = true; commaIdx = ci;
     } else {
       const sp = guessSplit(lw, kwAt + 2);
-      ifR = [0, sp]; resR = [sp, lw.length];
+      ifR = [kwAt, sp]; resR = [sp, lw.length];
     }
   } else {
     ifR = [kwAt, lw.length]; resR = [0, kwAt];
@@ -285,15 +387,17 @@ function analyze(sentence) {
   if (ifWs.length < 2 || resWs.length < 1) return Object.assign(A, { partial: true });
   const fI = ifForm(ifWs, inv), fR = resForm(resWs);
   if (kw === 'unless' && ifWs.some((x) => x.w === 'not')) fI.flags.push('unlessNot');
-  if (fI.form === 'amb') fI.form = fR.form === 'would' || fR.form === 'wh' ? 'past' : 'pres';
+  if (fI.form === 'amb') { fI.form = fR.form === 'would' || fR.form === 'wh' ? 'past' : 'pres'; if (fI.form === 'pres' && fI.agree) fI.flags.push('agree'); }
+  // "If it is sunny, we might / could go out" is still a real possibility (Type 1)
+  if ((fI.form === 'pres' || fI.form === 'should') && fR.form === 'would' && ['might', 'could'].includes(fR.modal)) fR.form = 'will';
   const type = comboType(fI.form, fR.form);
   const needed = first === 'if';
   return Object.assign(A, {
     cond: true, first, inv, kw, unless: kw === 'unless', kwAt: inv ? -1 : ifR[0], ifR, resR,
-    ifForm: fI.form, resForm: fR.form, type,
+    ifForm: fI.form, resForm: fR.form, modal: fR.modal || '', type,
     ifVP: fI.vp.map((i) => ifWs[i] && ifWs[i].o).filter((x) => x != null),
     resVP: fR.vp.map((i) => resWs[i] && resWs[i].o).filter((x) => x != null),
-    flags: fI.flags.concat(fR.flags),
+    flags: fI.flags.concat(fR.flags), ifFlags: fI.flags, resFlags: fR.flags,
     comma: { needed, present: commaPresent, ok: needed === commaPresent, idx: commaIdx },
     nWords: lw.length,
   });
@@ -331,7 +435,37 @@ function answerOk(input, answers) {
   return answers.some((a) => { for (const v of ansVariants(a)) if (iv.has(v)) return true; return false; });
 }
 
+/* typed verb (Type the Verb): the listed answers, plus other modals that keep the same conditional type
+   ("will join" also accepts can / may / might join; "would have + V3" also could / might have + V3) */
+function verbOk(input, answers, t) {
+  const inp = String(input).trim().replace(/^['’](ll|d)\b/i, (m, x) => 'I' + "'" + x);
+  const list = answers.slice(), add = (re, xs) => answers.forEach((a) => { if (re.test(a)) xs.forEach((x) => list.push(a.replace(re, x))); });
+  if (t === 1) add(/\bwill\b/, ['can', 'may', 'might', 'could', 'should', 'must', 'am going to', 'is going to', 'are going to', 'shall']);
+  if (t === 1) answers.forEach((a) => { if (/^will not /.test(a)) ['am', 'is', 'are'].forEach((b) => list.push(a.replace('will not', b + ' not going to'))); });
+  if (t === 2 || t === 3 || t === 'm32' || t === 'm23') add(/\bwould\b/, ['could', 'might']);
+  const same = { learnt: 'learned', burnt: 'burned', dreamt: 'dreamed', gotten: 'got', apologize: 'apologise', apologized: 'apologised', practice: 'practise', practiced: 'practised', organize: 'organise', organized: 'organised', realize: 'realise', realized: 'realised' };
+  const canon = (x) => x.split(' ').map((w) => same[w] || w).join(' ');
+  const iv = [...ansVariants(inp)].map(canon);
+  const contracted = /^['’](ll|d)\b/i.test(String(input).trim());
+  return list.some((a) => { for (const v of ansVariants(a)) { const c = canon(v); if (iv.includes(c) || (contracted && iv.includes('i ' + c))) return true; } return false; });
+}
+
 /* ---------- writing checker ---------- */
+/* what exactly is wrong with a verb form, in Indonesian */
+const FLAG_TIP = {
+  baseAfterModal: 'Setelah will/would/can/could/should langsung pakai V1 tanpa to: would buy (bukan would bought / would to buy).',
+  baseAfterShould: 'Setelah Should + subjek pakai V1 tanpa -s: Should you need…',
+  baseAfterDid: 'Setelah do/does/did (not) pakai V1: didn’t study (bukan didn’t studied).',
+  ppAfterHad: 'Setelah had pakai V3: had gone, had studied, had eaten.',
+  ppAfterWouldHave: 'Setelah would have pakai V3: would have passed, would have gone.',
+  ppAlone: 'V3 tidak bisa berdiri sendiri. Pakai V2 (saw) atau had + V3 (had seen).',
+  willHave: 'Pasangan had + V3 adalah would have + V3, bukan will have.',
+  wasInversion: 'Inversi memakai Were, bukan Was: Were I…',
+  unlessNot: 'Unless sudah berarti if … not. Jangan tambah not lagi.',
+  missBe: 'Kata sifat perlu be: I am rich / I will be happy / I would be happy.',
+  beV1: 'Jangan gabungkan be dengan V1: I go (bukan I am go), it rains (bukan it is rain).',
+  agree: 'Sesuaikan kata kerja dengan subjek: he/she/it + V-s (she studies, it doesn’t), I/you/we/they + V1 (they study).',
+};
 const TARGET_LABEL = (t) => t === 'mixed' ? 'a mixed conditional' : t === 'any' ? 'any conditional type' : `a ${TYPE_LABEL[t]} conditional`;
 function checkWriting(text, target = 'any', opt = {}) {
   const t = String(text || '').trim().replace(/\s+/g, ' ');
@@ -339,29 +473,32 @@ function checkWriting(text, target = 'any', opt = {}) {
   const low = t.toLowerCase();
   const checks = [];
   const add = (k, label, ok, tip) => checks.push({ k, label, ok: !!ok, tip });
-  add('caps', 'Starts with a capital letter and ends with . ! or ?', /^[A-Z]/.test(t) && /[.!?]$/.test(t), 'Mulai dengan huruf kapital dan akhiri dengan tanda titik (.)');
+  add('caps', 'Starts with a capital letter and ends with . ! or ?', /^["'“‘]?[A-Z]/.test(t) && /[.!?]["'”’)]?$/.test(t) && !/(^|\s)i(?=$|[\s,.!?]|['’](d|ll|m|ve)\b)/.test(t), 'Mulai dengan huruf kapital, akhiri dengan tanda titik (.), dan tulis I (saya) selalu dengan huruf besar.');
   add('cond', 'Has a condition (if / unless / inversion) and a result clause', a.cond, 'Tulis dua klausa: klausa syarat (If…) dan klausa hasil. Contoh: If it rains, I will stay home.');
   const F = a.flags || [];
   if (a.cond) {
     add('nowill', 'No will / would inside the if-clause', !F.includes('modalInIf'), 'Klausa if tidak memakai will/would. ✗ If it will rain → ✓ If it rains');
     add('match', 'The two clauses use matching tenses', a.type != null, a.type == null ? glitchWhy(a.ifForm, a.resForm).replace(/<[^>]+>/g, '') : '');
     if (target !== 'any') {
-      const ok = target === 'mixed' ? (a.type === 'm32' || a.type === 'm23') : a.type === target;
+      const mod = a.ifForm === 'pres' && a.resForm === 'will' && !['will', 'shall'].includes(a.modal); // "If I drink coffee, I can't sleep" is a Type 0 habit too
+      const ok = target === 'mixed' ? (a.type === 'm32' || a.type === 'm23') : a.type === target || (target === 0 && (mod || a.resForm === 'imp') && a.type === 1);
       add('type', `It is ${TARGET_LABEL(target)}`, ok, 'Rumus yang diminta: ' + (TYPE_FORMULA[target] || '') + (a.type != null ? ` · Kalimatmu: ${TYPE_LABEL[a.type]}.` : ''));
     }
     if (opt.inv) add('inv', 'Uses inversion (Had / Were / Should … without "if")', a.inv, 'Hilangkan "if" dan balik susunannya: If I had known → Had I known · If I were → Were I · If you need → Should you need');
     add('comma', a.first === 'if' ? 'Comma after the condition clause' : 'No comma before the if-clause (if-clause second)', a.comma.ok,
       a.first === 'if' ? 'Jika klausa syarat di depan, beri koma sebelum klausa hasil: If it rains, we will…' : 'Jika klausa if di belakang, TIDAK perlu koma: We will stay home if it rains.');
-    const formBad = F.filter((f) => ['baseAfterModal', 'ppAfterHad', 'ppAfterWouldHave', 'willHave', 'baseAfterShould', 'wasInversion', 'unlessNot'].includes(f));
-    add('form', 'Correct verb forms (V1 after will/would/should, V3 after had / would have)', !formBad.length, 'Setelah will/would/can/should → V1 (go, eat). Setelah had / would have → V3 (gone, eaten).' + (F.includes('unlessNot') ? ' Unless sudah berarti if … not — jangan tambah not.' : ''));
-    if (target === 2 || a.type === 2 || a.type === 'm23') if (F.includes('was')) add('were', 'Uses "were" for all persons in the Type 2 if-clause', false, 'Dalam Type 2, pakai WERE untuk semua subjek: If I were, If she were, If it were.');
+    const formBad = [...new Set(F)].filter((f) => FLAG_TIP[f]);
+    add('form', 'Correct verb forms (agreement, V1 after will/would, V3 after had / would have)', !formBad.length, formBad.map((f) => FLAG_TIP[f]).join(' '));
+    if (F.includes('was')) add('were', 'Uses "were" for all persons in the Type 2 if-clause', false, 'Dalam Type 2, pakai WERE untuk semua subjek: If I were, If she were, If it were.');
   } else {
     add('match', 'The two clauses use matching tenses', false, 'Belum ada struktur If… , … yang lengkap.');
   }
-  if (opt.need && opt.need.length) add('need', 'Answers the prompt (uses: ' + opt.need.slice(0, 3).join(' / ') + ')', opt.need.some((k) => low.includes(k.toLowerCase())), 'Pastikan kalimatmu sesuai dengan topik yang diminta.');
+  if (opt.must) add('need', 'Uses the word “' + opt.must + '”', low.includes(opt.must.toLowerCase()), 'Tugas ini harus memakai kata “' + opt.must + '”.');
   add('len', 'Long enough (at least 6 words)', (t.match(/[A-Za-z’'-]+/g) || []).length >= 6, 'Tulis kalimat yang lebih lengkap (minimal 6 kata).');
   const passed = checks.filter((c) => c.ok).length;
-  return { checks, passed, total: checks.length, a, html: highlightSentence(a) };
+  // topic words are only a hint: a correct sentence is never marked down for them
+  const offTopic = !!(opt.need && opt.need.length && !opt.need.some((k) => low.includes(k.toLowerCase())));
+  return { checks, passed, total: checks.length, a, offTopic, html: highlightSentence(a) };
 }
 const TYPE_FORMULA = {
   0: 'If + present simple, present simple', 1: 'If + present simple, will + V1', 2: 'If + past simple / were, would + V1',
@@ -375,7 +512,8 @@ function highlightSentence(a) {
   const ifV = new Set(a.ifVP), resV = new Set(a.resVP);
   const err = new Set();
   if (a.type == null) { a.ifVP.forEach((i) => err.add(i)); a.resVP.forEach((i) => err.add(i)); }
-  if ((a.flags || []).length) { (a.flags.includes('modalInIf') || a.flags.includes('was') || a.flags.includes('ppAfterHad') || a.flags.includes('wasInversion') || a.flags.includes('baseAfterShould') || a.flags.includes('unlessNot')) && a.ifVP.forEach((i) => err.add(i)); (a.flags.some((f) => /Modal|WouldHave|willHave/.test(f))) && a.resVP.forEach((i) => err.add(i)); }
+  (a.ifFlags || []).length && a.ifVP.forEach((i) => err.add(i));
+  (a.resFlags || []).length && a.resVP.forEach((i) => err.add(i));
   const lastIfWord = a.first === 'if' ? a.ifR[1] - 1 : -1;
   let html = '';
   a.parts.forEach((p, pi) => {

@@ -73,7 +73,7 @@ function excuseFor(c, grade) {
   const v = c.value, g = grade;
   const pickG = (a, b, d) => (g === 10 ? a : g === 11 ? b : d);
   if (c.attr === 'coat' && c.type === 'is') return pickG(
-    [`A ${v} coat? My coat isn't ${v}! It only looks ${v} under these lights.`, `Mantel ${idc(v)}? Mantelku bukan ${idc(v)}! Hanya terlihat ${idc(v)} di bawah lampu ini.`],
+    [`${cap(an(v))} coat? My coat isn't ${v}! It only looks ${v} under these lights.`, `Mantel ${idc(v)}? Mantelku bukan ${idc(v)}! Hanya terlihat ${idc(v)} di bawah lampu ini.`],
     [`This ${v} coat was lent to me after the blackout. I wasn't wearing it at 9:40!`, `Mantel ${idc(v)} ini dipinjamkan kepadaku setelah lampu padam. Aku tidak memakainya pukul 21.40!`],
     [`I had already taken my ${v} coat off before the lights went out. Nobody could have seen it!`, `Aku sudah melepas mantel ${idc(v)}-ku sebelum lampu padam. Tidak mungkin ada yang melihatnya!`]);
   if (c.attr === 'hat' && c.type === 'is' && v !== 'none') return pickG(
@@ -82,7 +82,7 @@ function excuseFor(c, grade) {
     [`If I had been wearing ${HAT_EN[v]}, the cameras would have shown it. I wasn't!`, `Seandainya aku memakai ${HAT_ID[v]}, kamera pasti merekamnya. Aku tidak memakainya!`]);
   if (c.attr === 'hair' && c.type === 'is') {
     if (v === 'bald') return pickG(
-      ["Bald? I wasn't bald last night. I was wearing a wig!", 'Botak? Semalam aku tidak botak. Aku memakai wig!'],
+      ["Bald? I wasn't bald at 9:40. I was wearing a wig!", 'Botak? Pukul 21.40 aku tidak botak. Aku memakai wig!'],
       ['My head was covered by a big wig all evening. Nobody could see it!', 'Kepalaku ditutupi wig besar sepanjang malam. Tidak ada yang bisa melihatnya!'],
       ["I had put on a wig before the gala started, so the thief can't have been me!", 'Aku sudah memakai wig sebelum gala dimulai, jadi pencurinya tidak mungkin aku!']);
     return pickG(
@@ -112,6 +112,7 @@ function excuseFor(c, grade) {
     ['I had been sitting in the café for an hour, so nobody could have seen my height!', 'Aku sudah duduk di kafe selama satu jam, jadi tidak mungkin ada yang melihat tinggi badanku!']);
   return null;
 }
+const ATTR_ID = { gender: 'jenis kelamin', height: 'tinggi badan', hair: 'rambut', glasses: 'kacamata', hat: 'topi', coat: 'mantel', neck: 'dasi/syal', bag: 'barang bawaan', shoes: 'sepatu' };
 const GENERIC_EXCUSE = ["You have no proof, Detective! Show me ONE clue that points to me!", 'Kamu tidak punya bukti, Detektif! Tunjukkan SATU petunjuk yang mengarah kepadaku!'];
 const BUSTED = [
   ['W-what? That... that\'s impossible!', 'A-apa? Itu... itu tidak mungkin!'],
@@ -233,14 +234,14 @@ const Drama = {
   achvQ: [], achvBusy: false, hbT: 0, trail: [],
 
   /* ---------- XP, combo, badges ---------- */
-  xp(n, silent) {
+  xp(n, silent, noBanner) {
     if (!n) return;
     const before = rankOf(Save.data.xp);
     Save.data.xp += n; Save.save();
     if (G.cs) G.cs.xp = (G.cs.xp || 0) + n;
     if (!silent) this.pop(`+${n} XP`, 'xp');
     const after = rankOf(Save.data.xp);
-    if (after > before) { this.rankBanner(after); if (after === RANKS.length - 1) this.badge('legend'); }
+    if (after > before) { if (!noBanner) this.rankBanner(after); if (after === RANKS.length - 1) this.badge('legend'); }
   },
   pop(text, cls) {
     const p = el('div', 'fx-pop ' + (cls || ''), text);
@@ -273,51 +274,60 @@ const Drama = {
     h.innerHTML = `\u{1F525} <b>${n}x</b> <span class="lbl">COMBO</span>`;
     h.style.animation = 'none'; void h.offsetWidth; h.style.animation = '';
   },
-  badge(id) {
+  // quiet: the result screen shows the new badges itself
+  badge(id, quiet) {
     const d = Save.data.badges; if (d[id]) return false;
     const b = BADGES.find((x) => x.id === id); if (!b) return false;
     d[id] = Date.now(); Save.save();
     if (G.cs) (G.cs.newBadges = G.cs.newBadges || []).push(id);
-    this.achvQ.push(b); this.nextAchv();
-    this.xp(50, true);
+    if (!quiet) { this.achvQ.push(b); this.nextAchv(); }
+    this.xp(50, true, quiet);
     return true;
+  },
+  clearCards() {
+    this.achvQ = []; this.achvBusy = false;
+    clearTimeout(this._achv1); clearTimeout(this._achv2);
+    document.querySelectorAll('.achv, .rank-banner').forEach((x) => x.remove());
   },
   nextAchv() {
     if (this.achvBusy || !this.achvQ.length) return;
     this.achvBusy = true;
     const b = this.achvQ.shift();
-    const a = el('div', 'achv', `<span class="ai">${b.icon}</span><div><small>BADGE UNLOCKED · +50 XP</small><b>${b.name}</b><i>${b.en}</i></div>`);
+    const a = el('div', 'achv', `<span class="ai">${ART.badge(b.id)}</span><div><small>BADGE UNLOCKED · +50 XP</small><b>${b.name}</b><i>${b.en}</i></div>`);
+    a.setAttribute('role', 'status');
     document.body.appendChild(a);
     Sound.chime();
-    setTimeout(() => a.classList.add('out'), 3200);
-    setTimeout(() => { a.remove(); this.achvBusy = false; this.nextAchv(); }, 3700);
+    this._achv1 = setTimeout(() => a.classList.add('out'), 2400);
+    this._achv2 = setTimeout(() => { a.remove(); this.achvBusy = false; this.nextAchv(); }, 2900);
   },
   rankBanner(k) {
+    // one card at a time, and it never blocks the game (a chase may be running)
     const R = RANKS[k];
-    const b = el('div', 'rank-banner', `<div class="rays"></div><div class="rb-in"><small>PROMOTED!</small><span class="rb-icon">${R.icon}</span><b>${R.name}</b><i>Kamu naik pangkat: ${R.id}</i></div>`);
+    document.querySelectorAll('.rank-banner').forEach((x) => x.remove());
+    const b = el('div', 'rank-banner', `<span class="rb-icon">${ART.rank(k)}</span><div><small>PROMOTED!</small><b>${R.name}</b><i>Kamu naik pangkat: ${R.id}</i></div>`);
+    b.setAttribute('role', 'status');
     document.body.appendChild(b);
     Sound.fanfare();
-    b.onclick = () => b.remove();
-    setTimeout(() => b.classList.add('out'), 3600);
-    setTimeout(() => b.remove(), 4200);
+    setTimeout(() => b.classList.add('out'), 3200);
+    setTimeout(() => b.remove(), 3800);
   },
   rankHtml(big) {
     const xp = Save.data.xp, k = rankOf(xp), R = RANKS[k], N = RANKS[k + 1];
     const pct = N ? Math.round((xp - R.xp) / (N.xp - R.xp) * 100) : 100;
-    return `<div class="rank${big ? ' big' : ''}"><span class="rk-icon">${R.icon}</span><div class="rk-body"><b>${R.name}</b><div class="xp-bar"><i style="width:${pct}%"></i></div><small>${xp} XP${N ? ` · ${N.xp - xp} XP to <b>${N.name}</b>` : ' · highest rank!'}</small></div></div>`;
+    return `<div class="rank${big ? ' big' : ''}"><span class="rk-icon">${ART.rank(k)}</span><div class="rk-body"><b>${R.name}</b><div class="xp-bar"><i style="width:${pct}%"></i></div><small>${xp} XP${N ? ` · ${N.xp - xp} XP to <b>${N.name}</b>` : ' · highest rank!'}</small></div></div>`;
   },
   titleCard() {
     const box = $('rank-card'); if (!box) return;
     const n = Object.keys(Save.data.badges).length;
-    box.innerHTML = `${this.rankHtml()}<button class="btn small ghost" id="btn-badges">\u{1F3C5} Badges <b>${n}/${BADGES.length}</b></button>`;
+    box.innerHTML = `${this.rankHtml()}<button class="btn small ghost" id="btn-badges">${ART.ic('medal')} Badges <b>${n}/${BADGES.length}</b></button>`;
     $('btn-badges').onclick = () => { Sound.click(); this.badgeBook(); };
   },
   badgeBook() {
     const d = Save.data.badges;
-    const box = UI.modal(`<h2>\u{1F3C5} Detective Badges</h2>${this.rankHtml(true)}<p class="muted">Collect badges by solving cases in style. Each badge gives <b>+50 XP</b>.${tr('Kumpulkan lencana dengan memecahkan kasus secara keren. Setiap lencana memberi +50 XP.')}</p><div class="badge-grid">${BADGES.map((b) => `<div class="bdg ${d[b.id] ? 'on' : ''}"><span class="bi">${d[b.id] ? b.icon : '\u{1F512}'}</span><b>${b.name}</b><small>${b.en}</small>${tr(b.idn)}</div>`).join('')}</div><h4>Ranks</h4><div class="rank-list">${RANKS.map((r, i) => `<span class="${i <= rankOf(Save.data.xp) ? 'on' : ''}">${r.icon} ${r.name}<small>${r.xp} XP</small></span>`).join('')}</div>`, { cls: 'wide', onClose: () => { if (!G.cs) G.state = 'title'; } });
-    void box;
+    UI.modal(`<h2>${ART.ic('medal')} Detective Badges</h2>${this.rankHtml(true)}<p class="muted">Collect badges by solving cases in style. Each badge gives <b>+50 XP</b>.${tr('Kumpulkan lencana dengan memecahkan kasus secara keren. Setiap lencana memberi +50 XP.')}</p><div class="badge-grid">${BADGES.map((b) => `<div class="bdg ${d[b.id] ? 'on' : ''}">${ART.badge(b.id, !d[b.id])}<b>${b.name}</b><small>${d[b.id] ? 'Unlocked · ' : 'Locked · '}${b.en}</small>${tr(b.idn)}</div>`).join('')}</div><h4>Ranks</h4><div class="rank-list">${RANKS.map((r, i) => `<span class="${i <= rankOf(Save.data.xp) ? 'on' : ''}">${ART.rank(i)}<b>${r.name}<small>${r.xp} XP</small></b></span>`).join('')}</div>`, { cls: 'wide' });
   },
   quake(target) {
+    if (REDUCED) return;
     const t = target || $('stage');
     t.classList.remove('quake'); void t.offsetWidth; t.classList.add('quake');
     setTimeout(() => t.classList.remove('quake'), 600);
@@ -417,7 +427,7 @@ const Drama = {
     const C = G.cine; if (!C) return;
     C.t += dt;
     if (C.ev === 0 && C.t > 1.7) { C.ev = 1; Sound.buzz(); }
-    if (C.ev === 1) { G.power = Math.sin(C.t * 55) > -0.2; if (Math.random() < dt * 8) Sound.buzz(); }
+    if (C.ev === 1) { G.power = REDUCED || Math.sin(C.t * 55) > -0.2; if (Math.random() < dt * 8) Sound.buzz(); }
     if (C.ev === 1 && C.t > 2.4) { C.ev = 2; G.power = false; C.black = 0.97; Sound.powerDown(); Music.setMood('tense'); this.cap('21:40', 'Lampu padam!', 'clock'); }
     if (C.ev === 2 && C.t > 3.0) { C.ev = 3; Sound.glass(); this.quake(); }
     if (C.ev === 3 && C.t > 3.5) { C.ev = 4; Sound.run(8); }
@@ -453,7 +463,7 @@ const Drama = {
   showdown(p) {
     const cs = G.cs, lv = G.lv;
     const guilty = p === cs.culprit;
-    const sd = cs.sd = { p, guilty, round: 0, wrong: 0, nerve: 100, clean: true, busy: false, rounds: [] };
+    const sd = cs.sd = { p, guilty, round: 0, wrong: 0, nerve: 100, clean: true, busy: false, done: false, rounds: [] };
     if (guilty) {
       const seen = new Set();
       for (const f of shuffle(cs.found)) {
@@ -472,12 +482,12 @@ const Drama = {
       sd.rounds.push({ attr: null, innocent: true, line: [`Me?! You're making a big mistake, Detective! ${me[0]} Check your clues again!${ask[0]}`, `Aku?! Kamu membuat kesalahan besar, Detektif! ${me[1]} Periksa lagi petunjukmu!${ask[1]}`] });
     }
     const box = UI.modal(`<div class="sd">
-      <div class="sd-top"><span class="sd-title">⚖ THE CONFRONTATION</span><div class="sd-nerve"><small>${p.name.split(' ')[0]}'s composure</small><div class="bar"><i id="sd-nerve"></i></div></div></div>
+      <div class="sd-top"><span class="sd-title">${ART.ic('scale')} THE CONFRONTATION</span><div class="sd-nerve"><small>${p.name.split(' ')[0]}'s composure</small><div class="bar"><i id="sd-nerve"></i></div></div></div>
       <p class="sd-narr">The guests go silent as you point at <b>${p.name}</b>...${tr('Para tamu terdiam saat kamu menunjuk ' + p.name + '...')}</p>
       <div class="sd-stage"><canvas id="sd-body" width="120" height="200"></canvas><div class="sd-bubble"><div class="sd-who"><canvas id="sd-bust" width="64" height="64"></canvas><b>${p.name}</b><small>${p.job}</small></div><p id="sd-say"></p><div id="sd-say-tr" class="tr"></div></div></div>
-      <p class="sd-ask" id="sd-ask"></p>
+      <p class="sd-ask" id="sd-ask" aria-live="polite"></p>
       <div class="sd-cards" id="sd-cards"></div>
-      <div class="row sd-foot"><button class="btn ghost" id="sd-withdraw">\u{1F914} They're right. Withdraw</button><button class="btn danger hidden" id="sd-force">\u{1F6A8} Arrest anyway</button></div>
+      <div class="row sd-foot"><button class="btn ghost" id="sd-withdraw">They're right. Withdraw</button><button class="btn danger hidden" id="sd-force">${ART.ic('cuffs')} Arrest anyway</button></div>
       <div id="sd-fx"></div></div>`, { cls: 'wide showdown', closable: false });
     drawFullBody($('sd-body'), p);
     this.sdMood('neutral');
@@ -485,7 +495,7 @@ const Drama = {
     const seenClue = new Set();
     cs.found.forEach((f) => {
       if (seenClue.has(f.clue)) return; seenClue.add(f.clue);
-      const b = el('button', 'sd-card', `<span class="src">${f.srcIcon}</span><span class="f">${f.fact[0]}${tr(f.fact[1])}</span><small>${f.src}</small>`);
+      const b = el('button', 'sd-card', `<span class="src">${ART.ic(f.srcIcon)}</span><span class="f">${f.fact[0]}${tr(f.fact[1])}</span><small>${f.src}</small>`);
       b.onclick = () => this.present(f, b);
       cards.appendChild(b);
     });
@@ -510,11 +520,11 @@ const Drama = {
     this.sdSay(r.line, r.innocent ? 'angry' : 'smile');
     $('sd-ask').innerHTML = r.innocent
       ? `Compare ${sd.p.name.split(' ')[0]} with your clues. Are they telling the truth?${tr('Bandingkan dia dengan petunjukmu. Apakah dia jujur?')}`
-      : `\u{1F50E} Present the clue that proves this is a lie! <span class="tag">Round ${sd.round + 1}/${sd.rounds.length}</span>${tr('Tunjukkan petunjuk yang membuktikan ini bohong!')}`;
+      : `${ART.ic('search')} Present the clue that proves this is a lie! <span class="tag">Round ${sd.round + 1}/${sd.rounds.length}</span>${tr('Tunjukkan petunjuk yang membuktikan ini bohong!')}${sd.hint || ''}`;
     sd.busy = false;
   },
   present(f, btn) {
-    const sd = G.cs.sd; if (!sd || sd.busy) return;
+    const sd = G.cs.sd; if (!sd || sd.busy || sd.done) return;
     const r = sd.rounds[sd.round];
     const ok = sd.guilty && f.clue && !f.clue.lie && (r.attr ? f.clue.attr === r.attr && !!excuseFor(f.clue, G.lv.grade) : true);
     if (ok) this.gotcha(btn);
@@ -526,11 +536,15 @@ const Drama = {
       const line = f.clue && f.clue.lie ? ["Ha! That clue isn't even true. Somebody lied to you, Detective!", 'Ha! Petunjuk itu bahkan tidak benar. Seseorang membohongimu, Detektif!'] : pick(RETORT);
       this.sdSay(line, 'smile');
       if (sd.wrong >= 2) $('sd-force').classList.remove('hidden');
-      sd.busy = true; setTimeout(() => { if (G.cs && G.cs.sd === sd && sd.round < sd.rounds.length) this.sdRound(); }, 2300);
+      // a short Indonesian explanation of why that clue does not fit
+      if (sd.guilty && r.attr) sd.hint = `<span class="sd-hint">${ART.ic('bulb')} ${f.clue && f.clue.lie ? 'Petunjuk itu bohong, jadi tidak bisa dipakai.' : `Alasannya tentang <b>${ATTR_ID[r.attr]}</b>, sedangkan petunjuk itu ${f.clue && f.clue.attr === r.attr ? 'hanya mengatakan apa yang BUKAN' : `tentang <b>${f.clue ? ATTR_ID[f.clue.attr] : 'hal lain'}</b>`}. Cari petunjuk tentang ${ATTR_ID[r.attr]}.`}</span>`;
+      else if (!sd.guilty) sd.hint = `<span class="sd-hint">${ART.ic('bulb')} Dia bukan pencurinya: ada petunjuk yang tidak cocok dengan penampilannya. Tarik tuduhanmu.</span>`;
+      sd.busy = true; setTimeout(() => { if (G.cs && G.cs.sd === sd && !sd.done && sd.round < sd.rounds.length) { this.sdRound(); if (!sd.guilty) $('sd-ask').insertAdjacentHTML('beforeend', sd.hint); } }, 2300);
     }
   },
   gotcha(btn) {
     const sd = G.cs.sd;
+    sd.hint = '';
     sd.busy = true; btn.classList.add('used'); btn.disabled = true;
     const fx = el('div', 'sd-stamp', pick(['GOTCHA!', 'BUSTED!', 'CAUGHT YOU!']));
     $('sd-fx').appendChild(fx); setTimeout(() => fx.remove(), 1300);
@@ -547,18 +561,18 @@ const Drama = {
     const sd = G.cs.sd;
     sd.nerve = 0; this.sdNerve();
     this.sdSay(confessionLine(G.lv.grade, ITEM_NAME[G.lv.item][0]), 'angry');
-    $('sd-ask').innerHTML = `\u{1F6A8} ${sd.p.name.split(' ')[0]} is going to run!${tr('Dia akan kabur!')}`;
+    $('sd-ask').innerHTML = `${ART.ic('run')} ${sd.p.name.split(' ')[0]} is going to run!${tr('Dia akan kabur!')}`;
     $('sd-cards').innerHTML = '';
     const foot = document.querySelector('.sd-foot');
-    foot.innerHTML = '<button class="btn danger big" id="sd-chase">\u{1F3C3} Stop them!</button>';
+    foot.innerHTML = `<button class="btn danger big" id="sd-chase">${ART.ic('run')} Stop them!</button>`;
     $('sd-chase').onclick = () => this.startChase(sd.p);
     UI.modalPrimary = () => this.startChase(sd.p);
     Sound.stamp();
   },
   withdraw() {
-    const sd = G.cs.sd; if (!sd || sd.busy) return;
+    const sd = G.cs.sd; if (!sd || sd.busy || sd.done) return;
     const cs = G.cs;
-    sd.busy = true;
+    sd.busy = true; sd.done = true;
     if (sd.guilty) {
       sd.clean = false;
       this.sdSay(['Thank you, Detective. I knew you were smart... *smiles*', 'Terima kasih, Detektif. Aku tahu kamu pintar... *tersenyum*'], 'smile');
@@ -571,8 +585,8 @@ const Drama = {
     }
   },
   force() {
-    const sd = G.cs.sd; if (!sd) return;
-    sd.busy = true; sd.clean = false;
+    const sd = G.cs.sd; if (!sd || sd.done) return;
+    sd.busy = true; sd.clean = false; sd.done = true;
     if (sd.guilty) this.confess();
     else { G.cs.chosen = sd.p; UI.closeModal(true); Music.setMood('calm'); this.finishAccusation(); }
   },
@@ -580,6 +594,7 @@ const Drama = {
 
   /* ---------- the chase ---------- */
   startChase(p) {
+    if (G.chase) return;
     UI.closeModal(true);
     const cs = G.cs, pl = G.player;
     cs.chosen = p;
@@ -618,7 +633,8 @@ const Drama = {
     G.state = 'play';
     Music.setMood('tense'); Sound.siren(2); Sound.whoosh();
     $('chase-hud').classList.remove('hidden');
-    $('chase-title').innerHTML = `\u{1F6A8} CATCH ${p.name.toUpperCase()}!`;
+    $('hud').classList.add('chasing');
+    $('chase-title').innerHTML = `CATCH ${p.name.toUpperCase()}!`;
     $('chase-room').innerHTML = `Running to the exit in the <b>${best.r.name}</b>`;
     $('chase-prog').style.width = '0%';
     UI.toast(`\u{1F3C3} <b>${p.name}</b> is running away! Chase them and run into them to tackle! <i>Dia kabur! Kejar dan tabrak untuk menangkapnya!</i>`, 3200, true);
@@ -658,12 +674,13 @@ const Drama = {
     Sound.gotcha(); this.quake();
     const name = C.g.p.name.split(' ')[0];
     const secs = { 10: 25, 11: 22, 12: 20 }[G.lv.grade];
-    UI.modal(`<div class="cuff"><div class="cuff-head"><span class="cuff-ic">\u{1F694}</span><div><h2>TACKLE!</h2><p class="muted">Quick! Answer correctly to put the handcuffs on ${name}!${tr('Cepat! Jawab dengan benar untuk memborgol ' + name + '!')}</p></div></div><div class="cuff-timer"><i id="cuff-bar"></i><span id="cuff-sec">${secs}</span></div><div id="cuff-box"></div></div>`, { cls: 'narrow cuff', closable: false });
+    UI.modal(`<div class="cuff"><div class="cuff-head"><span class="cuff-ic">${ART.ic('cuffs')}</span><div><h2>TACKLE!</h2><p class="muted">Quick! Answer correctly to put the handcuffs on ${name}!${tr('Cepat! Jawab dengan benar untuk memborgol ' + name + '!')}</p></div></div><div class="cuff-timer"><i id="cuff-bar"></i><span id="cuff-sec">${secs}</span></div><div id="cuff-box"></div></div>`, { cls: 'narrow cuff', closable: false });
     const cbox = $('cuff-box');
     let left = secs, over = false;
     const timer = setInterval(() => {
       if (over || !UI.modalOpen) { clearInterval(timer); return; }
       if (cbox.querySelector('.ch-fb .fb')) { clearInterval(timer); return; }
+      if (document.hidden) return; // a call or notification must not cost the arrest
       left -= 0.1;
       const bar = $('cuff-bar'); if (!bar) { clearInterval(timer); return; }
       bar.style.width = Math.max(0, left / secs * 100) + '%'; bar.classList.toggle('low', left < 6);
@@ -703,12 +720,14 @@ const Drama = {
     C.g.hidden = true; C.g.moving = false;
     G.state = 'ui';
     Sound.crash();
-    UI.toast(`\u{1F6AA} ${C.g.p.name} ran out of the exit... straight into <b>Pak Budi</b>, who was waiting outside! <i>...langsung ke Pak Budi yang sudah menunggu di luar!</i>`, 3800);
+    const who = this.doorman();
+    UI.toast(`${C.g.p.name} ran out of the exit... straight into <b>${who}</b>, who was waiting outside! <i>...langsung ke ${who} yang sudah menunggu di luar!</i>`, 3800);
     setTimeout(() => { this.bigStamp('CAUGHT!', 'meh'); Sound.siren(1); }, 1400);
     setTimeout(() => this.endChase(), 3600);
   },
   endChase() {
     $('chase-hud').classList.add('hidden');
+    $('hud').classList.remove('chasing');
     G.chase = null;
     Music.setMood('calm');
     G.state = 'ui';
@@ -785,35 +804,37 @@ const Drama = {
   caseEnd(win, stars) {
     const cs = G.cs, lv = G.lv;
     const rows = [];
-    const add = (label, n) => { if (n > 0) { rows.push([label, n]); this.xp(n, true); } };
+    const add = (label, n) => { if (n > 0) { rows.push([label, n]); this.xp(n, true, true); } };
     const during = (cs.xp || 0) - (cs.newBadges || []).length * 50;
     if (win) { add('Case solved', 100); add(`${stars} star${stars === 1 ? '' : 's'}`, stars * 40); } else add('Case attempted', 30);
     if (cs.chaseResult === 'caught') add('Chase: thief tackled', 40);
     if (cs.sd && cs.sd.guilty && cs.sd.clean && win) add('Clean confrontation', 40);
     if ((cs.maxCombo || 0) >= 3) add(`Best combo ${cs.maxCombo}x`, cs.maxCombo * 5);
     if (win) {
-      this.badge('first');
-      if (stars === 3) this.badge('flawless');
-      if (cs.mistakes === 0) this.badge('grammar');
-      if (G.time >= lv.time / 2) this.badge('speed');
-      if (cs.chaseResult === 'caught') this.badge('pursuit');
-      if (cs.chaseResult === 'caught' && cs.chaseTackles === 1) this.badge('sharp');
-      if (cs.sd && cs.sd.guilty && cs.sd.clean) this.badge('gotcha');
-      if (lv.liar && cs.found.some((f) => f.clue && f.clue.lie && f.markedLie) && !cs.found.some((f) => f.markedLie && !(f.clue && f.clue.lie))) this.badge('liar');
-      for (const gr of [10, 11, 12]) if (CASES.filter((c) => c.grade === gr).every((c) => Save.stars(c.id) > 0)) this.badge('g' + gr);
+      this.badge('first', true);
+      if (stars === 3) this.badge('flawless', true);
+      if (cs.mistakes === 0) this.badge('grammar', true);
+      if (G.time >= lv.time / 2) this.badge('speed', true);
+      if (cs.chaseResult === 'caught') this.badge('pursuit', true);
+      if (cs.chaseResult === 'caught' && cs.chaseTackles === 1) this.badge('sharp', true);
+      if (cs.sd && cs.sd.guilty && cs.sd.clean) this.badge('gotcha', true);
+      if (lv.liar && cs.found.some((f) => f.clue && f.clue.lie && f.markedLie) && !cs.found.some((f) => f.markedLie && !(f.clue && f.clue.lie))) this.badge('liar', true);
+      for (const gr of [10, 11, 12]) if (CASES.filter((c) => c.grade === gr).every((c) => Save.stars(c.id) > 0)) this.badge('g' + gr, true);
     }
-    if (cs.plaquesRead.size >= 4) this.badge('scholar');
+    if (cs.plaquesRead.size >= 4) this.badge('scholar', true);
     const k = rankOf(Save.data.xp);
     const nb = (cs.newBadges || []).map((id) => BADGES.find((b) => b.id === id)).filter(Boolean);
     if (nb.length) rows.push([`${nb.length} new badge${nb.length > 1 ? 's' : ''}`, nb.length * 50]);
     return `<h4>Detective XP</h4>
       <ul class="np-stats xp-rows"><li><span>During the case</span><b>+${Math.max(0, during)}</b></li>${rows.map(([l, n]) => `<li><span>${l}</span><b>+${n}</b></li>`).join('')}<li class="tot"><span>Total</span><b>+${cs.xp}</b></li></ul>
       <div class="np-rank">${k > cs.rankStart ? '<span class="promo">PROMOTED!</span>' : ''}${this.rankHtml()}</div>
-      ${nb.length ? `<h4>New badges</h4><div class="np-badges">${nb.map((b) => `<span title="${b.en}">${b.icon} ${b.name}</span>`).join('')}</div>` : ''}`;
+      ${nb.length ? `<h4>New badges</h4><div class="np-badges">${nb.map((b) => `<span title="${b.en}">${ART.badge(b.id)} ${b.name}</span>`).join('')}</div>` : ''}`;
   },
+  // who catches a thief at the exit (never the accomplice)
+  doorman() { return G.cs && G.cs.accomplice && G.cs.accomplice.s.id === 'guard' ? 'Mas Joko' : 'Pak Budi'; },
   chaseNews(cs) {
     if (cs.chaseResult === 'caught') return `When ${cs.culprit.name.split(' ')[0]} tried to run away, the detective chased the thief through the museum and tackled them before they could reach the exit.`;
-    if (cs.chaseResult === 'exit') return `The thief tried to escape through an emergency exit, but Pak Budi, the night guard, was waiting outside.`;
+    if (cs.chaseResult === 'exit') { const who = this.doorman(); return `The thief tried to escape through an emergency exit, but ${who}, the ${who === 'Pak Budi' ? 'night guard' : 'electrician'}, was waiting outside.`; }
     return '';
   },
 };

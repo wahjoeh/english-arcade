@@ -2,7 +2,7 @@
 # ai
 [both] If a machine can write your essay in ten seconds, what is the point of learning to write?
 [both] Seven out of ten employers now expect new workers to use AI tools.
-[both] AI stands for artificial intelligence.
+[both] AI means artificial intelligence.
 [m] Everyone in my class uses AI already, so it must be the right thing to do!
 [m] So my opponent wants us to go back to writing on stone tablets and throw away every computer?
 [f] If we allow AI for homework, soon students will stop reading, then stop writing, and finally forget how to think at all!
@@ -10,7 +10,7 @@
 # homework
 [both] Have you ever stayed up until midnight just to finish a worksheet?
 [both] Students in Cendana spend an average of 2.5 hours on homework every school night.
-[both] In this text I will talk about homework.
+[both] In this text, I am going to talk about homework and some of the things that people say about it.
 [f] Three students in my class failed a test even though they did their homework, so homework clearly makes everyone fail!
 [f] If we keep homework, students will stop sleeping, then they will fail every exam, and soon our whole country will collapse!
 [both] Teenagers deserve a balanced life
@@ -22,7 +22,7 @@
 # phones
 [both] How many times have you checked your phone today?
 [both] Nine out of ten SMA students in Cendana now own a smartphone.
-[both] Phones are things that people use to call other people.
+[both] Phones are used for calling people.
 [m] Everyone in the whole world uses phones now, so obviously schools must allow them too!
 [m] My opponent wants to ban phones? So they want students to live in the Stone Age with no technology at all!
 [f] If we allow phones today, tomorrow students will play games all day, and next year nobody will be able to read!
@@ -30,27 +30,27 @@
 # plastic
 [both] Would you swim in a sea full of plastic bags?
 [both] Volunteers removed more than two tonnes of plastic from just one Cendana beach in a single weekend.
-[both] Plastic bags are made of plastic.
+[both] Plastic bags are bags made of plastic that many people use when they go shopping.
 [f] Imagine the sad faces of baby turtles! If you have a heart, you must support this ban!
 [f] Many countries have banned plastic bags, so Indonesia must do exactly the same without asking any questions!
 [m] If we ban plastic bags today, tomorrow they will ban plastic chairs, and soon we will have no plastic anything at all!
 [m] So my opponent thinks traders should just carry vegetables in their bare hands?
 # social
-[both] What is the first thing you do when you wake up — open your eyes, or open your apps?
+[both] What is the first thing you do when you wake up: open your eyes, or open your apps?
 [both] Teenagers in Cendana spend an average of 4.5 hours a day on social media.
-[both] Social media is an app on the internet.
+[both] Social media is a kind of application that people can use on the internet.
 [f] My neighbour’s son became addicted to social media, so obviously every teenager is addicted!
 [f] Either we delete all social media apps today, or our entire generation will be lost forever!
-[m] Every successful person uses social media, so everyone who uses it will become successful!
+[m] Millions of teenagers use social media every single day, so it must be good for them!
 [m] My opponent probably has no followers, so of course they think social media is bad!
 [both] I believe that social media does not do more harm than good to teenagers
 [both] in fact, it is a valuable tool because it helps them learn new skills, find support and share their voice with the world.
 # tourism
-[both] When visitors leave a beautiful village, what do they leave behind — money, or problems?
+[both] When visitors leave a beautiful village, what do they leave behind: money, or problems?
 [both] Five years ago, Sukamaju had 40 tourism workers
 [both] today it has 260.
-[both] Tourism is when people travel to other places.
-[m] Every successful country has tourism, so tourism must always be good!
+[both] Tourism is when people travel from their own homes to other places to enjoy their holidays there.
+[m] Almost every country in the world wants more tourists now, so tourism must be good for us!
 [m] Either we welcome tourists, or our village will become a ghost town!
 [f] My opponent lives in a big city, so what could they possibly know about village life?
 [f] If we allow one more hotel, soon the whole island will be covered in concrete and nobody will live here!

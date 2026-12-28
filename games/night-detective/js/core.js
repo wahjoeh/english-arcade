@@ -23,6 +23,9 @@ function el(tag, cls, html) {
 function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
 function stripTags(s) { return String(s).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ''); }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+// "a red", "an orange": the article for the word that follows
+function an(word) { return (/^[aeiou]/i.test(word) ? 'an ' : 'a ') + word; }
+const REDUCED = !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 function fmtTime(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function hashN(x, y, k = 0) {
   let h = (x * 374761393 + y * 668265263 + k * 2147483647) | 0;
@@ -61,12 +64,15 @@ const Save = {
     topics: {},            // topicId -> { ok, total }
     settings: { sound: true, music: true, voice: true, translate: false },
     name: '',
+    missed: {},            // practice list: key -> { k, s (correct in a row), at, ... }
   },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (d) {
         Object.assign(this.data, d);
+        for (const k of ['stars', 'best', 'topics', 'missed']) if (!this.data[k] || typeof this.data[k] !== 'object') this.data[k] = {};
+        if (typeof this.data.name !== 'string') this.data.name = '';
         this.data.settings = Object.assign({ sound: true, music: true, voice: true, translate: false }, d.settings || {});
       }
     } catch (e) { /* ignore */ }
@@ -86,7 +92,7 @@ Save.load();
 const Sound = {
   ctx: null, master: null, sfx: null, music: null, noiseBuf: null, rainGain: null,
   init() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) { if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
@@ -318,3 +324,10 @@ const Voice = {
   canSpeak(text) { return this.ok || !!(window.KVoice && KVoice.has(text, 'f')); },
 };
 if (Voice.ok) { Voice.pickVoice(); speechSynthesis.onvoiceschanged = () => Voice.pickVoice(); }
+
+// no music, rain or voice while the game is in a background tab
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { Voice.stop(); if (Sound.ctx) Sound.ctx.suspend(); } else if (Sound.ctx) Sound.ctx.resume();
+  });
+}

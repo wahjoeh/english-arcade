@@ -1,7 +1,7 @@
 'use strict';
 /* WORLD 6 · Inversion Core — Had / Were / Should (formal inversion) */
 WORLDS.push({
-  id: 'inversion', tier: 3, icon: '⚙️', name: 'Inversion Core', sub: 'Had I… · Were I… · Should you…', color: '#f9e04b',
+  id: 'inversion', tier: 3, icon: 'inversion', name: 'Inversion Core', sub: 'Had I… · Were I… · Should you…', color: '#f9e04b',
   palette: ['#1c1600', '#8a6d00', '#fff27a'], echoTypes: [1, 2, 3, 'mix'], boss: 'formal', rift: ['city', 'dream'],
   intro: 'Deep inside the multiverse machine, sentences speak in a formal code. “If” disappears and the verb jumps to the front: Had I known… Were I you… Should you need…',
   introId: 'Di inti mesin multiverse, kalimat memakai kode formal. Kata "if" hilang dan kata kerja bantu pindah ke depan.',
@@ -22,7 +22,7 @@ WORLDS.push({
     { if: 'Were she here', res: 'she would know what to do', t: 2, id: 'Seandainya dia di sini, dia akan tahu apa yang harus dilakukan.' },
     { if: 'Were the canteen cheaper', res: 'more students would eat there', t: 2, id: 'Seandainya kantin lebih murah, lebih banyak siswa akan makan di sana.' },
     { if: 'Were I a millionaire', res: 'I would build a free library in every village', t: 2, id: 'Seandainya aku jutawan, aku akan membangun perpustakaan gratis di setiap desa.' },
-    { if: 'Were we to win the lottery', res: 'we would travel around Indonesia', t: 2, id: 'Seandainya kita memenangkan lotre, kita akan berkeliling Indonesia.' },
+    { if: 'Were we to win the grand prize', res: 'we would travel around Indonesia', t: 2, id: 'Seandainya kita memenangkan hadiah utama, kita akan berkeliling Indonesia.' },
     { if: 'Should you need any help', res: 'please contact the OSIS office', t: 1, imp: true, id: 'Jika Anda memerlukan bantuan, silakan hubungi ruang OSIS.' },
     { if: 'Should it rain tomorrow', res: 'the ceremony will be held in the hall', t: 1, id: 'Jika besok hujan, upacara akan diadakan di aula.' },
     { if: 'Should you see Pak Budi', res: 'tell him the meeting is at ten', t: 1, imp: true, id: 'Jika kamu bertemu Pak Budi, beri tahu dia bahwa rapatnya pukul sepuluh.' },
@@ -49,19 +49,19 @@ WORLDS.push({
     { s: 'Should the printer {break} down, we {use} the one in the library.', ans: [['break'], ['will use']], t: 1, why: 'Should + V1 (break) → will + V1 (will use).' },
   ],
   reality: [
-    { s: 'Had I known about the quiz, I would have studied harder.', q: 'What really happened?', a: 'The speaker didn’t know about the quiz and didn’t study hard.', no: [['The speaker knew about the quiz.', 'Had I known = If I had known → kenyataannya TIDAK tahu.'], ['The speaker will study for the next quiz.', 'Bukan makna kalimat ini.'], ['There was no quiz.', 'Ada kuis; dia hanya tidak tahu.']], why: 'Inversi Had = Type 3 → kebalikan dari kenyataan di masa lalu.' },
+    { s: 'Had I known about the quiz, I would have studied harder.', q: 'What really happened?', a: 'The speaker didn’t know about the quiz and didn’t study hard.', no: [['The speaker knew about the quiz but was too lazy to study for it.', 'Had I known = If I had known → kenyataannya TIDAK tahu.'], ['The speaker will study for the next quiz.', 'Bukan makna kalimat ini.'], ['There was no quiz.', 'Ada kuis; dia hanya tidak tahu.']], why: 'Inversi Had = Type 3 → kebalikan dari kenyataan di masa lalu.' },
     { s: 'Were I the [[principal]], I would allow sneakers on Fridays.', q: 'What is true?', a: 'The speaker is not the principal.', no: [['The speaker is the principal.', 'Were I… = If I were… → kenyataannya BUKAN kepala sekolah.'], ['Sneakers are allowed on Fridays.', 'Belum — itu hanya khayalan.'], ['The speaker was the principal last year.', 'Were di sini = khayalan sekarang.']], why: 'Inversi Were = Type 2.' },
     { s: 'Should you need any help, please contact the OSIS office.', q: 'What does “Should you need any help” mean?', a: 'If you need any help.', no: [['You must need help.', '"Should" di awal kalimat bukan berarti "harus".'], ['You should help the OSIS.', 'Bukan nasihat; ini syarat.'], ['If you had needed help.', 'Should = Type 1 (kemungkinan nyata).']], why: 'Should + S + V1 = If + S + present (Type 1), gaya formal.' },
-    { s: 'Had she checked her answers, she would have got full marks.', q: 'What happened in the test?', a: 'She didn’t check her answers and didn’t get full marks.', no: [['She checked her answers and got full marks.', 'Kebalikannya.'], ['She will check her answers next time.', 'Bukan makna kalimat ini.'], ['She got full marks without checking.', 'Dia TIDAK mendapat nilai sempurna.']], why: 'Had she checked = If she had checked.' },
-    { s: 'Were the [[canteen]] cheaper, more students would eat there.', q: 'What is the real situation?', a: 'The canteen is expensive, so not many students eat there.', no: [['The canteen is cheap.', 'Kebalikannya.'], ['The canteen closed down.', 'Tidak ada informasi itu.'], ['All students eat in the canteen.', 'Justru tidak banyak.']], why: 'Were the canteen cheaper = If the canteen were cheaper (Type 2).' },
+    { s: 'Had she checked her answers, she would have got full marks.', q: 'What happened in the test?', a: 'She didn’t check her answers and didn’t get full marks.', no: [['She checked her answers carefully, so she got full marks.', 'Kebalikannya.'], ['She will check her answers next time.', 'Bukan makna kalimat ini.'], ['She got full marks without checking.', 'Dia TIDAK mendapat nilai sempurna.']], why: 'Had she checked = If she had checked.' },
+    { s: 'Were the [[canteen]] cheaper, more students would eat there.', q: 'What is the real situation?', a: 'The canteen is expensive, so not many students eat there.', no: [['The canteen is cheap, and it is always full of students.', 'Kebalikannya: kantinnya mahal dan tidak banyak yang makan di sana.'], ['The canteen closed down.', 'Tidak ada informasi itu.'], ['The canteen is cheap, but the students don’t like the food there.', 'Were … cheaper → kenyataannya kantinnya mahal, bukan murah.']], why: 'Were the canteen cheaper = If the canteen were cheaper (Type 2).' },
   ],
   echo: [
     { s: 'Had we left five minutes earlier, we would have caught the train.', ask: 'type', type: 3 },
     { s: 'Were I a millionaire, I would build a free library in every village.', ask: 'type', type: 2 },
     { s: 'Should it rain tomorrow, the ceremony will be held in the hall.', ask: 'type', type: 1 },
     { s: 'Had I eaten breakfast, I wouldn’t be so hungry now.', ask: 'type', type: 'mix' },
-    { s: 'Should you lose your library card, you will have to pay a fine.', ask: 'meaning', q: 'What happens if you lose your library card?', a: 'You pay a fine.', no: [['You get a free new card.', 'Kamu harus membayar denda (fine).'], ['You must leave the school.', 'Tidak disebutkan.'], ['Nothing happens.', 'Ada akibatnya: membayar denda.']] },
-    { s: 'Had the committee planned better, the festival would have been a success.', ask: 'meaning', q: 'How was the festival?', a: 'It was not very successful.', no: [['It was a big success.', 'Kebalikannya — kalimat Type 3 menunjukkan festival TIDAK sukses.'], ['It will happen next week.', 'Festival sudah terjadi.'], ['It was cancelled.', 'Festival tetap berlangsung, hanya kurang sukses.']] },
+    { s: 'Should you lose your library card, you will have to pay a fine.', ask: 'meaning', q: 'What happens if you lose your library card?', a: 'You have to pay some money.', no: [['You get a free new card.', 'Kamu harus membayar denda (fine).'], ['You must leave the school.', 'Tidak disebutkan.'], ['Nothing happens.', 'Ada akibatnya: membayar denda.']] },
+    { s: 'Had the committee planned better, the festival would have been a success.', ask: 'meaning', q: 'How was the festival?', a: 'It was not very successful.', no: [['It was a big success.', 'Kebalikannya — kalimat Type 3 menunjukkan festival TIDAK sukses.'], ['It will happen next week.', 'Festival sudah terjadi.'], ['It was cancelled because of bad planning.', 'Festival tetap berlangsung, hanya kurang sukses.']] },
   ],
   write: [
     { p: 'Rewrite with inversion (start with “Had”): If I had known about the sale, I would have bought two shirts.', pId: 'Tulis ulang dengan inversi (mulai dengan "Had").', type: 3, inv: true, need: ['sale'], starters: ['Had I known', 'I would have bought'], model: 'Had I known about the sale, I would have bought two shirts.' },

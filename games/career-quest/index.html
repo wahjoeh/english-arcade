@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <!-- english-arcade:cloud -->
-<script src="../../shared/config.js?v=12dcc16d"></script>
-<script src="../../shared/games.js?v=12dcc16d"></script>
-<script src="../../shared/cloud.js?v=12dcc16d" data-game="career-quest"></script>
+<script src="../../shared/config.js?v=6bd25d34"></script>
+<script src="../../shared/games.js?v=6bd25d34"></script>
+<script src="../../shared/cloud.js?v=6bd25d34" data-game="career-quest"></script>
 
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1f3c88">
 <meta name="description" content="Career Quest — an English job-application game for Indonesian high-school students (SMA): job ads, CV, application letter, formal phone expressions and job interviews.">
 <title>Career Quest · From Job Ad to Job Offer</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%92%BC</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='15' fill='%231f3c88'/><rect x='10' y='22' width='44' height='30' rx='5' fill='%23ffb703'/><path d='M24 22v-6a3 3 0 013-3h10a3 3 0 013 3v6' fill='none' stroke='%23ffb703' stroke-width='5'/><path d='M10 36h44' stroke='%231f3c88' stroke-width='4'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=Caveat:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="app">
@@ -23,39 +23,49 @@
   <section id="screen-board" class="screen"></section>
   <section id="screen-play" class="screen">
     <header id="hud">
-      <div class="hud-l"><button id="hud-exit" class="hbtn" title="Back to the job board">&#10094;</button><div id="hud-job"></div></div>
-      <div id="hud-track"></div>
+      <button id="hud-exit" class="hbtn" aria-label="Leave this application"></button>
+      <div id="hud-job"></div>
+      <div id="hud-mid">
+        <ol id="hud-track" aria-label="Application steps"></ol>
+        <div id="hud-meter" role="progressbar" aria-label="Score so far. 60 percent gets you hired." aria-valuemin="0" aria-valuemax="100" title="Your score. Pass the white line (60%) to get hired.">
+          <div class="hm-bar"><i style="width:0"></i><u></u></div><b id="hud-score">–</b><span id="hud-combo" aria-hidden="true"></span>
+        </div>
+      </div>
       <div class="hud-r">
-        <span id="hud-score" title="Your score so far">0%</span>
-        <button id="hud-book" class="hbtn" title="Handbook">&#128214;</button>
-        <button id="hud-tr" class="hbtn tr-btn" title="Show Indonesian translations">ID</button>
-        <button id="hud-sound" class="hbtn" title="Sound">&#128266;</button>
+        <button id="hud-book" class="hbtn" aria-label="Handbook"></button>
+        <button id="hud-tr" class="hbtn tr-btn" aria-label="Indonesian translations" aria-pressed="false">ID</button>
+        <button id="hud-sound" class="hbtn"></button>
       </div>
     </header>
     <main id="stage"></main>
   </section>
 </div>
-<div id="modal" class="hidden"><div class="modal-card"></div></div>
+<div id="modal" class="hidden"><div class="modal-card" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="vw-pop" class="hidden"></div>
-<div id="toasts"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="sr" class="sr-only" aria-live="polite"></div>
+<noscript><p style="padding:2em;text-align:center">Game ini memerlukan JavaScript. Aktifkan JavaScript lalu muat ulang halaman.</p></noscript>
 
 <script src="audio/index.js?v=1"></script>
 <script src="js/kvoice.js?v=1"></script>
-<script src="js/core.js?v=4"></script>
-<script src="js/data.js?v=3"></script>
-<script src="js/jobs/barista.js?v=3"></script>
-<script src="js/jobs/library.js?v=3"></script>
-<script src="js/jobs/hotel.js?v=3"></script>
-<script src="js/jobs/design.js?v=3"></script>
-<script src="js/jobs/travel.js?v=3"></script>
-<script src="js/jobs/tech.js?v=3"></script>
-<script src="js/ui.js?v=3"></script>
-<script src="js/stage-ad.js?v=3"></script>
-<script src="js/stage-cv.js?v=3"></script>
-<script src="js/stage-letter.js?v=3"></script>
-<script src="js/stage-call.js?v=3"></script>
-<script src="js/stage-interview.js?v=3"></script>
-<script src="js/stage-offer.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/core.js?v=5"></script>
+<script src="js/data.js?v=5"></script>
+<script src="js/art.js?v=5"></script>
+<script src="js/jobs/barista.js?v=5"></script>
+<script src="js/jobs/library.js?v=5"></script>
+<script src="js/jobs/hotel.js?v=5"></script>
+<script src="js/jobs/design.js?v=5"></script>
+<script src="js/jobs/travel.js?v=5"></script>
+<script src="js/jobs/tech.js?v=5"></script>
+<script src="js/ui.js?v=5"></script>
+<script src="js/review.js?v=5"></script>
+<script src="js/stage-ad.js?v=5"></script>
+<script src="js/stage-cv.js?v=5"></script>
+<script src="js/stage-letter.js?v=5"></script>
+<script src="js/stage-call.js?v=5"></script>
+<script src="js/stage-interview.js?v=5"></script>
+<script src="js/stage-offer.js?v=5"></script>
+<script src="js/main.js?v=5"></script>
+<script>if (document.querySelector('script[data-game]')) document.body.classList.add('in-hub');</script>
 </body>
 </html>

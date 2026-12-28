@@ -23,18 +23,18 @@ MECH.inspect = {
       (task.rush ? '⚡ <b>' + esc(task.title || 'Rush hour') + '!</b> ' : '') + 'Letters slide onto your desk. Check every part against the rulebook. <b>SEND</b> correct personal letters; <b>RETURN</b> broken ones and say why.' + (relaxed ? ' (Relaxed mode: no timer.)' : ''),
       'Periksa setiap surat dengan buku aturan. SEND jika benar; RETURN jika ada kesalahan, lalu pilih alasannya. Pintasan: S = send, R = return, angka = alasan.'));
     const desk = document.createElement('div'); desk.className = 'desk pop-in';
-    desk.innerHTML = `<aside class="rulebook card"><h4>📕 Today's rulebook</h4>
-        <p class="rb-ok">A personal letter needs: 👋 a friendly greeting · 💌 an informal sign-off · ✍️ a signature · 🔀 parts in the right order${rules.includes('no-date') ? ' · 📅 a date (letters only)' : ''}.</p>
+    desk.innerHTML = `<details class="rulebook card" ${window.innerWidth > 720 || !Save.data.seen.rulebook ? 'open' : ''}><summary>📕 Today's rulebook</summary>
+        <p class="rb-ok">A personal letter needs: 👋 a friendly greeting · 💌 an informal sign-off · ✍️ a signature · 🔀 the right order${rules.includes('no-date') ? ' · 📅 a date (letters only)' : ''}.</p>
         <ul>${rules.map((r) => `<li>${FLAWS[r].icon} <b>${FLAWS[r].name}</b><small>${esc(FLAWS[r].id)}</small></li>`).join('')}</ul>
-        <button class="btn sm ghost" id="rb-hb">📖 Letter parts</button></aside>
+        <button class="btn sm ghost" id="rb-hb">📖 Letter parts</button></details>
       <div class="desk-main">
         <div class="desk-top"><span class="d-count">✉️ <b>0</b>/${n}</span>${relaxed ? '<span class="d-timer">🐢 relaxed</span>' : `<span class="d-timer">⏱ <b>${left}</b>s</span>`}
           <span class="d-miss" title="Mistakes">${'<i></i>'.repeat(3)}</span><span class="d-combo"></span></div>
         ${relaxed ? '' : '<div class="d-bar"><i style="width:100%"></i></div>'}
-        <div class="desk-slot"><div class="desk-wait"><p>🕊️ Coco is waiting with the mail bag…</p><button class="btn primary big" id="d-start">Open the window · start shift ›</button></div></div>
-        <div class="stamps hidden"><button class="stamp-btn send" data-a="send">✅ SEND <small>S</small></button><button class="stamp-btn ret" data-a="ret">↩️ RETURN <small>R</small></button></div>
-        <div class="reasons hidden"><b>Why are you returning it?</b><div>${rules.map((r, i) => `<button class="chip rs" data-r="${r}">${FLAWS[r].icon} ${FLAWS[r].name} <small>${i + 1}</small></button>`).join('')}</div><button class="btn sm ghost" id="rs-cancel">Cancel</button></div>
-        <div class="citation"></div>
+        <div class="desk-slot"><div class="desk-wait">${coco('happy', 'xl')}<p>Coco is waiting with the mail bag…</p><button class="btn primary big" id="d-start">Open the window · start shift ›</button></div></div>
+        <div class="desk-bar"><div class="stamps hidden"><button class="stamp-btn send" data-a="send">✅ SEND <small>S</small></button><button class="stamp-btn ret" data-a="ret">↩️ RETURN <small>R</small></button></div>
+        <div class="reasons hidden"><b>Why are you returning it? <small class="tr">Kenapa dikembalikan?</small></b><div>${rules.map((r, i) => `<button class="chip rs" data-r="${r}">${FLAWS[r].icon} ${FLAWS[r].name} <small>${i + 1}</small></button>`).join('')}</div><button class="btn sm ghost" id="rs-cancel">↩️ Back</button></div></div>
+        <div class="citation" aria-live="polite"></div>
       </div>`;
     root.appendChild(desk);
     $('#rb-hb', desk).onclick = () => handbook('structure');
@@ -46,13 +46,16 @@ MECH.inspect = {
       if (!relaxed) { $('.d-timer b', desk).textContent = Math.max(0, left); $('.d-bar i', desk).style.width = (left / task.time * 100) + '%'; $('.d-timer', desk).classList.toggle('low', left <= 15); }
     };
     const show = () => {
-      if (done) return;
+      if (done || !desk.isConnected) return;
       if (k >= n) return finish();
+      TapGuard.hit();
       busy = false; paused = false;
       const L = queue[k];
-      slot.innerHTML = `<div class="desk-letter slide-in">${renderLetter(L, { stamp: pick(['🌸', '🐚', '🌺', '⛵', '🍍']) })}</div>`;
+      slot.innerHTML = `<div class="desk-letter slide-in">${renderLetter(L, { stamp: pick(['🌸', '🐚', '🌺', '⛵', '🌻']) })}</div>`;
       stamps.classList.remove('hidden'); reasons.classList.add('hidden'); cit.innerHTML = '';
       Sound.play('slide'); hud();
+      const top = $('.desk-main', desk).getBoundingClientRect().top, bar = $('#hud').offsetHeight;
+      if (top < bar || top > bar + 90) window.scrollBy({ top: top - bar - 6, behavior: calm() ? 'auto' : 'smooth' });
     };
     const inkStamp = (txt, cls) => {
       const lt = $('.desk-letter', slot); if (!lt) return;
@@ -73,25 +76,26 @@ MECH.inspect = {
       inkStamp(action === 'send' ? 'SENT ✓' : 'RETURNED', action === 'send' ? 'ok' : 'ret');
       stamps.classList.add('hidden'); reasons.classList.add('hidden');
       if (got === 2) {
-        right++; combo++; Sound.play('good');
+        right++; combo++; Sound.play('good'); streak(true, null); Mist.hit(L.flaw ? 'i:' + L.flaw : 'i:ok');
         if (combo > 0 && combo % 3 === 0) { addCoins(2, $('.d-combo', desk)); }
         hud();
         setTimeout(() => { const lt = $('.desk-letter', slot); if (lt) lt.classList.add(action === 'send' ? 'slide-out' : 'slide-back'); }, 380);
         setTimeout(() => { k++; show(); }, 820);
         return;
       }
-      combo = 0; if (got === 0) { mistakes++; Sound.play('bad'); UI.shake(desk); } else Sound.play('ok');
-      G.miss('Inspection Desk', `Letter from ${L.from}`, L.flaw ? `RETURN · ${FLAWS[L.flaw].name}` : 'SEND (the letter was correct)', Rich.plain(msg.replace(/<[^>]+>/g, '')));
+      combo = 0; streak(false); if (got === 0) { mistakes++; Sound.play('bad'); UI.shake(desk); } else Sound.play('ok');
+      G.miss('Inspection Desk', `Letter from ${L.from}`, L.flaw ? `RETURN · ${FLAWS[L.flaw].name}` : 'SEND (the letter was correct)', Rich.plain(msg.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '')).replace(/^[❌🟡]\s*/u, ''), L.flaw ? 'i:' + L.flaw : 'i:ok');
       hud();
       slot.innerHTML = `<div class="desk-letter">${renderLetter(L, { reveal: true, stamp: '🔍' })}<div class="ink ${got ? 'part' : 'bad'}">${got ? 'ALMOST' : 'OOPS'}</div></div>`;
       cit.innerHTML = `<div class="cite-slip pop-in"><div class="cs-h">📋 CITATION · Mistake ${mistakes}${mistakes >= 3 ? ' — <i>Careful, carrier!</i>' : ''}</div><div>${msg}</div><button class="btn primary" id="cs-ok">Got it · next letter ›</button></div>`;
       $('#cs-ok', cit).onclick = () => { k++; show(); };
+      $('#cs-ok', cit).focus({ preventScroll: true }); TapGuard.hit(); UI.scrollTo(cit);
     };
     const finish = () => {
       if (done) return; done = true; paused = true; clearInterval(timer);
       document.removeEventListener('keydown', kd);
       const unanswered = n - k;
-      for (let i = k; i < n; i++) { G.add('structure', 0, 2); G.miss('Inspection Desk', `Letter from ${queue[i].from}`, queue[i].flaw ? 'RETURN · ' + FLAWS[queue[i].flaw].name : 'SEND', 'Waktu habis sebelum surat ini diperiksa.'); }
+      for (let i = k; i < n; i++) { G.add('structure', 0, 2); G.miss('Inspection Desk', `Letter from ${queue[i].from}`, queue[i].flaw ? 'RETURN · ' + FLAWS[queue[i].flaw].name : 'SEND', 'Waktu habis sebelum surat ini diperiksa.', queue[i].flaw ? 'i:' + queue[i].flaw : 'i:ok'); }
       stamps.classList.add('hidden'); reasons.classList.add('hidden'); cit.innerHTML = '';
       const perfect = !mistakes && !unanswered && right === n;
       if (perfect) { award('eagle'); UI.confetti(50); }
@@ -99,28 +103,31 @@ MECH.inspect = {
       if (!relaxed && left > 0 && !unanswered) addCoins(Math.ceil(left / 15), slot);
       slot.innerHTML = `<div class="desk-done pop-in"><h3>${unanswered ? '⏰ Time’s up!' : '🔔 Shift complete!'}</h3>
         <p><b>${right}</b> of ${n} letters handled perfectly · ${mistakes} mistake${mistakes === 1 ? '' : 's'}${unanswered ? ` · ${unanswered} not checked` : ''}</p>
-        <p class="small">${perfect ? '🦉 Grandpa Ollie: "Not a single mistake! You have the eyes of an owl."' : '🦉 Grandpa Ollie: "Remember: greeting, informal sign-off, signature, right order!"'}</p></div>`;
+        <div class="ollie-say">${face('ollie', { mood: perfect ? 'love' : 'happy' })}<p>${perfect ? 'Grandpa Ollie: "Not a single mistake! You have the eyes of an owl."' : 'Grandpa Ollie: "Remember: greeting, informal sign-off, signature, right order!"'}</p></div></div>`;
       taskEnd(root, 'Next task ›', next);
     };
+    const openReasons = () => { if (busy || done) return; reasons.classList.remove('hidden'); stamps.classList.add('hidden'); TapGuard.hit(); };
     const kd = (e) => {
-      if (busy || done || paused || UI.modalOpen || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      if (busy || done || paused || UI.modalOpen || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
       const key = e.key.toLowerCase();
       if (key === 's' && !stamps.classList.contains('hidden')) resolveL('send');
-      else if (key === 'r' && !stamps.classList.contains('hidden')) { reasons.classList.remove('hidden'); }
+      else if (key === 'r' && !stamps.classList.contains('hidden')) openReasons();
       else if (/^[1-9]$/.test(key) && !reasons.classList.contains('hidden') && rules[+key - 1]) resolveL('ret', rules[+key - 1]);
     };
     document.addEventListener('keydown', kd);
     G.cleanup.push(() => document.removeEventListener('keydown', kd));
     $$('.stamp-btn', desk).forEach((b) => b.onclick = () => {
-      if (b.dataset.a === 'send') resolveL('send'); else { reasons.classList.remove('hidden'); reasons.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      if (b.dataset.a === 'send') resolveL('send'); else openReasons();
     });
     $$('.rs', desk).forEach((b) => b.onclick = () => resolveL('ret', b.dataset.r));
-    $('#rs-cancel', desk).onclick = () => reasons.classList.add('hidden');
+    $('#rs-cancel', desk).onclick = () => { reasons.classList.add('hidden'); stamps.classList.remove('hidden'); TapGuard.hit(); };
     $('#d-start', desk).onclick = () => {
+      Save.data.seen.rulebook = 1; Save.save();
+      if (window.innerWidth <= 720) $('.rulebook', desk).open = false;
       Music.setMood(task.rush ? 'rush' : 'calm');
       if (!relaxed) {
         timer = setInterval(() => {
-          if (paused || done || UI.modalOpen) return;
+          if (paused || done || UI.paused) return;
           left--; hud();
           if (left <= 10 && left > 0) Sound.play('tick');
           if (left <= 0) finish();

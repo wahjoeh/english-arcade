@@ -4,12 +4,12 @@
    ============================================================ */
 const WS = ['who', 'what', 'when', 'where', 'why', 'how'];
 const W_INFO = {
-  who: { q: 'Who was involved?', id: 'Siapa yang terlibat?', c: '#d9483b' },
-  what: { q: 'What happened?', id: 'Apa yang terjadi?', c: '#e08a1e' },
-  when: { q: 'When did it happen?', id: 'Kapan terjadinya?', c: '#c9a227' },
-  where: { q: 'Where did it happen?', id: 'Di mana terjadinya?', c: '#3d9a5f' },
-  why: { q: 'Why did it happen?', id: 'Mengapa terjadi?', c: '#3a78c2' },
-  how: { q: 'How did it happen / how were people helped?', id: 'Bagaimana terjadinya / penanganannya?', c: '#8a55c2' },
+  who: { q: 'Who was involved?', id: 'Siapa yang terlibat?', c: '#c0392b' },
+  what: { q: 'What happened?', id: 'Apa yang terjadi?', c: '#a85800' },
+  when: { q: 'When did it happen?', id: 'Kapan terjadinya?', c: '#836600' },
+  where: { q: 'Where did it happen?', id: 'Di mana terjadinya?', c: '#2b7a49' },
+  why: { q: 'Why did it happen?', id: 'Mengapa terjadi?', c: '#2f6aad' },
+  how: { q: 'How did it happen / how were people helped?', id: 'Bagaimana terjadinya / penanganannya?', c: '#7a48ae' },
 };
 
 const NEWS_VALUES = {
@@ -38,26 +38,26 @@ const DOC_KINDS = {
 };
 
 const EDITOR = { name: 'Mira Santika', role: 'Editor-in-Chief', look: { skin: 1, hair: 'bun', hairC: '#3a2418', top: '#b3261e', outfit: 'suit', glasses: true, fem: true } };
-const ANCHOR = { name: 'Bima Santoso', look: { skin: 2, hair: 'short', hairC: '#1a1410', top: '#22314f', outfit: 'suit' } };
+const ANCHOR = { name: 'Dinda Santoso', look: { skin: 2, hair: 'bun', hairC: '#1a1410', top: '#22314f', outfit: 'suit', fem: true } };
 
 /* tips for the morning triage. news:false = not newsworthy */
 const TIP_POOL = [
-  { t: 'My neighbour\'s cat had a bath this morning.', tr: 'Kucing tetanggaku mandi pagi ini.', news: false, why: 'Nothing unusual and it affects nobody.' },
-  { t: 'It rained a little in the afternoon, as usual.', tr: 'Hujan sedikit di sore hari, seperti biasa.', news: false, why: 'Normal weather is not news.' },
-  { t: 'The school canteen sells fried rice every day.', tr: 'Kantin sekolah menjual nasi goreng setiap hari.', news: false, why: 'Routine, nothing new happened.' },
-  { t: 'A student\'s favourite colour is blue.', tr: 'Warna favorit seorang siswa adalah biru.', news: false, why: 'Personal and unimportant for readers.' },
-  { t: 'An office worker had coffee before work.', tr: 'Seorang pegawai kantor minum kopi sebelum bekerja.', news: false, why: 'Everyday routine, not news.' },
-  { t: 'The city bus left the terminal on time today.', tr: 'Bus kota berangkat dari terminal tepat waktu hari ini.', news: false, why: 'Normal and expected — no news value.' },
-  { t: 'My uncle bought a new pair of socks.', tr: 'Pamanku membeli sepasang kaus kaki baru.', news: false, why: 'A private, ordinary event.' },
-  { t: 'The President will visit Kota Harapan next week to open the new train station.', tr: 'Presiden akan mengunjungi Kota Harapan minggu depan untuk meresmikan stasiun kereta baru.', news: true, value: 'prominence', ok: ['proximity', 'impact', 'timeliness'] },
-  { t: 'A 9-year-old girl returned a wallet with Rp20 million inside to its owner.', tr: 'Seorang gadis berusia 9 tahun mengembalikan dompet berisi Rp20 juta kepada pemiliknya.', news: true, value: 'human', ok: ['proximity'] },
-  { t: 'Fuel prices will rise by 10 percent starting tomorrow.', tr: 'Harga BBM akan naik 10 persen mulai besok.', news: true, value: 'impact', ok: ['timeliness'] },
-  { t: 'Supporters of two football clubs clashed after the derby; police arrested 12 people.', tr: 'Suporter dua klub sepak bola bentrok setelah laga derbi; polisi menangkap 12 orang.', news: true, value: 'conflict', ok: ['timeliness', 'proximity', 'impact'] },
-  { t: 'A farmer in Kota Harapan grew a 40-kilogram watermelon, the biggest in Java.', tr: 'Seorang petani di Kota Harapan menanam semangka seberat 40 kilogram, yang terbesar di Jawa.', news: true, value: 'novelty', ok: ['proximity', 'human'] },
-  { t: 'A world-famous K-pop group will hold a free concert in Harapan City Park.', tr: 'Grup K-pop terkenal dunia akan menggelar konser gratis di Taman Kota Harapan.', news: true, value: 'prominence', ok: ['proximity', 'timeliness'] },
-  { t: 'Two villages are arguing over who owns a new spring of clean water.', tr: 'Dua desa berselisih tentang siapa pemilik mata air bersih yang baru.', news: true, value: 'conflict', ok: ['proximity', 'impact'] },
-  { t: 'A 100-year-old grandmother finished her first marathon this morning.', tr: 'Seorang nenek berusia 100 tahun menyelesaikan maraton pertamanya pagi ini.', news: true, value: 'novelty', ok: ['human', 'timeliness'] },
-  { t: 'Free school lunches will start for 50,000 students in Kota Harapan next month.', tr: 'Makan siang gratis di sekolah akan dimulai untuk 50.000 siswa di Kota Harapan bulan depan.', news: true, value: 'impact', ok: ['proximity', 'timeliness'] },
+  { t: 'My neighbour\'s cat had a bath this morning.', tr: 'Kucing tetanggaku mandi pagi ini.', news: false, why: 'Nothing unusual and it affects nobody.', whyTr: 'Tidak ada yang tidak biasa dan tidak berdampak pada siapa pun.' },
+  { t: 'It rained a little in the afternoon, as usual.', tr: 'Hujan sedikit di sore hari, seperti biasa.', news: false, why: 'Normal weather is not news.', whyTr: 'Cuaca yang biasa saja bukan berita.' },
+  { t: 'The school canteen sells fried rice every day.', tr: 'Kantin sekolah menjual nasi goreng setiap hari.', news: false, why: 'Routine, nothing new happened.', whyTr: 'Rutinitas, tidak ada hal baru yang terjadi.' },
+  { t: 'A student\'s favourite colour is blue.', tr: 'Warna favorit seorang siswa adalah biru.', news: false, why: 'Personal and unimportant for readers.', whyTr: 'Urusan pribadi dan tidak penting bagi pembaca.' },
+  { t: 'An office worker had coffee before work.', tr: 'Seorang pegawai kantor minum kopi sebelum bekerja.', news: false, why: 'Everyday routine, not news.', whyTr: 'Rutinitas sehari-hari, bukan berita.' },
+  { t: 'The city bus left the terminal on time today.', tr: 'Bus kota berangkat dari terminal tepat waktu hari ini.', news: false, why: 'Normal and expected — no news value.', whyTr: 'Normal dan memang sudah seharusnya, jadi tidak ada nilai berita.' },
+  { t: 'My uncle bought a new pair of socks.', tr: 'Pamanku membeli sepasang kaus kaki baru.', news: false, why: 'A private, ordinary event.', whyTr: 'Kejadian pribadi yang biasa saja.' },
+  { t: 'The President will visit Kota Harapan next week to open the new train station.', tr: 'Presiden akan mengunjungi Kota Harapan minggu depan untuk meresmikan stasiun kereta baru.', news: true, value: 'prominence', ok: ['proximity', 'impact', 'timeliness'], whyTr: 'Melibatkan tokoh terkenal (Presiden): "prominence".' },
+  { t: 'A 9-year-old girl returned a wallet with Rp20 million inside to its owner.', tr: 'Seorang gadis berusia 9 tahun mengembalikan dompet berisi Rp20 juta kepada pemiliknya.', news: true, value: 'human', ok: ['proximity', 'novelty'], whyTr: 'Kisah yang menyentuh hati: "human interest".' },
+  { t: 'Fuel prices will rise by 10 percent starting tomorrow.', tr: 'Harga BBM akan naik 10 persen mulai besok.', news: true, value: 'impact', ok: ['timeliness', 'proximity'], whyTr: 'Berdampak pada banyak orang: "impact".' },
+  { t: 'Supporters of two football clubs clashed after the derby; police arrested 12 people.', tr: 'Suporter dua klub sepak bola bentrok setelah laga derbi; polisi menangkap 12 orang.', news: true, value: 'conflict', ok: ['timeliness', 'proximity', 'impact'], whyTr: 'Ada bentrokan antarkelompok: "conflict".' },
+  { t: 'A farmer in Kota Harapan grew a 40-kilogram watermelon, the biggest in Java.', tr: 'Seorang petani di Kota Harapan menanam semangka seberat 40 kilogram, yang terbesar di Jawa.', news: true, value: 'novelty', ok: ['proximity', 'human'], whyTr: 'Tidak biasa, terbesar se-Jawa: "novelty".' },
+  { t: 'A world-famous K-pop group will hold a free concert in Harapan City Park.', tr: 'Grup K-pop terkenal dunia akan menggelar konser gratis di Taman Kota Harapan.', news: true, value: 'prominence', ok: ['proximity', 'timeliness', 'novelty'], whyTr: 'Grup yang terkenal di dunia: "prominence".' },
+  { t: 'Two villages are arguing over who owns a new spring of clean water.', tr: 'Dua desa berselisih tentang siapa pemilik mata air bersih yang baru.', news: true, value: 'conflict', ok: ['proximity', 'impact', 'timeliness'], whyTr: 'Ada perselisihan: "conflict".' },
+  { t: 'A 100-year-old grandmother finished her first marathon this morning.', tr: 'Seorang nenek berusia 100 tahun menyelesaikan maraton pertamanya pagi ini.', news: true, value: 'novelty', ok: ['human', 'timeliness'], whyTr: 'Sangat langka: "novelty".' },
+  { t: 'Free school lunches will start for 50,000 students in Kota Harapan next month.', tr: 'Makan siang gratis di sekolah akan dimulai untuk 50.000 siswa di Kota Harapan bulan depan.', news: true, value: 'impact', ok: ['proximity', 'timeliness', 'novelty'], whyTr: 'Berdampak pada 50.000 siswa: "impact".' },
 ];
 
 /* pool for the 5W Rush mini-game (stories add their lead chunks too) */
@@ -66,7 +66,7 @@ const RUSH_POOL = [
   ['opened a new library', 'what'], ['won the national science fair', 'what'], ['was hit by a strong earthquake', 'what'], ['cleaned the beach', 'what'], ['caught fire', 'what'], ['found a rare turtle', 'what'],
   ['last Monday evening', 'when'], ['at 9 a.m. yesterday', 'when'], ['early on Sunday morning', 'when'], ['during the school holiday', 'when'], ['on 17 August 2026', 'when'], ['two hours before the match', 'when'],
   ['in Harapan City Park', 'where'], ['at SMAN 5 Kota Harapan', 'where'], ['on the toll road near the airport', 'where'], ['in Harapan Bay', 'where'], ['at the city hall', 'where'], ['in a small village in West Java', 'where'],
-  ['because of a short circuit', 'why'], ['after heavy rain', 'why'], ['to celebrate Independence Day', 'why'], ['due to strong winds', 'why'], ['because the bridge was too old', 'why'], ['to protect sea turtles', 'why'],
+  ['because of a short circuit', 'why'], ['because of heavy rain', 'why'], ['to celebrate Independence Day', 'why'], ['due to strong winds', 'why'], ['because the bridge was too old', 'why'], ['to protect sea turtles', 'why'],
   ['by using rubber boats', 'how'], ['with the help of a drone', 'how'], ['by collecting plastic bottles', 'how'], ['using fire trucks and water cannons', 'how'], ['by working together in teams', 'how'], ['with a simple app on their phones', 'how'],
 ];
 
@@ -149,6 +149,7 @@ const BADGES = {
   triage: { icon: '📮', name: 'News Sense', desc: 'Sort every morning tip correctly.' },
   star3: { icon: '🏆', name: 'Front Page Star', desc: 'Get 3 stars on any story.' },
   pulitzer: { icon: '🥇', name: 'Harapan Pulitzer', desc: 'Get 3 stars on every story.' },
+  fixer: { icon: '🩹', name: 'Correction Desk', desc: 'Master 10 of your mistakes at the Correction Desk.' },
 };
 
 /* stylised city map of Kota Harapan (viewBox 1000 x 640) */

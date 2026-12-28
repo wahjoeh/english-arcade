@@ -28,7 +28,7 @@ RECIPES.push({
     { t: 'How to Give First Aid for a Minor Burn', ok: 1, why: 'Judul “How to …” = goal procedure text.' },
     { t: 'Toothpaste Is Good for Burns', ok: 0, why: 'Itu opini — dan SALAH secara medis. Bukan judul procedure.' },
     { t: 'The Day I Burnt My Finger', ok: 0, why: 'Itu judul recount (pengalaman).' },
-    { t: 'Why Fire Is Hot', ok: 0, why: 'Itu judul explanation text.' },
+    { t: 'How Kevin Got a Burn in Cooking Club', ok: 0, why: 'Ada kata “How”, tapi ini cerita kejadian (recount), bukan petunjuk pertolongan.' },
   ],
   matLabel: 'What you need', toolLabel: null,
   items: [
@@ -47,12 +47,12 @@ RECIPES.push({
     { q: 'How long should you cool the burn?', qId: 'Berapa lama luka bakar didinginkan?', t: 'under cool running water for 10 to 20 minutes', bad: ['under ice water for two hours', 'under hot water for one minute'], why: 'Dinginkan dengan air mengalir yang sejuk (bukan es, bukan air panas) selama 10–20 menit.' },
   ],
   steps: [
-    { t: 'Move away from the heat source immediately.', id: 'Segera menjauh dari sumber panas.', v: 'Move', opts: ['Fry', 'Stir'], why: 'Berpindah/menjauh = move.', adv: 'immediately', advWhy: 'segera, jangan ditunda.' },
-    { t: 'Hold the burn under cool running water for 10 to 20 minutes.', id: 'Tahan bagian yang terbakar di bawah air mengalir yang sejuk selama 10–20 menit.', v: 'Hold', opts: ['Fry', 'Peel'], why: 'Menahan sesuatu di satu posisi = hold.', adv: 'for 10 to 20 minutes', advWhy: 'durasi pendinginan yang dianjurkan.' },
-    { t: 'Remove rings or tight things near the burn before it swells.', id: 'Lepaskan cincin atau benda ketat di dekat luka sebelum membengkak.', v: 'Remove', opts: ['Glue', 'Boil'], why: 'Melepas = remove.', adv: 'before it swells', advWhy: 'sebelum bengkak (adverb of time).' },
-    { t: 'Do not put ice, butter or toothpaste on the burn.', id: 'Jangan menaruh es, mentega, atau pasta gigi pada luka bakar.', v: 'put', opts: ['peel', 'glue'], why: 'Kalimat larangan: Do not + V1 (put). Es, mentega, dan pasta gigi memperparah luka.' },
-    { t: 'Cover the burn loosely with cling film.', id: 'Tutup luka bakar secara longgar dengan plastik wrap.', v: 'Cover', opts: ['Peel', 'Stir'], why: 'Menutup = cover.', adv: 'loosely', advWhy: 'longgar, jangan dibalut kencang.' },
-    { t: 'See a doctor if the burn is bigger than your hand or blisters badly.', id: 'Temui dokter jika luka lebih besar dari telapak tanganmu atau melepuh parah.', v: 'See', opts: ['Fry', 'Fold'], why: 'Menemui dokter = see a doctor.' },
+    { t: 'Move away from the heat source immediately.', id: 'Segera menjauh dari sumber panas.', v: 'Move', opts: ['Fry', 'Stir'], why: 'Berpindah/menjauh = move.', adv: 'immediately', advWhy: 'segera, jangan ditunda.', needs: [] },
+    { t: 'Hold the burn under cool running water for 10 to 20 minutes.', id: 'Tahan bagian yang terbakar di bawah air mengalir yang sejuk selama 10–20 menit.', v: 'Hold', opts: ['Rub', 'Freeze'], why: 'Menahan sesuatu di satu posisi = hold.', adv: 'for 10 to 20 minutes', advWhy: 'durasi pendinginan yang dianjurkan.', needs: [0] },
+    { t: 'Remove rings or tight things near the burn before it swells.', id: 'Lepaskan cincin atau benda ketat di dekat luka sebelum membengkak.', v: 'Remove', opts: ['Glue', 'Tie'], why: 'Melepas = remove.', adv: 'before it swells', advWhy: 'sebelum bengkak (adverb of time).', needs: [0] },
+    { t: 'Do not put ice, butter or toothpaste on the burn.', id: 'Jangan menaruh es, mentega, atau pasta gigi pada luka bakar.', v: 'put', opts: ['peel', 'cut'], why: 'Kalimat larangan: Do not + V1 (put). Es, mentega, dan pasta gigi memperparah luka.', needs: [0] },
+    { t: 'Cover the burn loosely with cling film.', id: 'Tutup luka bakar secara longgar dengan plastik wrap.', v: 'Cover', opts: ['Rub', 'Stir'], why: 'Menutup = cover.', adv: 'loosely', advWhy: 'longgar, jangan dibalut kencang.', needs: [1, 2, 3] },
+    { t: 'See a doctor if the burn is bigger than your hand or blisters badly.', id: 'Temui dokter jika luka lebih besar dari telapak tanganmu atau melepuh parah.', v: 'See', opts: ['Fold', 'Fry'], why: 'Menemui dokter = see a doctor.' },
   ],
   note: 'Never burst the blisters. If you are not sure, ask an adult or call a doctor.',
   fix: {

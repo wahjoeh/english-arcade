@@ -21,15 +21,29 @@ function mapScale() { return Math.min(2, Math.sqrt(6.5e6 / (W * H))); }
    only shows part of the prison (about 120 tiles of area).          */
 const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 if (IS_TOUCH) document.body.classList.add('touch');
-const NEXT_HINT = IS_TOUCH ? 'Tap &#9654;' : 'E / Space &#9654;';
-$('dlg-next').innerHTML = NEXT_HINT;
-if (IS_TOUCH) $('btn-translate').textContent = 'Terjemahkan';
+const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+let dprCap = 2;   // lowered automatically on slow phones
+// only touch the DOM when the text really changes (this runs every frame)
+function setHTML(node, html) { if (node._html !== html) { node._html = html; node.innerHTML = html; } }
+// swallow pointer taps for a moment after the screen changes, so one tap never does two things
+let tapGuardUntil = 0;
+function guardTaps(ms) { tapGuardUntil = Math.max(tapGuardUntil, performance.now() + ms); }
+document.addEventListener('click', (e) => { if (e.isTrusted && e.detail > 0 && performance.now() < tapGuardUntil) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+// a button that fills up before it can be pressed (time to read the explanation)
+let holdTimer = 0;
+function holdButton(b, ms) {
+  b.classList.remove('holding'); void b.offsetWidth;
+  b.style.setProperty('--hold', ms + 'ms');
+  b.classList.add('holding');
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(() => b.classList.remove('holding'), ms);
+}
 let VW = 960, VH = 576, DPR = 1, ZOOM = 1;
 const cam = { x: 0, y: 0 };
 function resize() {
   const r = canvas.getBoundingClientRect();
   VW = Math.max(1, r.width); VH = Math.max(1, r.height);
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, dprCap);
   canvas.width = Math.round(VW * DPR); canvas.height = Math.round(VH * DPR);
   // show about 110 tiles of area, and never more than 14 tiles along the long side
   ZOOM = Math.sqrt((VW * VH) / (TILE * TILE * 110));
@@ -64,6 +78,7 @@ function roomAt(e) {
 function showRoom(r) {
   const el = $('room-label');
   el.innerHTML = `<small>You are in</small>${r.en}<i>${r.id}</i>`;
+  el.setAttribute('aria-label', r.en);
   el.classList.remove('hidden');
   el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
   clearTimeout(roomTimer);
@@ -94,6 +109,10 @@ const G = {
   usedQ: new Set(),
   wrongAnswers: 0,
   flash: 0,
+  streak: 0, bestStreak: 0,   // correct answers in a row
+  tries: 0, right: 0,         // English answers in this case
+  mistakes: [],               // questions missed in this case
+  idle: 0,                    // seconds walked without a new clue
   storm: { next: 4, second: 0 },
   ambT: 3, stepT: 0, beatT: 0,
   power: true,          // false during a power cut (Medium)
@@ -104,10 +123,17 @@ const G = {
 
 /* ---------- save ---------- */
 const SAVE_KEY = 'night-warden-progress';
-let progress = { stars: LEVELS.map(() => 0), sound: true, translate: false };
+let progress = { stars: LEVELS.map(() => 0), sound: true, translate: false, review: [], mastered: 0, badges: {}, best: {}, coach: false };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-  if (s && Array.isArray(s.stars)) { progress = Object.assign(progress, s); while (progress.stars.length < LEVELS.length) progress.stars.push(0); progress.stars = progress.stars.map((x) => x || 0); }
+  if (s && Array.isArray(s.stars)) {
+    progress = Object.assign(progress, s);
+    while (progress.stars.length < LEVELS.length) progress.stars.push(0);
+    progress.stars = progress.stars.map((x) => x || 0);
+    if (!Array.isArray(progress.review)) progress.review = [];
+    if (!progress.badges || typeof progress.badges !== 'object') progress.badges = {};
+    if (s.coach === undefined) progress.coach = progress.stars.some((x) => x > 0);   // veterans need no guide
+  }
 } catch (e) { /* ignore */ }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (e) { /* ignore */ } }
 G.translate = !!progress.translate;
@@ -183,6 +209,8 @@ const Sound = {
   blip() { this.tone(420 + Math.random() * 120, 0.035, 'square', 0.018); },
   clue() { [660, 880, 1175].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.07, i * 0.09)); },
   click() { this.tone(300, 0.05, 'triangle', 0.05); },
+  combo(n) { this.tone(880 + Math.min(n, 8) * 90, 0.12, 'sine', 0.06, 0.22); this.tone(1320 + Math.min(n, 8) * 90, 0.16, 'sine', 0.05, 0.3); },
+  star(k) { this.tone([784, 988, 1319][k], 0.3, 'triangle', 0.09); this.tone([1568, 1976, 2637][k], 0.22, 'sine', 0.04, 0.05); },
   right() { [784, 1046].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.08, i * 0.1)); },
   wrong() { this.tone(180, 0.4, 'square', 0.06, 0, 90); },
   alarm() { for (let i = 0; i < 3; i++) this.tone(520, 0.38, 'sawtooth', 0.035, i * 0.42, 880); },
@@ -225,7 +253,7 @@ function overlaps(x, y, b) { return Math.abs(b.x - x) < 15 && Math.abs(b.y - y) 
 function canMove(ent, x, y) {
   if (!tileFree(x, y)) return false;
   for (const o of [G.player, ...G.npcs]) {
-    if (!o || o === ent) continue;
+    if (!o || o === ent || (ent === G.player && o.path)) continue;   // walkers step aside
     if (overlaps(x, y, o) && !overlaps(ent.x, ent.y, o)) return false;
   }
   return true;
@@ -235,7 +263,13 @@ const inYard = (e) => e && e.x > YARD.x0 * TILE && e.x < YARD.x1 * TILE && e.y >
 function fmtTime(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function showScreen(id) {
   for (const s of document.querySelectorAll('.screen')) s.classList.add('hidden');
-  if (id) $(id).classList.remove('hidden');
+  if (!id) { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); return; }
+  guardTaps(300);
+  const scr = $(id);
+  scr.classList.remove('hidden');
+  // keyboard users start inside the panel that just opened
+  const first = scr.querySelector('.btn.primary:not(.hidden):not(:disabled), .kp-key, .lever');
+  if (first && !IS_TOUCH && id !== 'screen-title') first.focus({ preventScroll: true });
 }
 function setState(s) {
   G.state = s; G.keys = {};
@@ -244,6 +278,9 @@ function setState(s) {
   $('minimap').classList.toggle('hidden', !showMm);
   if (!showMm && mm.big) toggleMinimap(false);
   $('touch').classList.toggle('hidden', !(IS_TOUCH && s === 'play'));
+  $('goal').classList.toggle('hidden', s !== 'play');
+  if (s !== 'play') { $('room-label').classList.add('hidden'); $('toast').classList.add('hidden'); $('floats').textContent = ''; }
+  Coach.draw();
 }
 const stmts = () => G.cs.statements;
 
@@ -273,15 +310,45 @@ function dayMug(i) {
 function dayFeats(lv) {
   const out = [];
   const doors = (MAPS[lv.map].doors || []).length;
-  if (lv.keypad) out.push(['&#128272; ' + (doors > 1 ? doors + ' locked doors' : 'locked door'), '']);
-  if (lv.blackout) { const n = (lv.cuts || [2]).length; out.push(['&#9889; ' + (n > 1 ? n + ' power cuts' : 'power cut'), '']); }
-  if (lv.hidden) out.push(['&#128220; hidden notes', '']);
-  if (lv.runners) out.push(['&#127939; runners', 'r']);
-  if (lv.liar) out.push(['&#129317; one liar', 'r']);
-  return out.map(([t, k]) => `<span class="feat ${k}">${t}</span>`).join('');
+  if (lv.keypad) out.push(['lock', doors > 1 ? doors + ' locked doors' : 'locked door', '']);
+  if (lv.blackout) { const n = (lv.cuts || [2]).length; out.push(['bolt', n > 1 ? n + ' power cuts' : 'power cut', '']); }
+  if (lv.hidden) out.push(['note', 'hidden notes', '']);
+  if (lv.runners) out.push(['run', 'runners', 'r']);
+  if (lv.liar) out.push(['mask', 'one liar', 'r']);
+  return out.map(([ic, t, k]) => `<span class="feat ${k}">${icon(ic)}${t}</span>`).join('');
 }
+const unlocked = (i) => i === 0 || LEVELS[i - 1].tier !== LEVELS[i].tier || progress.stars[i - 1] > 0;
+// the case the big button starts: the first day not solved yet, then the first without 3 stars
+function nextCase() {
+  const open = LEVELS.map((_, i) => i).filter(unlocked);
+  const todo = (list) => list.find((i) => !progress.stars[i]);
+  let i = todo(open.filter((k) => LEVELS[k].tier === progress.lastTier));
+  if (i == null) i = todo(open);
+  if (i == null) i = open.find((k) => progress.stars[k] < 3);
+  return i == null ? 0 : i;
+}
+function launch(i) {
+  Sound.init(); Sound.startAmbience(); Sound.click();
+  progress.lastTier = LEVELS[i].tier; save();
+  // on phones, go full screen to hide the browser bars
+  if (IS_TOUCH && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+  startLevel(i);
+}
+function updatePracticeButtons() {
+  const n = Learn.count();
+  $('practice-count').textContent = n;
+  $('btn-practice').classList.toggle('has', n > 0);
+  const b = $('res-practice');
+  b.classList.toggle('hidden', !n);
+  b.innerHTML = `${icon('book')} Latihan (${n})`;
+}
+function soundLabel() { return `${icon(progress.sound ? 'sound' : 'mute')}<span>${progress.sound ? 'Sound on' : 'Sound off'}</span>`; }
 function renderTitle() {
-  if (!titleTier) titleTier = TIERS[progress.lastTier] ? progress.lastTier : 'easy';
+  G.power = true; G.alarmT = 0; G.flash = 0;
+  const cont = nextCase();
+  if (!titleTier) titleTier = TIERS[progress.lastTier] ? progress.lastTier : LEVELS[cont].tier;
   const tabs = $('tier-tabs');
   tabs.innerHTML = '';
   for (const t of Object.keys(TIERS)) {
@@ -289,53 +356,90 @@ function renderTitle() {
     const stars = idx.reduce((sum, i) => sum + (progress.stars[i] || 0), 0);
     const b = document.createElement('button');
     b.className = 'tab ' + t + (t === titleTier ? ' on' : '');
-    b.innerHTML = `<b>${TIERS[t].en}</b><small>${TIER_SHORT[t]}</small><span class="tab-stars">&#9733; ${stars}/${idx.length * 3}</span>`;
+    b.setAttribute('aria-pressed', t === titleTier);
+    b.innerHTML = `<b>${TIERS[t].en}</b><small>${TIER_SHORT[t]}</small><span class="tab-stars">${icon('star')} ${stars}/${idx.length * 3}</span>`;
     b.onclick = () => { Sound.init(); Sound.click(); titleTier = t; renderTitle(); };
     tabs.appendChild(b);
   }
   const T = TIERS[titleTier];
   $('tier-sub').innerHTML = `${T.sub}<i>${T.id} &middot; ${T.subId}</i>`;
 
+  const cb = $('btn-continue');
+  cb.innerHTML = `${icon('play')} <span>${progress.stars.some((s) => s > 0) ? 'Continue' : 'Play'}: ${TIERS[LEVELS[cont].tier].en} DAY ${LEVELS[cont].day}<small>Mainkan sekarang</small></span>`;
+  cb.onclick = () => launch(cont);
+
   const box = $('day-select');
   box.innerHTML = '';
   LEVELS.forEach((lv, i) => {
     if (lv.tier !== titleTier) return;
-    const first = i === 0 || LEVELS[i - 1].tier !== lv.tier;
-    const unlocked = first || progress.stars[i - 1] > 0;
+    const open = unlocked(i);
     const b = document.createElement('button');
     b.className = 'day-btn ' + lv.tier + (lv.liar ? ' liar' : '');
-    b.disabled = !unlocked;
+    b.disabled = !open;
     const st = progress.stars[i] || 0;
+    const best = progress.best && progress.best[i];
     b.appendChild(dayMug(i));
     const body = document.createElement('span');
     body.className = 'dc';
     body.innerHTML = `<span class="d"><small>${T.en}</small>DAY ${lv.day}</span>
       <span class="info">${lv.suspects} suspects &middot; ${lv.clues + (lv.liar ? 2 : 0)} clues &middot; ${fmtTime(lv.time || 120)}</span>
       <span class="feats">${dayFeats(lv)}</span>
-      <span class="st">${unlocked ? [0, 1, 2].map((k) => k < st ? '&#9733;' : '<span class="off">&#9733;</span>').join('') : '<span class="lock">&#128274; Win the previous day</span>'}</span>`;
+      ${open ? `<span class="st" role="img" aria-label="${st} of 3 stars">${[0, 1, 2].map((k) => icon('star', k < st ? '' : 'off')).join('')}${best != null && st ? `<em>Best: ${fmtTime(best)} left</em>` : ''}</span>`
+        : `<span class="lock">${icon('lock')} Win the previous day</span>`}`;
     b.appendChild(body);
-    b.onclick = () => {
-      Sound.init(); Sound.startAmbience(); Sound.click();
-      progress.lastTier = lv.tier; save();
-      // on phones, go full screen to hide the browser bars
-      if (IS_TOUCH && document.documentElement.requestFullscreen && !document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      }
-      startLevel(i);
-    };
+    b.onclick = () => launch(i);
     box.appendChild(b);
   });
-  const sb = $('btn-sound');
-  sb.innerHTML = (progress.sound ? '&#128266;' : '&#128263;') + ' Sound';
-  sb.classList.toggle('on', progress.sound);
+  $('btn-sound').innerHTML = soundLabel();
+  $('btn-sound').setAttribute('aria-pressed', progress.sound);
+  updatePracticeButtons();
+  $('badge-count').textContent = `${BADGES.filter((b) => progress.badges[b.id]).length}/${BADGES.length}`;
   $('hud').classList.add('hidden');
   showScreen('screen-title');
   setState('title');
 }
-$('btn-sound').onclick = () => {
+function toggleSound() {
   progress.sound = !progress.sound; save();
-  Sound.init(); Sound.setOn(progress.sound); Sound.click(); renderTitle();
+  Sound.init(); Sound.setOn(progress.sound); Sound.click();
+  if (!progress.sound && window.KVoice) KVoice.stop();
+  $('btn-sound').innerHTML = soundLabel();
+  $('pz-sound').innerHTML = soundLabel();
+  $('btn-sound').setAttribute('aria-pressed', progress.sound);
+}
+$('btn-sound').onclick = toggleSound;
+$('btn-practice').onclick = () => {
+  Sound.init(); Sound.click();
+  if (Learn.count()) Practice.open('title');
+  else toast('Belum ada soal yang salah. Mainkan kasus dulu!', 2400);
 };
+$('btn-badges').onclick = () => { Sound.init(); Sound.click(); renderBadges(); setState('badges'); showScreen('screen-badges'); };
+$('badges-close').onclick = () => { Sound.click(); renderTitle(); };
+$('btn-howto').onclick = () => openHowto('title');
+let howtoFrom = 'title';
+function openHowto(from) { Sound.init(); Sound.click(); howtoFrom = from; setState('howto'); showScreen('screen-howto'); $('screen-howto').querySelector('.sheet-body').scrollTop = 0; }
+function closeHowto() { Sound.click(); if (howtoFrom === 'pause') openPause(); else renderTitle(); }
+$('howto-close').onclick = closeHowto;
+
+/* ---------- pause ---------- */
+function openPause() {
+  setState('pause');
+  $('pz-sound').innerHTML = soundLabel();
+  showScreen('screen-pause');
+}
+function resumePlay() { showScreen(null); setState('play'); }
+function leaveCase() { if (window.KVoice) KVoice.stop(); $('dialogue').classList.add('hidden'); G.dlg = null; EV = null; }
+$('btn-pause').onclick = () => { if (G.state === 'play') { Sound.click(); openPause(); } };
+$('pz-resume').onclick = () => { Sound.click(); resumePlay(); };
+$('pz-sound').onclick = toggleSound;
+$('pz-howto').onclick = () => openHowto('pause');
+$('pz-restart').onclick = () => { Sound.click(); leaveCase(); startLevel(G.level); };
+$('pz-menu').onclick = () => { Sound.click(); leaveCase(); renderTitle(); };
+
+/* ---------- practice room buttons ---------- */
+$('pr-close').onclick = () => { Sound.click(); Practice.close(); };
+$('pr-next').onclick = () => { if ($('pr-next').classList.contains('holding')) return; Sound.click(); Practice.next(); };
+$('pr-translate').onclick = () => toggleTranslate();
+$('coach-skip').onclick = () => { Sound.click(); Coach.end(); };
 
 /* ---------- level setup ---------- */
 function startLevel(i) {
@@ -351,6 +455,8 @@ function startLevel(i) {
   G.found = []; G.foundFrom = {}; G.doubt = new Set();
   G.crossed = new Set(); G.selected = null;
   G.timeLeft = lv.time; G.timeUp = false; G.wrongAnswers = 0;
+  G.streak = 0; G.bestStreak = 0; G.tries = 0; G.right = 0; G.mistakes = []; G.idle = 0; G.dlg = null;
+  newBadges = [];
   G.escapeeNo = String(1000 + rand(9000));
 
   G.player = { x: MAPDEF.start[0] * TILE, y: MAPDEF.start[1] * TILE, facing: 'up', ang: -Math.PI / 2, walk: 0, moving: false,
@@ -415,6 +521,7 @@ function startLevel(i) {
       talked: false, solved: false,
       wander: !!lv.wander && k >= nLocked && Math.random() < lv.wander, path: null,
       runner: false, fleeing: false, fled: false,
+      behind: k < nLocked,   // waits behind a locked door
     };
     if (npc.liar) { npc.intro = pick(LIAR_INTROS); npc.outro = pick(LIAR_OUTROS); }
     if (si != null) {
@@ -434,6 +541,7 @@ function startLevel(i) {
     const can = shuffle(G.npcs.filter((n, k) => k >= nLocked && n.clue != null));
     can.slice(0, lv.runners).forEach((n) => { n.runner = true; n.wander = false; });
   }
+  resetMinimap();   // a new case starts with a blank map, even in the same prison
   showBriefing();
 }
 // places to hide a torn note: floor next to furniture, not in a doorway, not where prisoners stand
@@ -449,79 +557,62 @@ function hideSpots() {
   return shuffle(out);
 }
 
-function briefingText() {
+// the case file: short points, each with its Indonesian meaning
+function briefingItems() {
   const lv = LEVELS[G.level];
-  const n = stmts().length - G.evidence.length;   // prisoners who know something
-  let en = `<p><b>Prisoner #${G.escapeeNo}</b> has escaped from the prison during the storm!</p>
-         <p>Before he ran, he stole normal clothes from the laundry room, so he is <b>not</b> wearing orange anymore.</p>
-         <p>The police caught <b>${lv.suspects} men</b> near the prison. One of them is the escapee.</p>
-         <p>Talk to the prisoners. <b>${n} of them</b> saw something, but they want you to <b>answer an English question</b> first. A wrong answer costs <b>10 seconds</b>.</p>
-         <p>Then go to <b>your desk</b> in the office to see the line-up.</p>`;
-  let id = `<p>Napi <b>#${G.escapeeNo}</b> kabur dari penjara saat badai!</p>
-         <p>Sebelum kabur, dia mencuri pakaian biasa dari ruang cuci, jadi dia <b>tidak</b> memakai baju oranye lagi.</p>
-         <p>Polisi menangkap <b>${lv.suspects} orang</b> di dekat penjara. Salah satunya adalah napi yang kabur.</p>
-         <p>Bicaralah dengan para napi. <b>${n} orang</b> melihat sesuatu, tapi mereka minta kamu <b>menjawab soal bahasa Inggris</b> dulu. Jawaban salah = <b>-10 detik</b>.</p>
-         <p>Lalu pergi ke <b>mejamu</b> di kantor untuk melihat barisan tersangka.</p>`;
-  if (G.evidence.length) {
-    en += `<p class="note">&#10024; Not every clue comes from a person! Look for <b>${G.evidence.length} sparkling piece${G.evidence.length > 1 ? 's' : ''} of evidence</b> around the prison: letters, lists, cameras and files.</p>`;
-    id += `<p class="note">Tidak semua petunjuk dari orang! Cari <b>${G.evidence.length} barang bukti yang berkilau</b> di sekitar penjara: surat, daftar, kamera, dan arsip.</p>`;
+  const out = [];
+  const add = (ic, en, id, cls = '') => out.push({ ic, en, id, cls });
+  add('run', `<b>Prisoner #${G.escapeeNo}</b> escaped during the storm! He stole normal clothes, so he is <b>not</b> wearing orange anymore.`,
+    `Napi <b>#${G.escapeeNo}</b> kabur saat badai! Dia mencuri pakaian biasa, jadi dia <b>tidak</b> memakai baju oranye lagi.`);
+  add('chat', `Talk to the prisoners and find <b>${stmts().length} clues</b>. <b>Answer an English question</b> to get each one. A wrong answer costs <b>10 seconds</b>.`,
+    `Bicaralah dengan para napi dan cari <b>${stmts().length} petunjuk</b>. <b>Jawab soal bahasa Inggris</b> untuk mendapatkannya. Jawaban salah = <b>-10 detik</b>.`);
+  add('desk', `Then go to <b>your desk</b>. The police have <b>${lv.suspects} suspects</b>: arrest the right man.`,
+    `Lalu pergi ke <b>mejamu</b>. Polisi punya <b>${lv.suspects} tersangka</b>: tangkap orang yang benar.`);
+  if (G.evidence.some((e) => !e.hidden)) {
+    const n = G.evidence.filter((e) => !e.hidden).length;
+    add('sparkle', `Look for <b>${n} sparkling piece${n > 1 ? 's' : ''} of evidence</b>: letters, lists, cameras and files.`,
+      `Cari <b>${n} barang bukti yang berkilau</b>: surat, daftar, kamera, dan arsip.`, 'note');
   }
-  if (lv.relChance > 0) {
-    en += '<p class="note">&#128064; Some prisoners compare the escapee <b>with themselves</b> ("He is taller than me"). Look at them carefully! Your notebook shows their photo.</p>';
-    id += '<p class="note">Beberapa napi membandingkan si buron dengan <b>diri mereka sendiri</b>. Perhatikan penampilan mereka! Foto mereka ada di notebook.</p>';
-  }
-  if (lv.tier === 'medium') {
-    en += '<p class="note">&#128506; This prison is <b>big</b>! Use the <b>map</b> in the corner (tap it or press <b>M</b> to make it bigger).</p>';
-    id += '<p class="note">Penjara ini <b>besar</b>! Pakai <b>peta</b> di pojok (ketuk atau tekan M untuk memperbesar).</p>';
-  }
-  if (G.doors.length === 1) {
-    en += '<p class="note">&#128272; The <b>Records Room</b> is locked. A prisoner is inside! The door code is written in <b>English words</b>.</p>';
-    id += '<p class="note"><b>Ruang arsip</b> terkunci. Ada napi di dalamnya! Kode pintunya ditulis dalam <b>kata bahasa Inggris</b>.</p>';
-  } else if (G.doors.length > 1) {
-    const names = G.doors.map((d) => `<b>${d.en}</b>`).join(' and '), namesId = G.doors.map((d) => `<b>${d.id}</b>`).join(' dan ');
-    en += `<p class="note">&#128272; ${G.doors.length} rooms are locked: ${names}. A prisoner waits in each one! One code is a <b>time</b> (&ldquo;a quarter past six&rdquo;).</p>`;
-    id += `<p class="note">${G.doors.length} ruangan terkunci: ${namesId}. Di tiap ruangan ada napi! Salah satu kodenya berupa <b>jam</b>.</p>`;
-  }
-  if (lv.hidden) {
-    en += `<p class="note">&#128294; <b>${lv.hidden} torn notes</b> are hidden around the prison. They do <b>not</b> sparkle! Walk close to beds, shelves, tables and boxes, and point your flashlight at them.</p>`;
-    id += `<p class="note"><b>${lv.hidden} sobekan catatan</b> tersembunyi di penjara. Catatan itu <b>tidak</b> berkilau! Berjalanlah dekat kasur, rak, meja, dan kotak, lalu sorotkan senter ke sana.</p>`;
-  }
-  if (lv.runners) {
-    en += '<p class="note warn">&#127939; Some prisoners <b>run away</b> when you ask them questions. <b>Chase them</b> and catch them! The red dot on your map shows where they run.</p>';
-    id += '<p class="note warn">Beberapa napi <b>kabur</b> saat kamu bertanya. <b>Kejar</b> dan tangkap mereka! Titik merah di petamu menunjukkan ke mana mereka lari.</p>';
-  }
-  if (lv.wander) {
-    en += '<p class="note">&#128694; Some prisoners <b>walk around</b> the prison. Your map only shows prisoners <b>near you</b>.</p>';
-    id += '<p class="note">Beberapa napi <b>berjalan-jalan</b> di penjara. Petamu hanya menunjukkan napi yang <b>dekat denganmu</b>.</p>';
-  }
-  if (lv.blackout) {
-    const many = (lv.cuts || [2]).length > 1;
-    en += `<p class="note warn">&#9889; The storm is very strong tonight. If the <b>power goes out</b>${many ? ' (it can happen <b>more than once</b>!)' : ''}, go to the <b>Power Room</b> and fix the generator. Your computer needs power!</p>`;
-    id += `<p class="note warn">Badai sangat kuat malam ini. Kalau <b>listrik padam</b>${many ? ' (bisa terjadi <b>lebih dari sekali</b>!)' : ''}, pergi ke <b>ruang generator</b> dan perbaiki generatornya. Komputermu butuh listrik!</p>`;
-  }
-  if (lv.liar) {
-    en += '<p class="note warn">&#9888; Be careful: <b>one prisoner is a liar!</b> If two clues don\'t agree, a third clue will tell you who is honest. Click a clue in the line-up to mark it as a lie.</p>';
-    id += '<p class="note warn">Hati-hati: <b>satu napi berbohong!</b> Kalau dua petunjuk bertentangan, petunjuk ketiga akan menunjukkan siapa yang jujur. Klik petunjuk di line-up untuk menandainya sebagai bohong.</p>';
-  }
-  return { en, id };
+  if (lv.relChance > 0) add('eye', 'Some prisoners compare him <b>with themselves</b> ("He is taller than me"). Look at them!',
+    'Ada napi yang membandingkan si buron dengan <b>dirinya sendiri</b> ("Dia lebih tinggi dariku"). Perhatikan mereka!', 'note');
+  if (lv.tier === 'medium') add('map', 'This prison is <b>big</b>. Tap the <b>map</b> in the corner to make it bigger.',
+    'Penjara ini <b>besar</b>. Ketuk <b>peta</b> di pojok (atau tekan M) untuk memperbesar.', 'note');
+  if (G.doors.length === 1) add('lock', 'The <b>Records Room</b> is locked, with a prisoner inside. The door code is in <b>English words</b>.',
+    '<b>Ruang arsip</b> terkunci, ada napi di dalamnya. Kode pintunya ditulis dalam <b>kata bahasa Inggris</b>.', 'note');
+  else if (G.doors.length > 1) add('lock', `${G.doors.map((d) => `<b>${d.en}</b>`).join(' and ')} are locked, with a prisoner in each. One code is a <b>time</b>.`,
+    `${G.doors.map((d) => `<b>${d.id}</b>`).join(' dan ')} terkunci, di dalamnya ada napi. Salah satu kodenya berupa <b>jam</b>.`, 'note');
+  if (lv.hidden) add('torch', `<b>${lv.hidden} torn notes</b> are hidden near beds, shelves, tables and boxes. They do <b>not</b> sparkle: use your flashlight!`,
+    `<b>${lv.hidden} sobekan catatan</b> tersembunyi di dekat kasur, rak, meja, dan kotak. Tidak berkilau: pakai <b>senter</b>!`, 'note');
+  if (lv.runners) add('run', 'Some prisoners <b>run away</b>. <b>Chase</b> and catch them!', 'Ada napi yang <b>kabur</b> saat ditanya. <b>Kejar</b> dan tangkap!', 'note warn');
+  if (lv.wander) add('walk', 'Some prisoners <b>walk around</b>. Your map only shows the ones near you.', 'Ada napi yang <b>berjalan-jalan</b>. Peta hanya menunjukkan yang dekat.', 'note');
+  if (lv.blackout) add('bolt', `If the <b>power goes out</b>${(lv.cuts || [2]).length > 1 ? ' (more than once!)' : ''}, fix the generator in the <b>Power Room</b>.`,
+    `Kalau <b>listrik padam</b>${(lv.cuts || [2]).length > 1 ? ' (bisa lebih dari sekali!)' : ''}, perbaiki generator di <b>ruang generator</b>.`, 'note warn');
+  if (lv.liar) add('mask', 'Careful: <b>one prisoner is a liar!</b> If two clues don\'t agree, a third clue shows who is honest.',
+    'Hati-hati: <b>satu napi berbohong!</b> Kalau dua petunjuk bertentangan, petunjuk ketiga menunjukkan siapa yang jujur.', 'note warn');
+  return out;
+}
+function renderBriefText() {
+  $('brief-text').innerHTML = briefingItems().map((it) =>
+    `<p class="bi ${it.cls}">${icon(it.ic)}<span>${it.en}${G.translate ? `<span class="tr">${it.id}</span>` : ''}</span></p>`).join('');
+  $('brief-translate').classList.toggle('on', G.translate);
+  $('brief-translate').setAttribute('aria-pressed', G.translate);
 }
 function showBriefing() {
   setState('briefing');
-  const bt = briefingText();
-  $('brief-title').innerHTML = `${levelName(G.level)} &mdash; 02:00 AM`;
-  $('brief-text').innerHTML = bt.en;
   const lv = LEVELS[G.level];
-  $('brief-meta').innerHTML = `<span>${TIERS[lv.tier].en}</span><span>&#9201; ${fmtTime(G.timeLeft)}</span>`
-    + `<span>&#128101; ${lv.suspects} suspects</span><span>&#128270; ${stmts().length} clues</span>`;
-  [...$('brief-text').children].forEach((el, k) => { el.style.animationDelay = (0.15 + k * 0.12) + 's'; });
+  $('brief-title').innerHTML = `${levelName(G.level)} &middot; 2 AM`;
+  renderBriefText();
+  [...$('brief-text').children].forEach((el, k) => { el.style.animationDelay = (0.1 + k * 0.1) + 's'; });
+  $('brief-meta').innerHTML = `<span>${TIERS[lv.tier].en}</span><span>${icon('clock')} ${fmtTime(G.timeLeft)}</span>`
+    + `<span>${icon('people')} ${lv.suspects} suspects</span><span>${icon('search')} ${stmts().length} clues</span>`;
   drawMystery($('brief-mug'));
-  $('brief-trans').innerHTML = G.translate ? bt.id : '';
-  $('brief-translate').classList.toggle('on', G.translate);
   $('hud').classList.add('hidden');
   showScreen('screen-briefing');
+  document.querySelector('.folder-scroll').scrollTop = 0;
   Sound.alarm();
 }
 $('brief-start').onclick = () => beginPlay();
+$('brief-back').onclick = () => { Sound.click(); renderTitle(); };
 $('brief-translate').onclick = () => toggleTranslate();
 
 function beginPlay() {
@@ -529,13 +620,14 @@ function beginPlay() {
   showScreen(null);
   $('hud').classList.remove('hidden');
   setState('play');
-  G.alarmT = 6;
+  G.alarmT = REDUCED ? 0 : 6;
   G.storm.next = 5;
   roomNow = roomAt(G.player);
   playCine(`<small>02:00 AM &middot; ${TIER_SHORT[LEVELS[G.level].tier]} &middot; storm night</small>${levelName(G.level)}`);
   setTimeout(() => { if (G.state === 'play' && roomNow) showRoom(roomNow); }, 3100);
   updateCamera(0, true);
   updateHud();
+  Coach.start();
 }
 
 let cineTimer = 0;
@@ -545,68 +637,131 @@ function playCine(html) {
   el.classList.remove('hidden');
   [...el.children].forEach((c) => { c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; });
   clearTimeout(cineTimer);
-  cineTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+  cineTimer = setTimeout(() => el.classList.add('hidden'), REDUCED ? 1800 : 3400);
 }
 
 function updateHud() {
-  $('hud-day').textContent = levelName(G.level);
-  $('hud-clues').textContent = G.found.length + '/' + stmts().length;
+  setHTML($('hud-day'), levelName(G.level));
+  setHTML($('hud-clues'), G.found.length + '/' + stmts().length);
   const tEl = $('hud-timer');
-  tEl.textContent = '⏱ ' + fmtTime(G.timeLeft);
+  setHTML(tEl.querySelector('b'), fmtTime(G.timeLeft));
   tEl.classList.toggle('low', G.timeLeft < 20);
+  $('hud-combo').classList.toggle('hidden', G.streak < 2);
+  setHTML($('hud-combo').querySelector('b'), 'x' + G.streak);
+}
+// a small "+5s" / "-10s" that floats up from the clock
+function floatText(text, cls) {
+  const f = document.createElement('span');
+  f.className = 'float ' + cls; f.textContent = text;
+  $('floats').appendChild(f);
+  setTimeout(() => f.remove(), 1300);
+}
+// one English answer: score, combo bonus, penalty and the mistake bank
+function scoreAnswer(ok, q) {
+  G.tries++;
+  let bonus = 0;
+  if (ok) {
+    G.right++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+    if (G.streak >= 2) { bonus = 5; G.timeLeft += bonus; floatText('+5s', 'good'); Sound.combo(G.streak); }
+    if (G.streak >= 5) awardBadge('combo');
+    if (q) Learn.hit(q);
+  } else {
+    G.streak = 0; G.wrongAnswers++;
+    G.timeLeft = Math.max(0, G.timeLeft - 10);
+    floatText('-10s', 'bad');
+    const t = $('hud-timer'); t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit');
+    if (q) { Learn.miss(q); if (!G.mistakes.some((m) => m.key === q.key)) G.mistakes.push(q); }
+  }
+  updateHud();
+  return bonus;
+}
+// what to do now, always on screen
+function goalText() {
+  if (!G.power) return ['Fix the generator', 'Perbaiki generator di Power Room'];
+  const run = G.npcs.find((n) => n.fleeing);
+  if (run) return [`Catch ${run.name}!`, 'Kejar dia!'];
+  const total = stmts().length, n = G.found.length;
+  if (n >= total) return ['Go to your desk', 'Pergi ke mejamu'];
+  const door = G.doors.find((d) => d.locked);
+  const openLeft = G.npcs.some((m) => m.clue != null && !m.solved && !m.behind) || G.evidence.some((e) => !e.solved);
+  if (door && !openLeft) return [`Open the ${door.en}`, `Buka pintu ${door.id}`];
+  return [`Find clues ${n}/${total}`, 'Cari petunjuk'];
+}
+function updateGoal() {
+  const [en, id] = goalText();
+  setHTML($('goal-en'), en);
+  setHTML($('goal-id'), id);
 }
 
 /* ---------- input ---------- */
 const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
+const TRANSLATABLE = ['dialogue', 'notebook', 'lineup', 'briefing', 'evidence', 'practice'];
+const clickNth = (sel, i) => { const b = document.querySelectorAll(sel)[i]; if (b && !b.disabled) b.click(); };
 window.addEventListener('keydown', (e) => {
   Sound.init();
   const k = KEYMAP[e.key];
-  if (k) { if (G.state === 'play') G.keys[k] = true; e.preventDefault(); return; }
+  if (G.state === 'play' && k) { G.keys[k] = true; e.preventDefault(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.toLowerCase();
-  if (G.state === 'dialogue' && G.dlg && G.dlg.quiz && !G.dlg.quiz.answered && /^[1-4]$/.test(key)) {
-    const btn = document.querySelectorAll('#quiz .q-opt')[+key - 1];
-    if (btn) btn.click();
-    return;
-  }
-  if (G.state === 'evidence') {
-    if (EV && EV.kind === 'keypad' && !EV.done) {
-      if (/^[0-9]$/.test(key)) { kpPress(key); return; }
-      if (key === 'backspace') { kpPress('<'); return; }
-      if (key === 'enter') { e.preventDefault(); kpPress('OK'); return; }
-    }
-    if (/^[1-4]$/.test(key)) { const b = document.querySelectorAll('#ev-body .q-opt, #ev-body .lever')[+key - 1]; if (b) b.click(); return; }
-    if (key === 'e' || key === 'enter' || key === ' ') {
-      if (e.target.tagName === 'BUTTON' && key !== 'e') return;
-      e.preventDefault();
-      if (!$('ev-next').classList.contains('hidden')) $('ev-next').click();
-      else if (EV && EV.check && !EV.check.disabled) EV.check.click();
-      return;
-    }
-    if (key === 'escape') { closeEvidence(); return; }
-  }
-  if (key === 'e' || key === ' ' || key === 'enter') {
-    if (e.target.tagName === 'BUTTON' && key !== 'e') return; // let buttons handle Enter/Space
-    e.preventDefault();
-    action();
-  } else if (key === 'm') {
-    if (G.state === 'play' && MAPDEF.minimap) toggleMinimap();
-  } else if (key === 'n') {
-    if (G.state === 'play') openNotebook();
-    else if (G.state === 'notebook') closeNotebook();
-  } else if (key === 't') {
-    if (['dialogue', 'notebook', 'lineup', 'briefing', 'evidence'].includes(G.state)) toggleTranslate();
-  } else if (key === 'escape') {
-    if (G.state === 'notebook') closeNotebook();
-    else if (G.state === 'confirm') closeConfirm();
+  if (e.repeat && !k) { if (key === ' ' || key === 'enter') e.preventDefault(); return; }
+  // a focused button handles Enter / Space by itself
+  if ((key === 'enter' || key === ' ') && (e.target.tagName === 'BUTTON' || e.target.getAttribute('role') === 'button')) return;
+  const go = key === 'e' || key === 'enter' || key === ' ';
+  if (key === 't' && TRANSLATABLE.includes(G.state)) { toggleTranslate(); return; }
+  switch (G.state) {
+    case 'play':
+      if (go) { e.preventDefault(); interact(); }
+      else if (key === 'm') { if (MAPDEF.minimap) toggleMinimap(); }
+      else if (key === 'n') openNotebook();
+      else if (key === 'escape' || key === 'p') openPause();
+      break;
+    case 'dialogue':
+      if (/^[1-4]$/.test(key)) clickNth('#quiz .q-opt', +key - 1);
+      else if (go) { e.preventDefault(); advanceDialogue(); }
+      break;
+    case 'evidence':
+      if (EV && EV.kind === 'keypad' && !EV.done) {
+        if (/^[0-9]$/.test(key)) { kpPress(key); return; }
+        if (key === 'backspace') { kpPress('<'); return; }
+        if (key === 'enter') { e.preventDefault(); kpPress('OK'); return; }
+      }
+      if (/^[1-4]$/.test(key)) clickNth('#ev-body .q-opt, #ev-body .lever', +key - 1);
+      else if (go) {
+        e.preventDefault();
+        if (!$('ev-next').classList.contains('hidden')) $('ev-next').click();
+        else if (EV && EV.check && !EV.check.disabled) EV.check.click();
+      } else if (key === 'escape') closeEvidence();
+      break;
+    case 'practice':
+      if (/^[1-4]$/.test(key)) clickNth('#pr-quiz .q-opt', +key - 1);
+      else if (go) {
+        e.preventDefault();
+        if (!$('pr-next').classList.contains('hidden')) $('pr-next').click();
+        else if (Practice.w && Practice.w.check) Practice.w.check.click();
+      } else if (key === 'escape') Practice.close();
+      break;
+    case 'briefing':
+      if (go) { e.preventDefault(); beginPlay(); }
+      else if (key === 'escape') renderTitle();
+      break;
+    case 'notebook': if (key === 'n' || key === 'escape') closeNotebook(); break;
+    case 'confirm': if (key === 'escape') closeConfirm(); break;
+    case 'pause': if (key === 'escape' || key === 'p') resumePlay(); break;
+    case 'howto': if (key === 'escape') closeHowto(); break;
+    case 'badges': if (key === 'escape') renderTitle(); break;
   }
 });
 window.addEventListener('keyup', (e) => { const k = KEYMAP[e.key]; if (k) G.keys[k] = false; });
 window.addEventListener('blur', () => { G.keys = {}; });
+document.addEventListener('visibilitychange', () => {
+  G.keys = {}; joyEnd();
+  if (!Sound.ctx) return;
+  if (document.hidden) { Sound.ctx.suspend(); if (window.KVoice) KVoice.stop(); }
+  else Sound.ctx.resume();
+});
 
 function action() {
   if (G.state === 'play') interact();
-  else if (G.state === 'dialogue') advanceDialogue();
-  else if (G.state === 'briefing') beginPlay();
 }
 
 // touch controls: drag anywhere to walk (floating joystick), button to act
@@ -640,12 +795,14 @@ function joyEnd() {
   zone.addEventListener('pointerup', end);
   zone.addEventListener('pointercancel', end);
   $('touch-a').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); Sound.init(); action(); });
+  $('touch-a').addEventListener('click', (e) => { if (e.detail === 0) action(); });   // keyboard
 })();
-// tap the dialogue box to continue
+// plain lines: tap anywhere on the box. Questions need the button, so the explanation is not skipped by accident.
 $('dialogue').addEventListener('click', (e) => {
-  if (e.target.closest('button')) return;
-  if (G.state === 'dialogue') advanceDialogue();
+  if (e.target.closest('button') || e.target.closest('#quiz')) return;
+  if (G.state === 'dialogue' && G.dlg && !G.dlg.widget) advanceDialogue();
 });
+$('dlg-next').onclick = () => { if (G.state === 'dialogue') advanceDialogue(); };
 // unlock audio on the first touch (iOS / Android)
 window.addEventListener('pointerdown', () => Sound.init(), { once: false, passive: true });
 $('btn-full').classList.toggle('hidden', !(IS_TOUCH && document.documentElement.requestFullscreen));
@@ -657,7 +814,8 @@ $('btn-full').onclick = () => {
 /* ---------- interaction ---------- */
 function nearestNpc() {
   let best = null, bd = 44;
-  for (const n of G.npcs) { const d = dist(n, G.player); if (d < bd) { bd = d; best = n; } }
+  // someone running away has to be caught first
+  for (const n of G.npcs) { if (n.fleeing) continue; const d = dist(n, G.player); if (d < bd) { bd = d; best = n; } }
   return best;
 }
 function nearDesk() {
@@ -701,7 +859,7 @@ function checkPowerCut() {
 }
 function powerCut() {
   G.bo.done++; G.power = false;
-  G.flash = 1; G.alarmT = 5;
+  G.flash = REDUCED ? 0 : 1; G.alarmT = 5;
   Sound.thunder(true); Sound.powerDown();
   setTimeout(() => Sound.alarm(), 700);
   toast(G.bo.done > 1 ? 'POWER CUT again! Fix the generator.' : 'POWER CUT! Fix the generator in the Power Room.', 4200, true);
@@ -725,25 +883,34 @@ function buildLines(npc) {
 }
 function openDialogue(npc) {
   setState('dialogue');
+  guardTaps(400);   // the tap on TALK must not also tap the box that appears under the finger
   const p = G.player;
   const dx = p.x - npc.x, dy = p.y - npc.y;
   npc.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   p.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'left' : 'right') : (dy > 0 ? 'up' : 'down');
   p.moving = false; npc.moving = false;
-  G.dlg = { npc, lines: buildLines(npc), idx: 0, chars: 0, typing: true, spans: [], quiz: null };
+  G.dlg = { npc, lines: buildLines(npc), idx: 0, chars: 0, typing: true, spans: [], widget: null };
   drawPortrait($('portrait'), npc.look, { uniform: 'prisoner', number: npc.number });
   $('dlg-name').textContent = npc.name;
   $('prompt').classList.add('hidden');
   $('dialogue').classList.remove('hidden');
+  $('dialogue').scrollTop = 0;
   $('btn-translate').classList.toggle('on', G.translate);
+  Coach.hide();
   showLine();
+}
+function setNext(label, show = true) {
+  const b = $('dlg-next');
+  b.innerHTML = label + ' ' + icon('play');
+  b.classList.toggle('hidden', !show);
+  b.classList.remove('holding');
 }
 function showLine() {
   const d = G.dlg;
   const line = d.lines[d.idx];
   const box = $('dlg-text');
   const quizEl = $('quiz');
-  d.quiz = null;
+  d.widget = null;
   quizEl.classList.add('hidden');
   quizEl.innerHTML = '';
   $('dialogue').classList.remove('quizzing');
@@ -765,7 +932,10 @@ function showLine() {
     if (bold) box.appendChild(parent);
   }
   d.chars = 0; d.typing = true;
+  if (REDUCED) { d.spans.forEach((s) => s.classList.add('on')); d.typing = false; }
   $('dlg-trans').innerHTML = G.translate ? line.id : '';
+  $('sr-line').textContent = `${d.npc.name}: ${line.en.replace(/<[^>]+>/g, '')}`;
+  setNext(d.idx === d.lines.length - 1 ? 'Close' : 'Next');
   if (line.clue != null && !G.found.includes(line.clue)) {
     G.found.push(line.clue);
     G.foundFrom[line.clue] = d.npc;
@@ -778,150 +948,44 @@ function showLine() {
   }
 }
 
-function startQuiz() {
+function startQuiz(noListen) {
   const d = G.dlg;
-  const q = makeQuestion(G.level, G.usedQ);
-  d.quiz = { q, answered: false, correct: false, picked: [] };
+  let q = noListen ? null : Learn.due(G.usedQ);
+  if (!q) q = makeQuestion(G.level, G.usedQ, noListen ? LEVELS[G.level].quiz.filter((t) => t !== 'listen') : undefined);
   d.typing = false;
   $('dialogue').classList.add('quizzing');
-  $('dlg-text').innerHTML = `<span class="q-tag">${q.tag || 'ENGLISH CHALLENGE'}</span> ` + q.q;
-  $('dlg-trans').innerHTML = G.translate ? q.qid : '';
-  renderQuiz();
+  $('dlg-text').innerHTML = `<span class="q-tag">${q.tag || 'ENGLISH CHALLENGE'}</span>${q.again ? ' <span class="q-tag again">Ulangan</span>' : ''} ${q.q}`;
+  $('dlg-trans').innerHTML = G.translate ? q.qid || '' : '';
+  $('sr-line').textContent = `${d.npc.name} asks: ${q.q.replace(/<[^>]+>/g, ' ')}`;
+  setNext('Next', false);
+  $('quiz').classList.remove('hidden');
+  d.widget = renderQuestion($('quiz'), q, { onAnswer: answerQuiz, onSkip: () => { Sound.click(); if (window.KVoice) KVoice.stop(); startQuiz(true); } });
+  $('dialogue').scrollTop = 0;
 }
-function renderQuiz() {
-  const d = G.dlg, qz = d.quiz, q = qz.q;
-  const el = $('quiz');
-  el.classList.remove('hidden');
-  el.innerHTML = '';
-  if (q.text) {   // a short descriptive text to read, then the question
-    const box = document.createElement('div');
-    box.className = 'q-text';
-    box.innerHTML = q.text;
-    el.appendChild(box);
-  }
-  if (q.ask) {
-    const ask = document.createElement('div');
-    ask.className = 'q-ask';
-    ask.innerHTML = q.ask;
-    el.appendChild(ask);
-  }
-  if (q.kind === 'choice' || q.kind === 'listen') {
-    if (q.media && q.media.faces) {          // spot the difference: two photos
-      const m = document.createElement('div');
-      m.className = 'q-media';
-      q.media.faces.forEach((p, k) => {
-        const fig = document.createElement('figure');
-        const cv = document.createElement('canvas'); cv.width = 160; cv.height = 160;
-        drawPortrait(cv, p, {});
-        const cap = document.createElement('figcaption'); cap.textContent = 'Man ' + q.media.labels[k];
-        fig.append(cv, cap); m.appendChild(fig);
-      });
-      el.appendChild(m);
-    }
-    if (q.kind === 'listen') {               // listening: play the sentence
-      const play = document.createElement('button');
-      play.className = 'btn small q-play';
-      play.innerHTML = '&#128266; Play again';
-      play.onclick = () => speak(q.say);
-      el.appendChild(play);
-      setTimeout(() => speak(q.say), 250);
-    }
-    const wrap = document.createElement('div');
-    wrap.className = 'q-opts';
-    q.options.forEach((opt, i) => {
-      const b = document.createElement('button');
-      b.className = 'q-opt';
-      b.dataset.ok = opt === q.answer ? '1' : '0';
-      b.innerHTML = `<span class="k">${i + 1}</span>${opt}`;
-      b.onclick = () => answerQuiz(opt === q.answer, b);
-      wrap.appendChild(b);
-    });
-    el.appendChild(wrap);
-  } else if (q.kind === 'pics') {            // choose the right picture
-    const wrap = document.createElement('div');
-    wrap.className = 'q-opts q-pics';
-    q.people.forEach((p, i) => {
-      const b = document.createElement('button');
-      b.className = 'q-opt pic';
-      b.dataset.ok = i === q.answerIdx ? '1' : '0';
-      const cv = document.createElement('canvas'); cv.width = 160; cv.height = 160;
-      drawPortrait(cv, p, {});
-      b.innerHTML = `<span class="k">${i + 1}</span>`;
-      b.appendChild(cv);
-      b.onclick = () => answerQuiz(i === q.answerIdx, b);
-      wrap.appendChild(b);
-    });
-    el.appendChild(wrap);
-  } else {
-    const ans = document.createElement('div');
-    ans.className = 'q-answer';
-    const pool = document.createElement('div');
-    pool.className = 'q-words';
-    const draw = () => {
-      ans.innerHTML = ''; pool.innerHTML = '';
-      if (!qz.picked.length) ans.innerHTML = '<span class="ph">Click the words in order&hellip;</span>';
-      qz.picked.forEach((wi, k) => {
-        const b = document.createElement('button');
-        b.className = 'chip on'; b.textContent = q.words[wi];
-        b.onclick = () => { if (qz.answered) return; qz.picked.splice(k, 1); Sound.click(); draw(); };
-        ans.appendChild(b);
-      });
-      q.words.forEach((w, wi) => {
-        const b = document.createElement('button');
-        b.className = 'chip'; b.textContent = w;
-        b.disabled = qz.picked.includes(wi);
-        b.onclick = () => { if (qz.answered) return; qz.picked.push(wi); Sound.blip(); draw(); };
-        pool.appendChild(b);
-      });
-      check.disabled = qz.picked.length !== q.words.length || qz.answered;
-    };
-    const check = document.createElement('button');
-    check.className = 'btn small primary q-check'; check.textContent = IS_TOUCH ? 'Check' : 'Check (E)';
-    check.onclick = () => {
-      if (qz.picked.length !== q.words.length || qz.answered) return;
-      const said = qz.picked.map((wi) => q.words[wi]).join(' ');
-      answerQuiz(said === q.answer, null);
-      ans.classList.add(qz.correct ? 'right' : 'wrong');
-    };
-    qz.check = check;
-    el.append(ans, pool, check);
-    draw();
-  }
-  const fb = document.createElement('div');
-  fb.id = 'q-feedback';
-  el.appendChild(fb);
-}
-function answerQuiz(correct, btn) {
-  const d = G.dlg, qz = d.quiz;
-  if (!qz || qz.answered) return;
-  qz.answered = true; qz.correct = correct;
-  for (const b of document.querySelectorAll('#quiz .q-opt')) {
-    b.disabled = true;
-    if (b.dataset.ok === '1') b.classList.add('right');
-  }
-  if (btn && !correct) btn.classList.add('wrong');
-  const fb = $('q-feedback');
-  if (correct) {
-    Sound.right();
-    fb.className = 'ok';
-    fb.innerHTML = `&#10004; <b>Correct!</b> ${['order', 'listen', 'pics'].includes(qz.q.kind) ? qz.q.exp : ''} <span class="hint">${NEXT_HINT}</span>`;
-  } else {
-    Sound.wrong();
-    G.timeLeft = Math.max(0, G.timeLeft - 10);
-    G.wrongAnswers++;
-    updateHud();
-    toast('Wrong answer: -10 seconds', 1800, true);
-    fb.className = 'bad';
-    fb.innerHTML = `&#10008; <b>Wrong!</b> Answer: <b>${qz.q.answer}</b>. <span class="exp">${qz.q.exp}</span> <span class="hint">${IS_TOUCH ? 'Tap' : 'E / Space'}: try another question &#9654;</span>`;
-  }
+function answerQuiz(correct, w) {
+  const d = G.dlg;
+  if (!d || d.widget !== w) return;
+  if (correct) Sound.right(); else Sound.wrong();
+  const bonus = scoreAnswer(correct, w.q);
+  showFeedback(w, bonus ? ` <span class="fb-bonus">Combo x${G.streak} +${bonus}s</span>` : '');
   $('dialogue').classList.remove('quizzing');
+  const timeOut = !correct && G.timeLeft <= 0;
+  setNext(correct ? 'Get the clue' : timeOut ? "Time's up" : 'Try another question');
+  if (!correct) holdButton($('dlg-next'), 1200);
+  else guardTaps(250);
+  $('dlg-next').focus({ preventScroll: true });
+  w.feedback.scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
 }
 function advanceDialogue() {
   const d = G.dlg;
   if (!d) return;
-  if (d.quiz) {
-    if (!d.quiz.answered) { if (d.quiz.check) d.quiz.check.click(); return; }
-    if (!d.quiz.correct) { Sound.click(); startQuiz(); return; }
+  if (d.widget) {
+    if (!d.widget.answered) { if (d.widget.check) d.widget.check.click(); return; }
+    if ($('dlg-next').classList.contains('holding')) return;
+    if (!d.widget.correct) {
+      if (G.timeLeft <= 0) { closeDialogue(); return; }
+      Sound.click(); startQuiz(); return;
+    }
   }
   if (d.typing) {
     d.spans.forEach((s) => s.classList.add('on'));
@@ -936,15 +1000,20 @@ function advanceDialogue() {
 function closeDialogue() {
   const d = G.dlg;
   d.npc.talked = true;
+  if (window.KVoice) KVoice.stop();
   $('dialogue').classList.add('hidden');
   $('dialogue').classList.remove('quizzing');
-  setState('play');
-  if (d.lines.some((l) => l.run)) startFlee(d.npc);
-  if (d.newClue) {
-    const n = G.found.length, t = stmts().length;
-    toast(n >= t ? `All ${t} clues found! Go to your desk in the office.` : `New clue in your notebook! (${n}/${t})`, 2800);
-  }
   G.dlg = null;
+  setState('play');
+  guardTaps(300);
+  if (d.lines.some((l) => l.run)) startFlee(d.npc);
+  if (d.newClue) newClueFound();
+}
+function newClueFound() {
+  G.idle = 0;
+  const n = G.found.length, t = stmts().length;
+  toast(n >= t ? `All ${t} clues found! Go to your desk in the office.` : `New clue in your notebook! (${n}/${t})`, 2800);
+  Coach.clue(n >= t);
 }
 $('btn-translate').onclick = () => toggleTranslate();
 
@@ -952,15 +1021,19 @@ function toggleTranslate() {
   G.translate = !G.translate;
   progress.translate = G.translate; save();
   Sound.click();
-  for (const id of ['btn-translate', 'nb-translate', 'lu-translate', 'brief-translate', 'ev-translate']) $(id).classList.toggle('on', G.translate);
+  for (const id of ['btn-translate', 'nb-translate', 'lu-translate', 'brief-translate', 'ev-translate', 'pr-translate']) {
+    $(id).classList.toggle('on', G.translate);
+    $(id).setAttribute('aria-pressed', G.translate);
+  }
   if (G.state === 'evidence' && EV) renderEvidence();
   if (G.state === 'dialogue' && G.dlg) {
     const line = G.dlg.lines[G.dlg.idx];
-    $('dlg-trans').innerHTML = G.translate ? (line.quiz ? G.dlg.quiz.q.qid : line.id) : '';
+    $('dlg-trans').innerHTML = G.translate ? (line.quiz ? G.dlg.widget.q.qid || '' : line.id) : '';
   }
   if (G.state === 'notebook') renderNotebook();
   if (G.state === 'lineup') renderLineupClues();
-  if (G.state === 'briefing') $('brief-trans').innerHTML = G.translate ? briefingText().id : '';
+  if (G.state === 'briefing') renderBriefText();
+  if (G.state === 'practice') Practice.trans();
 }
 
 /* ---------- text to speech (listening questions) ---------- */
@@ -988,6 +1061,8 @@ let EV = null;   // { ev, step, key, q, fill, letters, picked, done }
 
 function openEvidence(ev) {
   setState('evidence');
+  guardTaps(400);
+  Coach.hide();
   const s = stmts()[ev.clue];
   EV = { ev, step: 0, key: null, q: null, picked: [], done: false };
   if (ev.type === 'letter') { EV.key = letterKey(s); EV.fill = shuffle(LETTER_FILL).slice(0, 2); }
@@ -1002,26 +1077,25 @@ function openEvidence(ev) {
     EV.letters = mixed;
   }
   const E = EVIDENCE_TYPES[ev.type];
-  $('ev-icon').textContent = E.icon;
+  $('ev-icon').innerHTML = icon(E.icon);
   $('ev-title').textContent = E.en.toUpperCase();
   $('ev-next').classList.add('hidden');
   $('ev-close').classList.remove('hidden');
   $('ev-feedback').className = ''; $('ev-feedback').innerHTML = '';
   renderEvidence();
   showScreen('screen-evidence');
-  $('screen-evidence').scrollTop = 0;
+  document.querySelector('#screen-evidence .sheet-body').scrollTop = 0;
   Sound.click();
 }
 function closeEvidence() {
+  const cur = EV;
+  EV = null;
+  if (window.KVoice) KVoice.stop();
   showScreen(null);
   setState('play');
-  if (EV && EV.kind) {
-    if (EV.done) toast(EV.kind === 'keypad' ? `The ${EV.door.en} is open!` : 'The power is back!', 2600);
-  } else if (EV && EV.done) {
-    const n = G.found.length, t = stmts().length;
-    toast(n >= t ? `All ${t} clues found! Go to your desk in the office.` : `New clue in your notebook! (${n}/${t})`, 2800);
-  }
-  EV = null;
+  if (!cur || !cur.done) return;
+  if (cur.kind) toast(cur.kind === 'keypad' ? `The ${cur.door.en} is open!` : 'The power is back!', 2600);
+  else newClueFound();
 }
 $('ev-close').onclick = () => { Sound.click(); closeEvidence(); };
 $('ev-next').onclick = () => { Sound.click(); closeEvidence(); };
@@ -1029,39 +1103,42 @@ $('ev-translate').onclick = () => toggleTranslate();
 
 const tr = (id) => (G.translate ? `<span class="tr">${id}</span>` : '');
 
-function evChoices(options, answer, onRight, exp) {
+// choices inside an evidence screen. learn = a question object for the mistake bank, why(option) = explanation
+function evChoices(options, answer, onRight, { learn = null, why = null } = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'q-opts ev-opts';
   options.forEach((opt, i) => {
-    const b = document.createElement('button');
-    b.className = 'q-opt';
+    const b = el('button', 'q-opt', `<span class="k">${i + 1}</span><span class="o">${opt}</span><span class="mk"></span>`);
     b.dataset.ok = opt === answer ? '1' : '0';
-    b.innerHTML = `<span class="k">${i + 1}</span>${opt}`;
     b.onclick = () => {
-      if (b.disabled) return;
+      if (b.disabled || !EV) return;
       if (opt === answer) {
-        b.classList.add('right');
+        b.classList.add('right'); b.querySelector('.mk').innerHTML = icon('check');
         wrap.querySelectorAll('button').forEach((x) => { x.disabled = true; });
         Sound.right();
+        scoreAnswer(true, learn);
         onRight();
       } else {
-        b.classList.add('wrong'); b.disabled = true;
-        evWrong(exp);
+        b.classList.add('wrong'); b.querySelector('.mk').innerHTML = icon('cross'); b.disabled = true;
+        evWrong(why ? why(opt) : '', learn);
       }
     };
     wrap.appendChild(b);
   });
   return wrap;
 }
-function evWrong(exp) {
+function evWrong(why, learn) {
   Sound.wrong();
-  G.timeLeft = Math.max(0, G.timeLeft - 10);
-  G.wrongAnswers++;
-  updateHud();
-  toast('Wrong answer: -10 seconds', 1800, true);
+  scoreAnswer(false, learn);
   const fb = $('ev-feedback');
   fb.className = 'bad';
-  fb.innerHTML = `&#10008; <b>Not quite. Try again!</b> ${exp || ''}`;
+  fb.innerHTML = `<p class="fb-head">${icon('cross')} <b>Not quite. Try again!</b> <span>Coba lagi.</span></p>${why ? `<p class="why">${why}</p>` : ''}`;
+  fb.scrollIntoView({ block: 'nearest' });
+  if (G.timeLeft <= 0) {
+    toast("Time's up!", 1600, true);
+    const cur = EV;
+    setTimeout(() => { if (EV === cur && G.state === 'evidence') closeEvidence(); }, 1400);
+  }
 }
 function evSolved() {
   const ev = EV.ev;
@@ -1073,12 +1150,14 @@ function evSolved() {
   const nb = $('btn-notebook');
   nb.classList.remove('flash'); void nb.offsetWidth; nb.classList.add('flash');
   showSolved();
+  $('ev-next').focus({ preventScroll: true });
+  $('ev-feedback').scrollIntoView({ block: 'nearest' });
 }
 function showSolved() {
   const ev = EV.ev;
   const fb = $('ev-feedback');
   fb.className = 'ok';
-  fb.innerHTML = `&#10004; <b>Clue found!</b> ${ev.phrase[0]}${tr(ev.phrase[1])}`;
+  fb.innerHTML = `<p class="fb-head">${icon('check')} <b>Clue found!</b> <span>Petunjuk didapat!</span></p><p class="exp">${ev.phrase[0]}${tr(ev.phrase[1])}</p>`;
   $('ev-next').classList.remove('hidden');
   $('ev-close').classList.add('hidden');
 }
@@ -1102,6 +1181,7 @@ function drawCctv(cv, attr, value) {
   c.fillStyle = '#ff4a4a'; c.beginPath(); c.arc(cv.width - 18, 17, 6, 0, TAU); c.fill();
 }
 
+const LAUNDRY_ID = { shirt: 'kemeja', trousers: 'celana panjang', glasses: 'kacamata', socks: 'kaus kaki', cap: 'topi pet', earring: 'anting', beanie: 'kupluk', jeans: 'celana jeans' };
 function renderEvidence() {
   if (EV.kind) { renderMachine(); return; }
   const ev = EV.ev, k = EV.key, body = $('ev-body');
@@ -1121,7 +1201,10 @@ function renderEvidence() {
     q.className = 'ev-q';
     q.innerHTML = `<b>Question:</b> ${k.q}${tr(k.qid)}`;
     body.appendChild(q);
-    if (!EV.done) body.appendChild(evChoices(k.options, k.answer, evSolved, 'Read the letter again. / Baca suratnya lagi.'));
+    const why = () => 'Cari kalimat di surat yang menjawab pertanyaan itu, lalu baca pelan-pelan.';
+    const learn = { key: 'el' + k.answer + k.en, kind: 'choice', tag: 'LETTER', q: 'Read the sentence from a letter.', text: `<p>${k.en}</p>`, ask: k.q, qid: k.qid,
+      options: k.options, answer: k.answer, exp: `Artinya: "${k.id}"`, why: Object.fromEntries(k.options.map((o) => [o, why()])) };
+    if (!EV.done) body.appendChild(evChoices(k.options, k.answer, evSolved, { learn, why }));
   } else if (ev.type === 'laundry') {
     sub.innerHTML = 'The laundry guard wrote a list of missing clothes. One word is missing!' + tr('Penjaga ruang cuci menulis daftar pakaian yang hilang. Ada satu kata yang hilang!');
     const lines = EV.fill.slice();
@@ -1136,7 +1219,10 @@ function renderEvidence() {
     q.className = 'ev-q';
     q.innerHTML = '<b>Which word is missing?</b>' + tr('Kata apa yang hilang?');
     body.appendChild(q);
-    if (!EV.done) body.appendChild(evChoices(k.options, k.answer, () => { EV.done = true; renderEvidence(); evSolved(); }, k.exp));
+    const why = (o) => `"${o}" artinya ${LAUNDRY_ID[o]}. Tidak cocok di baris itu.`;
+    const learn = { key: 'ey' + k.line, kind: 'choice', tag: 'LAUNDRY LIST', q: 'Which word is missing?', ask: k.line, qid: `Kata apa yang hilang? (${k.id})`,
+      options: k.options, answer: k.answer, exp: k.exp, why: Object.fromEntries(k.options.map((o) => [o, why(o)])) };
+    if (!EV.done) body.appendChild(evChoices(k.options, k.answer, () => { EV.done = true; renderEvidence(); evSolved(); }, { learn, why }));
   } else if (ev.type === 'scrap') {
     sub.innerHTML = 'You found a torn note! The words are mixed up. Put them in the right order.' + tr('Kamu menemukan sobekan catatan! Kata-katanya teracak. Susun dengan urutan yang benar.');
     const paper = document.createElement('div');
@@ -1148,21 +1234,17 @@ function renderEvidence() {
       paper.innerHTML = '<div class="list-title">TORN NOTE</div>';
       const slots = document.createElement('div'); slots.className = 'q-answer scrap-words';
       const pool = document.createElement('div'); pool.className = 'q-words scrap-words';
-      const check = document.createElement('button');
-      check.className = 'btn primary q-check';
-      check.textContent = IS_TOUCH ? 'Read the note' : 'Read the note (E)';
+      const check = el('button', 'btn primary q-check', IS_TOUCH ? 'Read the note' : 'Read the note (Enter)');
       const draw = () => {
         slots.innerHTML = ''; pool.innerHTML = '';
-        if (!EV.picked.length) slots.innerHTML = '<span class="muted small">Tap the words in order / Ketuk kata sesuai urutan</span>';
+        if (!EV.picked.length) slots.innerHTML = '<span class="ph">Tap the words in order / Ketuk kata sesuai urutan</span>';
         EV.picked.forEach((wi, i) => {
-          const b = document.createElement('button');
-          b.className = 'chip on'; b.textContent = k.words[wi];
+          const b = el('button', 'chip on'); b.textContent = k.words[wi];
           b.onclick = () => { EV.picked.splice(i, 1); Sound.click(); draw(); };
           slots.appendChild(b);
         });
         k.mixed.forEach((wi) => {
-          const b = document.createElement('button');
-          b.className = 'chip'; b.textContent = k.words[wi];
+          const b = el('button', 'chip'); b.textContent = k.words[wi];
           b.disabled = EV.picked.includes(wi);
           b.onclick = () => { EV.picked.push(wi); Sound.blip(); draw(); };
           pool.appendChild(b);
@@ -1171,8 +1253,11 @@ function renderEvidence() {
       };
       check.onclick = () => {
         const said = EV.picked.map((wi) => k.words[wi]).join(' ');
-        if (said === k.text) { Sound.right(); EV.done = true; renderEvidence(); evSolved(); }
-        else { EV.picked = []; draw(); evWrong(`"${said}" is not right.`); }
+        const meaning = ev.phrase[1].replace(/<[^>]+>/g, '').split(/(?<=[.!?])\s/)[0];
+        const learn = { key: 'es' + k.text, kind: 'order', tag: 'TORN NOTE', q: 'Put the words in the right order:', qid: `Susun kata-katanya. (Artinya: "${meaning}")`,
+          words: k.mixed.map((i) => k.words[i]), answer: k.text, exp: `<b>${k.text}</b> Artinya: "${meaning}"` };
+        if (said === k.text) { Sound.right(); scoreAnswer(true, learn); EV.done = true; renderEvidence(); evSolved(); }
+        else { EV.picked = []; draw(); evWrong(`"${said}" belum tepat. Artinya yang dicari: "${meaning}"`, learn); }
       };
       EV.check = check;
       paper.append(slots, pool);
@@ -1184,7 +1269,8 @@ function renderEvidence() {
     const screen = document.createElement('div');
     screen.className = 'cctv';
     const cv = document.createElement('canvas'); cv.width = 280; cv.height = 520;
-    drawCctv(cv, stmts()[ev.clue].attr, stmts()[ev.clue].value);
+    const s = stmts()[ev.clue];
+    drawCctv(cv, s.attr, s.value);
     if (EV.step === 0) cv.classList.add('blur');
     screen.appendChild(cv);
     body.appendChild(screen);
@@ -1193,17 +1279,19 @@ function renderEvidence() {
     if (EV.step === 0) {
       q.innerHTML = `<b>The picture is not clear!</b> Answer to fix the camera:<br>${EV.q.q}${tr(EV.q.qid)}`;
       body.appendChild(q);
+      const cur = EV;
       body.appendChild(evChoices(EV.q.options, EV.q.answer, () => {
-        EV.step = 1;
-        setTimeout(() => { $('ev-feedback').className = ''; $('ev-feedback').innerHTML = ''; renderEvidence(); }, 500);
-      }, EV.q.exp));
+        cur.step = 1;
+        setTimeout(() => { if (EV !== cur) return; $('ev-feedback').className = ''; $('ev-feedback').innerHTML = ''; renderEvidence(); }, 500);
+      }, { learn: EV.q, why: (o) => `${(EV.q.why && EV.q.why[o]) || ''} ${EV.q.exp}` }));
     } else {
       q.innerHTML = '<b>Now the picture is clear. What can you see?</b>' + tr('Sekarang gambarnya jelas. Apa yang kamu lihat?');
       body.appendChild(q);
-      if (!EV.done) body.appendChild(evChoices(k.options, k.answer, evSolved, 'Look at the picture again. / Lihat gambarnya lagi.'));
+      const meaning = (o) => ATTR_VALUES[s.attr].find((v) => featureSentence(s.attr, v, 'He') === o);
+      if (!EV.done) body.appendChild(evChoices(k.options, k.answer, evSolved, { why: (o) => `"${o}" artinya dia ${featureId(s.attr, meaning(o))}. Lihat gambarnya lagi.` }));
     }
   } else {
-    sub.innerHTML = 'The escapee\'s file is in a locked drawer. Unscramble the word to open it!' + tr('Arsip si buron ada di laci terkunci. Susun hurufnya untuk membukanya!');
+    sub.innerHTML = 'The escapee\'s file is in a locked drawer. Spell the word to open it!' + tr('Arsip si buron ada di laci terkunci. Susun hurufnya untuk membukanya!');
     if (EV.step === 0) {
       const hint = document.createElement('div');
       hint.className = 'ev-q';
@@ -1211,22 +1299,19 @@ function renderEvidence() {
       body.appendChild(hint);
       const slots = document.createElement('div'); slots.className = 'q-answer letters';
       const pool = document.createElement('div'); pool.className = 'q-words letters';
-      const check = document.createElement('button');
-      check.className = 'btn primary q-check';
-      check.textContent = IS_TOUCH ? 'Open the drawer' : 'Open the drawer (E)';
+      const check = el('button', 'btn primary q-check', IS_TOUCH ? 'Open the drawer' : 'Open the drawer (Enter)');
       const draw = () => {
         slots.innerHTML = ''; pool.innerHTML = '';
         for (let i = 0; i < k.word.length; i++) {
-          const b = document.createElement('button');
           const li = EV.picked[i];
-          b.className = 'chip slot' + (li != null ? ' on' : '');
+          const b = el('button', 'chip slot' + (li != null ? ' on' : ''));
           b.textContent = li != null ? EV.letters[li] : '';
+          b.setAttribute('aria-label', li != null ? EV.letters[li] : 'empty box');
           b.onclick = () => { if (li == null) return; EV.picked.splice(i, 1); Sound.click(); draw(); };
           slots.appendChild(b);
         }
         EV.letters.forEach((ch, li) => {
-          const b = document.createElement('button');
-          b.className = 'chip';
+          const b = el('button', 'chip');
           b.textContent = ch;
           b.disabled = EV.picked.includes(li);
           b.onclick = () => { if (EV.picked.length >= k.word.length) return; EV.picked.push(li); Sound.blip(); draw(); };
@@ -1236,12 +1321,16 @@ function renderEvidence() {
       };
       check.onclick = () => {
         const word = EV.picked.map((li) => EV.letters[li]).join('');
+        const right = k.word.toLowerCase();
+        const others = shuffle(['tall', 'short', 'medium', 'scar', 'tattoo', 'earring', 'black', 'brown', 'blond', 'red', 'gray', 'bald', 'none'].filter((w) => w !== right)).slice(0, 3);
+        const learn = { key: 'ea' + right, kind: 'choice', tag: 'VOCABULARY', q: `What is "<b>${k.hint}</b>" in English?`, qid: `Apa bahasa Inggrisnya "${k.hint}"?`,
+          options: [right, ...others], answer: right, exp: `"${k.hint}" = <b>${right}</b>`, why: Object.fromEntries(others.map((o) => [o, `"${o}" bukan bahasa Inggris dari "${k.hint}".`])) };
         if (word === k.word) {
-          Sound.right(); Sound.door();
+          Sound.right(); Sound.door(); scoreAnswer(true, learn);
           EV.step = 1; renderEvidence(); evSolved();
         } else {
           EV.picked = []; draw();
-          evWrong(`"${word}" is not right.`);
+          evWrong(`"${word}" belum tepat. Huruf pertamanya <b>${k.word[0]}</b>.`, learn);
         }
       };
       EV.check = check;
@@ -1262,7 +1351,6 @@ function renderEvidence() {
       body.appendChild(f);
     }
   }
-  $('ev-translate').classList.toggle('on', G.translate);
   if (EV.done) showSolved();
 }
 
@@ -1271,6 +1359,8 @@ function renderEvidence() {
    ============================================================ */
 function openMachine(kind, door) {
   setState('evidence');
+  guardTaps(400);
+  Coach.hide();
   const lv = LEVELS[G.level];
   EV = { kind, done: false, typed: '', pulled: [], spoken: false };
   if (kind === 'keypad') {
@@ -1280,14 +1370,14 @@ function openMachine(kind, door) {
   } else {
     EV.key = makeLeverTask(nth(lv.blackout, G.bo.done - 1) || 1);
   }
-  $('ev-icon').innerHTML = kind === 'keypad' ? '&#128272;' : '&#9889;';
+  $('ev-icon').innerHTML = icon(kind === 'keypad' ? 'lock' : 'bolt');
   $('ev-title').textContent = kind === 'keypad' ? 'LOCKED DOOR' : 'GENERATOR';
   $('ev-next').classList.add('hidden');
   $('ev-close').classList.remove('hidden');
   $('ev-feedback').className = ''; $('ev-feedback').innerHTML = '';
   renderEvidence();
   showScreen('screen-evidence');
-  $('screen-evidence').scrollTop = 0;
+  document.querySelector('#screen-evidence .sheet-body').scrollTop = 0;
   Sound.click();
   if (EV.listen) setTimeout(() => sayCode(), 350);
 }
@@ -1303,6 +1393,27 @@ function machineDone(msg) {
   $('ev-next').classList.remove('hidden');
   $('ev-close').classList.add('hidden');
 }
+// a keypad mistake becomes a number-words question for the practice room
+function codeQuestion(k) {
+  const wrong = new Set();
+  const swap = { 13: '30', 30: '13', 14: '40', 40: '14', 15: '50', 50: '15', 16: '60', 60: '16', 17: '70', 70: '17', 18: '80', 80: '18', 19: '90', 90: '19' };
+  if (k.time) {
+    const h = +k.code.slice(0, 2), m = +k.code.slice(2);
+    for (const [dh, dm] of shuffle([[0, (m + 30) % 60], [1, m], [11, m], [0, (60 - m) % 60], [1, (m + 15) % 60]])) {
+      const c = String(((h - 1 + dh) % 12) + 1).padStart(2, '0') + String(dm).padStart(2, '0');
+      if (c !== k.code) wrong.add(c);
+    }
+  } else {
+    const a = k.code.slice(0, 2), b = k.code.slice(2);
+    for (const c of [(swap[a] || a) + (swap[b] || b), b + a, (swap[a] || a) + b, a + (swap[b] || b), k.code[1] + k.code[0] + b, a + k.code[3] + k.code[2]]) if (c !== k.code) wrong.add(c);
+    while (wrong.size < 3) { const c = String(1000 + rand(9000)); if (c !== k.code) wrong.add(c); }
+  }
+  const others = [...wrong].slice(0, 3);
+  const words = k.words.replace(/<[^>]+>/g, '');
+  return { key: 'ek' + k.code, kind: 'choice', tag: k.time ? 'TELLING THE TIME' : 'NUMBERS', q: k.time ? 'What time is it? (4 numbers)' : 'Which number is it?', ask: words,
+    qid: k.time ? 'Jam berapa? (4 angka)' : 'Angka berapa ini?', options: shuffle([k.code, ...others]), answer: k.code, exp: `${words} = <b>${k.code}</b>. ${k.tipId}`,
+    why: Object.fromEntries(others.map((o) => [o, k.tip])) };
+}
 
 function kpPress(k) {
   if (!EV || EV.kind !== 'keypad' || EV.done) return;
@@ -1312,15 +1423,16 @@ function kpPress(k) {
     if (EV.typed.length < 4) return;
     if (EV.typed === EV.key.code) {
       Sound.right(); Sound.door();
+      scoreAnswer(true, codeQuestion(EV.key));
       unlockDoor(EV.door);
-      machineDone(`&#10004; <b>The door is open!</b> &ldquo;${EV.key.time ? EV.key.say : EV.key.words}&rdquo; = <b>${EV.key.code}</b>`);
+      machineDone(`<p class="fb-head">${icon('check')} <b>The door is open!</b></p><p class="exp">&ldquo;${EV.key.time ? EV.key.say : EV.key.words}&rdquo; = <b>${EV.key.code}</b></p>`);
       renderMachine();
       return;
     }
     const t = EV.typed;
     EV.typed = '';
     renderMachine();
-    evWrong(`<b>${t}</b> is not the code. ${EV.listen ? 'Listen again.' : 'Read the note again.'}`);
+    evWrong(`<b>${t}</b> bukan kodenya. ${EV.key.tipId} ${EV.listen ? 'Dengarkan lagi.' : 'Baca catatannya lagi.'}`, codeQuestion(EV.key));
     return;
   } else if (EV.typed.length < 4) EV.typed += k;
   Sound.beep();
@@ -1335,6 +1447,15 @@ function unlockDoor(d) {
   if (mm.seen) { mm.seen[d.ty * COLS + d.tx] = 0; }
 }
 
+// a generator mistake becomes a reading question about the same instructions
+function leverQuestion(k) {
+  const last = Math.random() < 0.5;
+  const answer = k.order[last ? k.order.length - 1 : 0];
+  const colors = Object.keys(LEVER_COLORS);
+  return { key: 'eg' + k.order.join('') + (last ? 'l' : 'f'), kind: 'choice', tag: 'INSTRUCTIONS', q: 'Read the instructions.', text: `<p>${k.en}</p>`,
+    ask: `Which lever do you pull <b>${last ? 'last' : 'first'}</b>?`, qid: `Tuas mana yang ditarik paling ${last ? 'akhir' : 'awal'}?`, options: shuffle(colors), answer,
+    exp: k.id, why: Object.fromEntries(colors.filter((c) => c !== answer).map((c) => [c, `Tuas ${LEVER_COLORS[c][1]} bukan yang ${last ? 'terakhir' : 'pertama'}. Perhatikan kata first, before, after, last.`])) };
+}
 function pullLever(color) {
   if (!EV || EV.kind !== 'generator' || EV.done || EV.pulled.includes(color)) return;
   const want = EV.key.order[EV.pulled.length];
@@ -1344,12 +1465,13 @@ function pullLever(color) {
     if (EV.pulled.length === EV.key.order.length) {
       G.power = true; G.bo.fixedAt = G.t;
       Sound.powerUp();
-      machineDone('&#10004; <b>The generator is running. The lights are back on!</b>' + tr('Generator menyala. Lampu menyala lagi!'));
+      scoreAnswer(true, null);
+      machineDone(`<p class="fb-head">${icon('check')} <b>The generator is running. The lights are back on!</b></p>` + tr('Generator menyala. Lampu menyala lagi!'));
     }
   } else {
     EV.pulled = [];
     Sound.lever();
-    evWrong('The generator stopped. Read the instructions again and start from the beginning.' + tr('Generator mati. Baca lagi instruksinya dan mulai dari awal.'));
+    evWrong(`Generator mati. Baca lagi instruksinya (first = pertama, before = sebelum, after = sesudah, last = terakhir) lalu mulai dari awal.`, leverQuestion(EV.key));
   }
   renderMachine();
 }
@@ -1359,69 +1481,67 @@ function renderMachine() {
   body.innerHTML = '';
   if (EV.kind === 'keypad') {
     sub.innerHTML = `The door to the <b>${EV.door.en}</b> is locked. Type the code to open it!` + tr(`Pintu ${EV.door.id} terkunci. Ketik kodenya untuk membukanya!`);
+    const wrapA = el('div', 'kp-a'), wrapB = el('div', 'kp-b');
     const note = document.createElement('div');
     note.className = 'paper sticky';
     if (EV.listen) {
-      note.innerHTML = `<div class="list-title">GUARD RADIO &#128251;</div>
+      note.innerHTML = `<div class="list-title">GUARD RADIO</div>
         <p>The guard says the code on the radio. Listen carefully!${tr('Penjaga menyebutkan kode lewat radio. Dengarkan baik-baik!')}</p>`;
-      const play = document.createElement('button');
-      play.className = 'btn small q-play';
-      play.innerHTML = '&#128266; Listen again';
+      const play = el('button', 'btn small q-play', icon('radio') + ' Listen again');
       play.onclick = () => { Sound.click(); sayCode(); };
       note.appendChild(play);
-      if (EV.done) note.insertAdjacentHTML('beforeend', `<div class="code-words">${EV.key.words}</div>`);
+      if (!EV.done) {
+        const show = el('button', 'linkbtn dark', "Can't listen? <i>Lihat tulisannya</i>");
+        show.onclick = () => { Sound.click(); if (window.KVoice) KVoice.stop(); EV.listen = false; renderMachine(); };
+        note.appendChild(show);
+      } else note.insertAdjacentHTML('beforeend', `<div class="code-words">${EV.key.words}</div>`);
     } else {
       note.innerHTML = k.time
         ? `<div class="hand">Door code = the time (4 numbers)</div><div class="code-words small">${k.words}</div><div class="hand sign">&mdash; Guard Miller</div>`
         : `<div class="hand">Door code:</div><div class="code-words">${k.words}</div><div class="hand sign">&mdash; Guard Miller</div>`;
     }
-    body.appendChild(note);
-    const disp = document.createElement('div');
-    disp.className = 'kp-display' + (EV.done ? ' open' : '');
+    wrapA.appendChild(note);
+    if (!EV.done) wrapA.appendChild(el('div', 'muted small kp-tip', `${icon('bulb')} ${k.tip}` + tr(k.tipId)));
+    const disp = el('div', 'kp-display' + (EV.done ? ' open' : ''));
+    disp.setAttribute('aria-live', 'polite');
     for (let i = 0; i < 4; i++) disp.insertAdjacentHTML('beforeend', `<span>${EV.typed[i] || (EV.done ? k.code[i] : '')}</span>`);
-    body.appendChild(disp);
+    wrapB.appendChild(disp);
     if (!EV.done) {
-      const grid = document.createElement('div');
-      grid.className = 'kp-grid';
+      const grid = el('div', 'kp-grid');
       for (const key of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK']) {
-        const b = document.createElement('button');
-        b.className = 'kp-key' + (key === 'OK' ? ' ok' : key === 'C' ? ' clr' : '');
+        const b = el('button', 'kp-key' + (key === 'OK' ? ' ok' : key === 'C' ? ' clr' : ''));
         b.textContent = key;
+        if (key === 'C') b.setAttribute('aria-label', 'Clear');
         if (key === 'OK') { b.disabled = EV.typed.length < 4; EV.check = b; }
         b.onclick = () => kpPress(key);
         grid.appendChild(b);
       }
-      body.appendChild(grid);
-      const tip = document.createElement('div');
-      tip.className = 'muted small kp-tip';
-      tip.innerHTML = `&#128161; ${k.tip}` + tr(k.tipId);
-      body.appendChild(tip);
+      wrapB.appendChild(grid);
     } else EV.check = null;
+    const two = el('div', 'kp-two');
+    two.append(wrapA, wrapB);
+    body.appendChild(two);
   } else {
     sub.innerHTML = 'The storm broke the power! Read the instructions and pull the levers in the right order.' + tr('Badai memutus listrik! Baca instruksinya dan tarik tuas dengan urutan yang benar.');
     const plate = document.createElement('div');
     plate.className = 'paper plate';
     plate.innerHTML = `<div class="list-title">GENERATOR &mdash; HOW TO RESTART</div><p>${k.en}</p>${tr(k.id)}`;
     body.appendChild(plate);
-    const row = document.createElement('div');
-    row.className = 'levers';
-    Object.keys(LEVER_COLORS).forEach((c, i) => {
-      const b = document.createElement('button');
-      b.className = 'lever' + (EV.pulled.includes(c) ? ' pulled' : '');
+    const row = el('div', 'levers');
+    Object.keys(LEVER_COLORS).forEach((c) => {
+      const b = el('button', 'lever' + (EV.pulled.includes(c) ? ' pulled' : ''), `<span class="n">${c}</span>`);
       b.style.setProperty('--c', LEVER_COLORS[c][0]);
       b.setAttribute('aria-label', c + ' lever');
-      b.innerHTML = IS_TOUCH ? '' : `<span class="n">${i + 1}</span>`;
+      b.setAttribute('aria-pressed', EV.pulled.includes(c));
       b.onclick = () => pullLever(c);
       row.appendChild(b);
     });
     body.appendChild(row);
-    const prog = document.createElement('div');
-    prog.className = 'lever-progress';
+    const prog = el('div', 'lever-progress');
     prog.innerHTML = 'Levers: ' + k.order.map((_, i) => (i < EV.pulled.length ? '&#9679;' : '&#9675;')).join(' ');
     body.appendChild(prog);
     EV.check = null;
   }
-  $('ev-translate').classList.toggle('on', G.translate);
 }
 
 // blinking keypad light and a broken generator on the map
@@ -1623,13 +1743,20 @@ function clueLi(i, extra = '') {
   const [en, id] = npc ? npc.phrase : ev.phrase;
   const li = document.createElement('li');
   li.dataset.idx = i;
-  const srcName = npc ? npc.name : `${EVIDENCE_TYPES[ev.type].icon} ${EVIDENCE_TYPES[ev.type].en}`;
+  const srcName = npc ? npc.name : `${icon(EVIDENCE_TYPES[ev.type].icon)} ${EVIDENCE_TYPES[ev.type].en}`;
   const who = G.foundFrom[i] ? `<span class="who">&mdash; ${srcName}${npc && npc.rel && s.attr === 'height' ? ` &middot; ${HEIGHT_CM[npc.look.height]} cm` : ''}</span>` : '';
-  li.innerHTML = `<span class="ic">${ATTR_ICON[s.attr]}</span><span class="txt">${en}${G.translate ? `<span class="tr">${id}</span>` : ''}${who}</span>${extra}`;
+  li.innerHTML = `<span class="ic">${icon(s.attr)}</span><span class="txt">${en}${G.translate ? `<span class="tr">${id}</span>` : ''}${who}</span>${extra}`;
   if (npc && (npc.rel || G.cs.statements.some((x) => x.kind === 'lie'))) li.insertBefore(mugshot(npc, npc.rel ? s.attr : null), li.firstChild);
   if (npc && npc.rel) li.classList.add('rel');
   if (ev) li.classList.add('ev');
   return li;
+}
+// make a clickable block work with the keyboard too
+function asButton(node, fn) {
+  node.setAttribute('role', 'button');
+  node.tabIndex = 0;
+  node.onclick = fn;
+  node.onkeydown = (e) => { if (e.target === node && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); fn(); } };
 }
 
 /* ---------- notebook ---------- */
@@ -1649,6 +1776,7 @@ function openNotebook() {
   setState('notebook');
   renderNotebook();
   showScreen('screen-notebook');
+  if (Coach.step === 'clue') Coach.hide();
   Sound.click();
 }
 function closeNotebook() { showScreen(null); setState('play'); Sound.click(); }
@@ -1657,11 +1785,18 @@ $('nb-close').onclick = closeNotebook;
 $('nb-translate').onclick = () => toggleTranslate();
 
 /* ---------- confirm ---------- */
+const needClues = () => Math.ceil(stmts().length / 2);
 function openConfirm() {
   const n = G.found.length, t = stmts().length;
   if (n >= t) { openLineup(); return; }
   setState('confirm');
-  $('confirm-text').innerHTML = `You have <b>${n} of ${t}</b> clues. With missing clues you may choose the wrong man.<br><i>Kamu baru punya ${n} dari ${t} petunjuk. Kamu bisa salah pilih.</i>`;
+  const enough = n >= needClues();
+  $('confirm-title').textContent = enough ? 'Open the line-up?' : 'Not enough evidence';
+  $('confirm-text').innerHTML = enough
+    ? `You have <b>${n} of ${t}</b> clues. With missing clues you may choose the wrong man.<br><i>Kamu baru punya ${n} dari ${t} petunjuk. Kamu bisa salah pilih.</i>`
+    : `You have <b>${n} of ${t}</b> clues. A warden needs at least <b>${needClues()}</b> to arrest someone.<br><i>Sipir butuh minimal ${needClues()} petunjuk untuk menangkap seseorang. Cari lagi!</i>`;
+  $('confirm-yes').classList.toggle('hidden', !enough);
+  $('confirm-no').textContent = enough ? 'Not yet' : 'Keep searching';
   showScreen('screen-confirm');
   Sound.click();
 }
@@ -1670,8 +1805,12 @@ $('confirm-no').onclick = closeConfirm;
 $('confirm-yes').onclick = () => openLineup();
 
 /* ---------- line-up ---------- */
+const personWords = (p) => [p.height + (p.height === 'medium' ? ' height' : ''), p.hair === 'bald' ? 'bald' : p.hair + ' hair',
+  p.facial === 'none' ? 'no beard or mustache' : p.facial, p.glasses === 'yes' ? 'glasses' : 'no glasses', p.hat === 'none' ? 'no hat' : p.hat,
+  p.top + ' shirt', PANTS_WORDS[p.pants], p.mark === 'none' ? 'no marks' : p.mark].join(', ');
 function openLineup() {
   setState('lineup');
+  guardTaps(600);
   G.selected = null;
   Sound.door();
   const box = $('lineup-cards');
@@ -1679,20 +1818,24 @@ function openLineup() {
   G.cs.suspects.forEach((p, i) => {
     const card = document.createElement('div');
     card.className = 'card' + (G.crossed.has(i) ? ' crossed' : '');
+    card.setAttribute('aria-label', `Suspect ${i + 1}: ${personWords(p)}`);
     const cv = document.createElement('canvas');
     cv.width = 280; cv.height = 520;
     drawLineupCard(cv, p, String(i + 1));
     const num = document.createElement('div');
     num.className = 'num'; num.textContent = 'Suspect ' + (i + 1);
-    const x = document.createElement('button');
-    x.className = 'x'; x.innerHTML = '&#10005;'; x.title = 'Cross out / coret';
+    const x = el('button', 'x', icon('cross'));
+    x.title = 'Cross out / coret';
+    x.setAttribute('aria-label', `Cross out suspect ${i + 1}`);
+    x.setAttribute('aria-pressed', G.crossed.has(i));
     x.onclick = (e) => {
       e.stopPropagation(); Sound.click();
       if (G.crossed.has(i)) G.crossed.delete(i); else G.crossed.add(i);
       card.classList.toggle('crossed', G.crossed.has(i));
+      x.setAttribute('aria-pressed', G.crossed.has(i));
       if (G.selected === i && G.crossed.has(i)) selectSuspect(null);
     };
-    card.onclick = () => { Sound.click(); selectSuspect(i); };
+    asButton(card, () => { Sound.click(); selectSuspect(i); });
     card.append(cv, num, x);
     box.appendChild(card);
   });
@@ -1701,10 +1844,11 @@ function openLineup() {
   $('lu-back').classList.toggle('hidden', G.timeUp);
   showScreen('screen-lineup');
   $('screen-lineup').scrollTop = 0;
+  if (Coach.step) Coach.show('lineup');
 }
 function selectSuspect(i) {
   G.selected = i;
-  [...$('lineup-cards').children].forEach((c, k) => c.classList.toggle('selected', k === i));
+  [...$('lineup-cards').children].forEach((c, k) => { c.classList.toggle('selected', k === i); c.setAttribute('aria-pressed', k === i); });
   const b = $('lu-arrest');
   b.disabled = i == null;
   b.textContent = i == null ? 'Choose a suspect' : `Arrest suspect ${i + 1}!`;
@@ -1718,12 +1862,14 @@ function renderLineupClues() {
     if (liar) {
       li.classList.add('clickable');
       li.classList.toggle('doubt', G.doubt.has(i));
-      li.title = 'Click to mark as a lie / klik untuk tandai bohong';
-      li.onclick = () => {
+      li.setAttribute('aria-pressed', G.doubt.has(i));
+      li.title = 'Tap to mark as a lie / ketuk untuk tandai bohong';
+      asButton(li, () => {
         Sound.click();
         if (G.doubt.has(i)) G.doubt.delete(i); else G.doubt.add(i);
         li.classList.toggle('doubt', G.doubt.has(i));
-      };
+        li.setAttribute('aria-pressed', G.doubt.has(i));
+      });
     }
     ul.appendChild(li);
   });
@@ -1739,26 +1885,54 @@ function renderLineupClues() {
 }
 $('lu-translate').onclick = () => toggleTranslate();
 $('lu-back').onclick = () => { Sound.click(); showScreen(null); setState('play'); };
-$('lu-arrest').onclick = () => { if (G.selected != null) finish(G.selected); };
+$('lu-arrest').onclick = () => { if (G.state === 'lineup' && G.selected != null) finish(G.selected); };
 
 /* ---------- result ---------- */
+let starTimers = [];
 function finish(chosen) {
   setState('result');
+  guardTaps(700);
   const lv = LEVELS[G.level];
   const correct = chosen === G.cs.culpritIndex;
-  let stars = 0;
+  const total = stmts().length, found = G.found.length;
+  const acc = G.tries ? Math.round((100 * G.right) / G.tries) : 0;
+  const goals = [
+    [correct, 'Arrest the right man', 'Tangkap orang yang benar'],
+    [correct && found >= total, `Find all clues (${found}/${total})`, 'Temukan semua petunjuk'],
+    [correct && G.tries > 0 && acc >= 70, `English answers 70% or more (${acc}%)`, 'Jawaban benar minimal 70%'],
+  ];
+  const stars = correct ? goals.filter((g) => g[0]).length : 0;
+  let record = false;
   if (correct) {
-    const frac = G.timeLeft / lv.time;
-    stars = frac >= 0.5 ? 3 : frac >= 0.25 ? 2 : 1;
     progress.stars[G.level] = Math.max(progress.stars[G.level] || 0, stars);
+    const left = Math.floor(G.timeLeft);
+    if (!progress.best) progress.best = {};
+    record = progress.best[G.level] != null && left > progress.best[G.level];
+    progress.best[G.level] = Math.max(progress.best[G.level] || 0, left);
     save();
     Sound.win();
+    awardBadge('first');
+    if (G.tries > 0 && G.wrongAnswers === 0) awardBadge('clean');
+    if (lv.liar) awardBadge('liar');
+    for (const t of ['medium', 'hard']) if (tierDone(t)) awardBadge(t);
   } else Sound.lose();
 
   const title = $('res-title');
   title.className = correct ? 'win' : 'lose';
   title.textContent = correct ? 'GOT HIM! CASE CLOSED' : 'WRONG MAN!';
-  $('res-stars').innerHTML = correct ? [0, 1, 2].map((k) => k < stars ? '&#9733;' : '<span class="off">&#9733;</span>').join('') : '';
+  const box = $('res-stars');
+  starTimers.forEach(clearTimeout); starTimers = [];
+  box.innerHTML = [0, 1, 2].map((k) => `<span class="${k < stars ? 'on' : 'off'}" style="animation-delay:${0.25 + k * 0.3}s">${icon('star')}</span>`).join('');
+  box.setAttribute('aria-label', `${stars} of 3 stars`);
+  for (let k = 0; k < stars; k++) starTimers.push(setTimeout(() => Sound.star(k), 450 + k * 300));
+  $('res-goals').innerHTML = goals.map(([ok, en, id]) => `<li class="${ok ? 'ok' : 'no'}">${icon(ok ? 'check' : 'cross')}<span>${en}<i>${id}</i></span></li>`).join('');
+  $('res-stats').innerHTML = `<span>${icon('clock')} ${fmtTime(G.timeLeft)} left${record ? ' <b>New record!</b>' : ''}</span>`
+    + `<span>${icon('check')} ${G.right}/${G.tries} answers</span><span>${icon('flame')} best combo ${G.bestStreak}</span>`;
+  $('res-badges').innerHTML = newBadges.map((id) => {
+    const b = BADGES.find((x) => x.id === id);
+    return `<div class="new-badge"><span class="medal">${icon(b.icon)}</span><span><small>New badge!</small><b>${b.en}</b></span></div>`;
+  }).join('');
+  newBadges = [];
 
   const ci = G.cs.culpritIndex;
   drawLineupCard($('res-canvas'), G.cs.culprit, String(ci + 1));
@@ -1766,11 +1940,22 @@ function finish(chosen) {
 
   let text = correct
     ? `Great work, Warden! <b>Suspect ${ci + 1}</b> is Prisoner #${G.escapeeNo}. He is back in his cell now.<br><i>Kerja bagus! Dia sudah kembali ke selnya.</i>`
-    : `Oh no! You arrested <b>Suspect ${chosen + 1}</b>, but he is innocent. The real escapee was <b>Suspect ${ci + 1}</b>.<br><i>Kamu menangkap orang yang salah. Napi yang asli adalah tersangka ${ci + 1}.</i>`;
+    : `Oh no! You arrested <b>Suspect ${chosen + 1}</b>, but he is innocent. The real escapee was <b>Suspect ${ci + 1}</b>.<br><i>Kamu menangkap orang yang salah. Napi yang asli adalah tersangka ${ci + 1}. Cocokkan lagi setiap petunjuk di bawah.</i>`;
   const liarNpc = G.npcs.find((n) => n.liar);
-  if (liarNpc) text += `<br><br>&#129317; The liar was <b>${liarNpc.name}</b>!<br><i>Pembohongnya adalah ${liarNpc.name}!</i>`;
-  text += `<br><br>English challenges: <b>${G.wrongAnswers}</b> wrong answer${G.wrongAnswers === 1 ? '' : 's'}.`;
+  if (liarNpc) text += `<br><br>${icon('mask')} The liar was <b>${liarNpc.name}</b>!<br><i>Pembohongnya adalah ${liarNpc.name}!</i>`;
+  const lastOfTier = !LEVELS[G.level + 1] || LEVELS[G.level + 1].tier !== lv.tier;
+  const nxt = LEVELS[G.level + 1];
+  if (correct && lastOfTier) {
+    const nDays = LEVELS.filter((l) => l.tier === lv.tier).length;
+    text += `<br><br><b>You finished all ${nDays} ${TIERS[lv.tier].en} days!</b>` + (nxt ? ` Now try the <b>${TIERS[nxt.tier].en}</b> level: a bigger prison!` : ' You are the best warden in town.');
+  }
   $('res-text').innerHTML = text;
+
+  const miss = G.mistakes.slice(0, 5);
+  $('res-review').innerHTML = miss.length ? `<h3>Pelajari lagi &middot; What to review</h3><ul>${miss.map((q) => {
+    const head = (q.kind === 'order' ? q.answer : q.ask || q.q).replace(/<br>/g, ' ').replace(/Complete the description:/, '');
+    return `<li><span class="rq">${head}</span>${q.kind === 'pics' || q.kind === 'order' ? '' : `<span class="ra">${icon('check')} ${q.answer}</span>`}<span class="re">${q.exp}</span></li>`;
+  }).join('')}</ul><p class="muted">Soal ini tersimpan di <b>Latihan</b> sampai kamu menguasainya.</p>` : '';
 
   $('res-check-title').textContent = `Suspect ${chosen + 1} vs. the clues`;
   const ul = $('res-check');
@@ -1780,33 +1965,32 @@ function finish(chosen) {
     const foundIt = G.found.includes(i);
     let li;
     if (s.kind === 'lie') {
-      li = clueLi(i, '<span class="mark">&#129317;</span>');
+      li = clueLi(i, `<span class="mark">${icon('mask')}</span>`);
       li.classList.add('lie');
       li.querySelector('.txt').insertAdjacentHTML('beforeend', '<span class="who"><b>LIE!</b> This clue was not true / petunjuk ini bohong</span>');
     } else {
       const ok = matchesClue(p, s);
-      li = clueLi(i, `<span class="mark">${ok ? '&#10003;' : '&#10007;'}</span>`);
+      li = clueLi(i, `<span class="mark" role="img" aria-label="${ok ? 'matches' : 'does not match'}">${icon(ok ? 'check' : 'cross')}</span>`);
       li.classList.add(ok ? 'ok' : 'bad');
     }
     if (!foundIt) li.querySelector('.txt').insertAdjacentHTML('beforeend', '<span class="who">(you did not find this clue / petunjuk ini belum kamu temukan)</span>');
     ul.appendChild(li);
   });
 
-  const lvNow = LEVELS[G.level], nxt = LEVELS[G.level + 1];
-  const lastOfTier = !nxt || nxt.tier !== lvNow.tier;
   $('res-next').classList.toggle('hidden', !correct || !nxt);
-  $('res-next').innerHTML = lastOfTier && nxt ? `Try ${TIERS[nxt.tier].en} &#9654;` : 'Next day &#9654;';
-  if (correct && lastOfTier) {
-    const nDays = LEVELS.filter((l) => l.tier === lvNow.tier).length;
-    $('res-text').insertAdjacentHTML('beforeend', `<br><br><b>You finished all ${nDays} ${TIERS[lvNow.tier].en} days!</b>` +
-      (nxt ? ` Now try the <b>${TIERS[nxt.tier].en}</b> level: a bigger prison!` : ' You are the best warden in town.'));
-  }
+  $('res-next').innerHTML = (lastOfTier && nxt ? `Try ${TIERS[nxt.tier].en} ` : 'Next day ') + icon('play');
+  $('res-retry').classList.toggle('primary', !correct);
+  updatePracticeButtons();
   $('hud').classList.add('hidden');
+  Coach.end();
   showScreen('screen-result');
+  document.querySelector('#screen-result .sheet-body').scrollTop = 0;
+  (correct && nxt ? $('res-next') : $('res-retry')).focus({ preventScroll: true });
 }
-$('res-menu').onclick = () => { Sound.click(); renderTitle(); };
+$('res-menu').onclick = () => { Sound.click(); titleTier = null; renderTitle(); };
 $('res-retry').onclick = () => { Sound.click(); startLevel(G.level); };
 $('res-next').onclick = () => { Sound.click(); startLevel(G.level + 1); };
+$('res-practice').onclick = () => { Sound.click(); Practice.open('result'); };
 
 /* ============================================================
    LIGHTING
@@ -1905,10 +2089,10 @@ function flickerLevel(t) {
   return 0.85 + Math.sin(t * 50) * 0.05;
 }
 function searchPos(k) {
-  const ph = k * 2.3;
+  const ph = k * 2.3, t = REDUCED ? 0 : G.t;
   return {
-    x: (YARD.x0 + 0.8 + (Math.sin(G.t * 0.45 + ph) + 1) / 2 * (YARD.x1 - YARD.x0 - 2)) * TILE,
-    y: (YARD.y0 + 0.8 + (Math.sin(G.t * 0.31 + 1 + ph * 1.3) + 1) / 2 * (YARD.y1 - YARD.y0 - 1.8)) * TILE,
+    x: (YARD.x0 + 0.8 + (Math.sin(t * 0.45 + ph) + 1) / 2 * (YARD.x1 - YARD.x0 - 2)) * TILE,
+    y: (YARD.y0 + 0.8 + (Math.sin(t * 0.31 + 1 + ph * 1.3) + 1) / 2 * (YARD.y1 - YARD.y0 - 1.8)) * TILE,
   };
 }
 // the part of the world that is on screen (lighting only works there)
@@ -1922,7 +2106,7 @@ function renderLighting() {
   const on = G.power;
   const sps = on ? Array.from({ length: MAPDEF.searchlights || 1 }, (_, k) => searchPos(k)) : [];
   const fl = LIGHT_SRC.find((L) => L.flicker);
-  const flk = on ? flickerLevel(G.t) : 0;
+  const flk = on ? (REDUCED ? 0.85 : flickerLevel(G.t)) : 0;
   const v = viewRect();
   if (v.w <= 0 || v.h <= 0) return;
   const inView = (L, r) => L.x + r > v.x && L.x - r < v.x + v.w && L.y + r > v.y && L.y - r < v.y + v.h;
@@ -1964,7 +2148,7 @@ function renderLighting() {
     lctx.fillStyle = radial(lctx, px, py, 240, '0,0,0', 0.98, 0.75); tracePoly(lctx, cone, px, py); lctx.fill();
   }
   if (G.alarmT > 0 && inView({ x: bx, y: by }, 230)) {
-    const ba = G.t * 5;
+    const ba = REDUCED ? 1.6 : G.t * 5;
     beacon = castPoly(bx, by, 220, ba - 0.38, ba + 0.38, 40);
     const k = Math.min(1, G.alarmT / 1.5);
     lctx.fillStyle = radial(lctx, bx, by, 220, '0,0,0', 0.55 * k); tracePoly(lctx, beacon, bx, by); lctx.fill();
@@ -2076,13 +2260,13 @@ function updateWeather(dt) {
   const st = G.storm;
   st.next -= dt;
   if (st.next <= 0) {
-    G.flash = 1;
+    G.flash = REDUCED ? 0 : 1;
     st.second = 0.12 + Math.random() * 0.15;
     st.next = 9 + Math.random() * 15;
     const near = Math.random() < 0.5;
     setTimeout(() => Sound.thunder(near), (near ? 250 : 900) + Math.random() * 700);
   }
-  if (st.second > 0) { st.second -= dt; if (st.second <= 0) G.flash = 0.8; }
+  if (st.second > 0) { st.second -= dt; if (st.second <= 0 && !REDUCED) G.flash = 0.8; }
   G.flash = Math.max(0, G.flash - dt * 3.2);
 }
 
@@ -2103,7 +2287,7 @@ function renderWeather() {
   ctx.stroke();
   ctx.strokeStyle = `rgba(185,210,245,${0.35 + G.flash * 0.4})`;
   for (const s of SPLASH) {
-    const k = s.t / 0.28;
+    const k = Math.max(0, Math.min(1, s.t / 0.28));   // a negative radius would throw
     ctx.globalAlpha = 1 - k;
     ctx.beginPath(); ctx.ellipse(s.x, s.y, 1 + k * 5, 0.5 + k * 1.6, 0, 0, TAU); ctx.stroke();
   }
@@ -2135,7 +2319,7 @@ function renderWeather() {
 // screen-space effects (drawn with screenTransform)
 function renderPost() {
   if (vignetteCv) ctx.drawImage(vignetteCv, 0, 0, VW, VH);
-  if (!IS_TOUCH) {   // film grain is too costly for phones
+  if (!IS_TOUCH && !REDUCED) {   // film grain is too costly for phones
     ctx.save();
     ctx.globalAlpha = 0.045;
     ctx.globalCompositeOperation = 'overlay';
@@ -2144,12 +2328,12 @@ function renderPost() {
     ctx.fillRect(0, 0, VW + 192, VH + 192);
     ctx.restore();
   }
-  if (G.state !== 'title' && G.alarmT > 0) {
+  if (G.state !== 'title' && G.alarmT > 0 && !REDUCED) {
     ctx.fillStyle = `rgba(255,20,20,${0.1 * Math.abs(Math.sin(G.t * 5)) * Math.min(1, G.alarmT / 1.5)})`;
     ctx.fillRect(0, 0, VW, VH);
   }
   if (G.state === 'play' && G.timeLeft < 20) {
-    const k = 0.5 + 0.5 * Math.sin(G.t * 6);
+    const k = REDUCED ? 0.7 : 0.5 + 0.5 * Math.sin(G.t * 6);
     const r = Math.hypot(VW, VH) / 2;
     const g = ctx.createRadialGradient(VW / 2, VH / 2, r * 0.5, VW / 2, VH / 2, r);
     g.addColorStop(0, 'rgba(180,0,0,0)'); g.addColorStop(1, `rgba(180,0,0,${0.3 * k})`);
@@ -2157,7 +2341,17 @@ function renderPost() {
   }
 }
 
-// arrow at the screen edge: to the generator during a power cut, to the desk once all clues are found
+// nearest person, paper or door that still hides a clue
+function nextClueSpot() {
+  const list = [
+    ...G.npcs.filter((n) => n.clue != null && !n.solved && !(n.behind && G.doors.some((d) => d.locked))),
+    ...G.evidence.filter((e) => !e.solved && (!e.hidden || e.found)),
+    ...G.doors.filter((d) => d.locked).map((d) => ({ x: (d.tx + 0.5) * TILE, y: (d.ty + 1) * TILE })),
+  ];
+  return list.sort((a, b) => dist(a, G.player) - dist(b, G.player))[0] || null;
+}
+// arrow at the screen edge: to the generator during a power cut, to the desk once all clues are found,
+// and to the next clue after a long search
 function renderDeskArrow() {
   if (G.state !== 'play') return;
   let wx, wy, label, col;
@@ -2165,6 +2359,10 @@ function renderDeskArrow() {
     wx = (MAPDEF.generator[0] + 1) * TILE; wy = (MAPDEF.generator[1] + 1) * TILE; label = 'POWER'; col = '#ff5a4a';
   } else if (G.found.length >= stmts().length) {
     wx = (DESK.x0 + DESK.x1) / 2; wy = DESK.y0 + TILE / 2; label = 'DESK'; col = '#f2b33d';
+  } else if (G.idle > 20) {
+    const t = nextClueSpot();
+    if (!t) return;
+    wx = t.x; wy = t.y - 14; label = 'CLUE'; col = '#5ab0ff';
   } else return;
   const dx = (wx - cam.x) * ZOOM, dy = (wy - cam.y) * ZOOM;
   const m = 44;
@@ -2210,12 +2408,13 @@ function update(dt) {
     const jm = Math.hypot(joy.x, joy.y);
     if (joy.id !== null && jm > 0.18) {
       vx = joy.x; vy = joy.y; speed = Math.min(1, jm * 1.25);
-      $('touch-hint').classList.add('hidden');
     }
     p.moving = !!(vx || vy);
     if (p.moving) {
       const len = Math.hypot(vx, vy); vx /= len; vy /= len;
       const sp = 135 * speed * dt;
+      Coach.moved(sp);
+      G.idle += dt;
       if (canMove(p, p.x + vx * sp, p.y)) p.x += vx * sp;
       if (canMove(p, p.x, p.y + vy * sp)) p.y += vy * sp;
       p.facing = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : (vy > 0 ? 'down' : 'up');
@@ -2259,26 +2458,20 @@ function update(dt) {
     const pr = $('prompt'), btn = $('touch-a');
     const key = IS_TOUCH ? '' : '<kbd>E</kbd> ';
     const ev = n ? null : nearestEvidence();
-    if (n) {
-      pr.innerHTML = `${key}Talk to ${n.name}`; pr.classList.remove('hidden');
-      btn.textContent = 'TALK'; btn.classList.remove('dim');
-    } else if (ev) {
-      pr.innerHTML = `${key}${EVIDENCE_TYPES[ev.type].icon} ${EVIDENCE_TYPES[ev.type].verb}`; pr.classList.remove('hidden');
-      btn.textContent = 'LOOK'; btn.classList.remove('dim');
-    } else if (nearDoor()) {
-      pr.innerHTML = `${key}&#128272; Enter the door code`; pr.classList.remove('hidden');
-      btn.textContent = 'CODE'; btn.classList.remove('dim');
-    } else if (nearGenerator()) {
-      pr.innerHTML = `${key}&#9889; Fix the generator`; pr.classList.remove('hidden');
-      btn.textContent = 'FIX'; btn.classList.remove('dim');
-    } else if (nearDesk()) {
-      pr.innerHTML = G.power ? `${key}Open the line-up (${G.found.length}/${stmts().length} clues)` : '&#9889; No power! Fix the generator first.';
-      pr.classList.remove('hidden');
-      btn.textContent = 'DESK'; btn.classList.remove('dim');
-    } else {
-      pr.classList.add('hidden');
-      btn.textContent = 'E'; btn.classList.add('dim');
+    let say = '', act = '';
+    if (n) { say = `${key}Talk to ${n.name}`; act = 'TALK'; }
+    else if (ev) { say = `${key}${icon(EVIDENCE_TYPES[ev.type].icon)} ${EVIDENCE_TYPES[ev.type].verb}`; act = 'LOOK'; }
+    else if (nearDoor()) { say = `${key}${icon('lock')} Enter the door code`; act = 'CODE'; }
+    else if (nearGenerator()) { say = `${key}${icon('bolt')} Fix the generator`; act = 'FIX'; }
+    else if (nearDesk()) {
+      say = G.power ? `${key}Open the line-up (${G.found.length}/${stmts().length} clues)` : `${icon('bolt')} No power! Fix the generator first.`;
+      act = 'DESK';
     }
+    if (say) setHTML(pr, say);
+    pr.classList.toggle('hidden', !say);
+    setHTML(btn, act || 'E');
+    btn.classList.toggle('dim', !act);
+    updateGoal();
   } else {
     $('prompt').classList.add('hidden');
   }
@@ -2378,6 +2571,7 @@ function updateRunner(n, dt) {
     n.intro = pick(CAUGHT_LINES);
     n.home = { x: n.x, y: n.y }; n.tx = n.x; n.ty = n.y; n.wait = 2; n.moving = false; n.walk = 0;
     Sound.right();
+    awardBadge('runner');
     toast(`You caught ${n.name}! Now talk to him.`, 2400);
     return;
   }
@@ -2413,7 +2607,7 @@ function findHidden() {
     if (seen) {
       e.found = true;
       Sound.glint();
-      toast('\u{1F526} You found a hidden note!', 2200);
+      toast('You found a hidden note!', 2200);
     }
   }
 }
@@ -2493,13 +2687,29 @@ function render() {
 
 /* ---------- loop ---------- */
 let last = performance.now();
+let skip = 0, slow = 0, frames = 0, spent = 0;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
+  requestAnimationFrame(frame);   // first, so one bad frame can never freeze the game
+  const raw = now - last;
+  // a frame timestamp can be slightly older than the previous reading: never step backwards
+  const dt = Math.max(0, Math.min(0.05, raw / 1000));
   last = now;
   update(dt);
-  render();
-  requestAnimationFrame(frame);
+  // behind a full panel the map is barely visible: draw it less often and save battery
+  const covered = G.state !== 'play' && G.state !== 'dialogue';
+  if (!covered || (skip = (skip + 1) % 3) === 0) render();
+  // slow phone: render fewer pixels
+  if (G.state === 'play' && raw < 250) {
+    frames++; spent += raw;
+    if (frames >= 120) {
+      if (spent / frames > 30 && dprCap > 1) { dprCap = Math.max(1, Math.min(dprCap, window.devicePixelRatio || 1) - 0.5); resize(); }
+      frames = 0; spent = 0;
+    }
+  }
 }
+fillIcons();
+$('title-art').innerHTML = TITLE_ART;
+seedBadges();
 applyMap();
 renderTitle();
 resize();

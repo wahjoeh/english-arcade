@@ -1,7 +1,7 @@
 'use strict';
 /* FINAL · The Omniverse — every world's cards in one deck */
 WORLDS.push({
-  id: 'omni', tier: 4, icon: '♾️', name: 'The Omniverse', sub: 'Final · every timeline at once', color: '#9bf6ff',
+  id: 'omni', tier: 4, icon: 'omni', name: 'The Omniverse', sub: 'Final · every timeline at once', color: '#9bf6ff',
   palette: ['#050014', '#3a0ca3', '#4cc9f0'], echoTypes: [0, 1, 2, 3, 'mix'], boss: 'paradox', rift: [], pool: 'all',
   intro: 'All six worlds collapse into one deck. Facts, plans, dreams, regrets, mixed timelines and formal inversions — only a true Multiverse Master can keep reality in one piece.',
   introId: 'Keenam world runtuh menjadi satu dek. Hanya Multiverse Master sejati yang bisa menjaga realitas tetap utuh!',
@@ -21,9 +21,9 @@ WORLDS.push({
     { s: 'Had we {know} about the jam, we {take} the train.', ans: [['known'], ['would have taken']], t: 3, why: 'Inversi Type 3: Had + S + V3 → would have + V3.' },
   ],
   reality: [
-    { s: 'If I had joined the debate club, I would be more confident now.', q: 'What is true now?', a: 'The speaker didn’t join the club and isn’t very confident now.', no: [['The speaker joined the debate club.', 'had joined → kenyataannya TIDAK bergabung.'], ['The speaker is very confident now.', 'Kebalikannya.'], ['The speaker will join tomorrow.', 'Bukan makna kalimat ini.']], why: 'Mixed: masa lalu → sekarang.' },
-    { s: 'Should the lights go out, stay calm and follow the teacher.', q: 'What is this sentence?', a: 'A formal instruction for a possible situation.', no: [['A regret about a blackout.', 'Should + V1 = Type 1, bukan penyesalan.'], ['A dream about the dark.', 'Bukan khayalan Type 2.'], ['A science fact about electricity.', 'Ini instruksi, bukan fakta sains.']], why: 'Should + S + V1 + perintah → instruksi formal (Type 1).' },
-    { s: 'If I were you, I wouldn’t post that photo.', q: 'What is the speaker doing?', a: 'Giving advice.', no: [['Describing their own photo.', 'Kalimat ini memberi saran kepada orang lain.'], ['Talking about a past mistake.', 'Tidak ada past perfect di sini.'], ['Making a promise.', 'Janji biasanya memakai Type 1 (will).']], why: '"If I were you, I would/wouldn’t…" adalah pola klasik untuk memberi saran.' },
+    { s: 'If I had joined the debate club, I would be more confident now.', q: 'What is true now?', a: 'The speaker didn’t join, and isn’t very confident now.', no: [['The speaker joined the debate club and is more confident now.', 'had joined → kenyataannya TIDAK bergabung.'], ['The speaker is very confident now.', 'Kebalikannya.'], ['The speaker will join tomorrow.', 'Bukan makna kalimat ini.']], why: 'Mixed: masa lalu → sekarang.' },
+    { s: 'Should the lights go out, stay calm and follow the teacher.', q: 'What is this sentence?', a: 'A formal instruction for a possible situation.', no: [['A regret about a blackout.', 'Should + V1 = Type 1, bukan penyesalan.'], ['A dream about the dark.', 'Bukan khayalan Type 2.'], ['A science fact about how electricity works.', 'Ini instruksi, bukan fakta sains.']], why: 'Should + S + V1 + perintah → instruksi formal (Type 1).' },
+    { s: 'If I were you, I wouldn’t post that photo.', q: 'What is the speaker doing?', a: 'Giving someone friendly advice.', no: [['Describing their own photo.', 'Kalimat ini memberi saran kepada orang lain.'], ['Talking about a past mistake.', 'Tidak ada past perfect di sini.'], ['Making a promise.', 'Janji biasanya memakai Type 1 (will).']], why: '"If I were you, I would/wouldn’t…" adalah pola klasik untuk memberi saran.' },
   ],
   echo: [
     { s: 'If you don’t charge your phone, it dies.', ask: 'type', type: 0 },
@@ -42,7 +42,7 @@ WORLDS.push({
     'blackout': { d: 'a time when the electricity stops working', id: 'mati listrik', ex: 'There was a blackout during the exam.' },
     'advice': { d: 'an opinion about what someone should do', id: 'nasihat, saran', ex: 'My teacher gave me good advice.' },
     'reality': { d: 'the way things actually are', id: 'kenyataan', ex: 'In reality, I am not a K-pop idol.' },
-    'timeline': { d: 'a series of events in time order', id: 'garis waktu', ex: 'In another timeline, I won the lottery.' },
+    'timeline': { d: 'a series of events in time order', id: 'garis waktu', ex: 'In another timeline, I am an astronaut.' },
     'multiverse': { d: 'the idea that there are many universes', id: 'multisemesta', ex: 'In the multiverse, there are many versions of you.' },
   },
 });

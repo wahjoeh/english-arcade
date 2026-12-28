@@ -14,7 +14,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'Report text',
     title: 'The Komodo Dragon',
-    icon: '\u{1F98E}',
     text: [
       'The Komodo dragon (Varanus komodoensis) is the largest living lizard in the world. It is found only in Indonesia, on Komodo, Rinca, Flores and a few small nearby islands in East Nusa Tenggara.',
       'An adult Komodo dragon can grow to about 3 meters long. A large male can weigh about 70 kilograms. It has rough, grey-brown skin, a long tail and strong, sharp claws. Its yellow, forked tongue helps it smell food from far away.',
@@ -33,7 +32,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'Descriptive text',
     title: 'Rafflesia arnoldii',
-    icon: '\u{1F33A}',
     text: [
       'Rafflesia arnoldii is one of the most amazing plants in Indonesia. It has the largest single flower in the world. It was first recorded by European scientists in 1818 in the forests of Bengkulu, Sumatra. It was named after Stamford Raffles and Joseph Arnold.',
       'The flower can be about 1 meter wide and can weigh around 10 kilograms. It has five thick, reddish-brown petals with white spots. In the middle, there is a deep, bowl-shaped center.',
@@ -52,7 +50,6 @@ const EXHIBITS = [
     grade: 11,
     genre: 'Explanation text',
     title: 'Why Are Orangutans in Danger?',
-    icon: '\u{1F9A7}',
     text: [
       'The name orangutan comes from Malay words that mean "person of the forest". These great apes live only in the rainforests of Sumatra and Borneo. Scientists recognize three species: the Bornean, the Sumatran and the Tapanuli orangutan. The Tapanuli orangutan was identified as a new species in 2017.',
       'Today, all three species are critically endangered. The main cause is the loss of their forest home. Large areas of rainforest are cut down for timber, farms and palm oil plantations. Forest fires also destroy their habitat. As a result, orangutans lose their food and shelter.',
@@ -71,7 +68,6 @@ const EXHIBITS = [
     grade: 12,
     genre: 'Discussion text',
     title: 'Zoos: Helpful or Harmful?',
-    icon: '\u{1F993}',
     text: [
       'Zoos have a long history. The oldest zoo that is still open today, Schonbrunn Zoo in Vienna, Austria, was founded in 1752. Today there are thousands of zoos around the world, but people still disagree about whether zoos are good for animals.',
       'Supporters argue that modern zoos protect endangered species. Breeding programs have helped animals such as the Sumatran tiger and the Bali starling survive. Zoos also educate millions of visitors and support scientific research.',
@@ -93,7 +89,6 @@ const EXHIBITS = [
     grade: 11,
     genre: 'Biography',
     title: 'Mary Anning: The Girl Who Found Sea Monsters',
-    icon: '\u{1F9B4}',
     text: [
       'Mary Anning was born in 1799 in Lyme Regis, a small town on the south coast of England. Her family was poor, so as a child she collected fossils from the cliffs and sold them to tourists.',
       'In 1811, her brother Joseph found the skull of a strange animal. A few months later, Mary found the rest of the skeleton. She was only about 12 years old. Scientists later named this sea reptile an ichthyosaur.',
@@ -113,7 +108,6 @@ const EXHIBITS = [
     grade: 11,
     genre: 'Recount text',
     title: 'The Discovery of Sue the T. rex',
-    icon: '\u{1F996}',
     text: [
       'On 12 August 1990, fossil hunter Sue Hendrickson was working with a team in South Dakota, USA. While the others went to town to fix a flat tire, she walked to a nearby cliff. There she noticed some large bones sticking out of the rock.',
       'The bones belonged to a Tyrannosaurus rex. The team spent many days digging out the skeleton carefully. Later, the fossil was named "Sue" in her honor. It was one of the largest and most complete T. rex skeletons ever found.',
@@ -133,7 +127,6 @@ const EXHIBITS = [
     grade: 12,
     genre: 'Explanation text',
     title: 'What Happened to the Dinosaurs?',
-    icon: '\u{2604}\u{FE0F}',
     text: [
       'Dinosaurs ruled the Earth for more than 160 million years. Then, about 66 million years ago, most of them suddenly disappeared. Scientists believe this mass extinction was mainly caused by a giant asteroid.',
       'The asteroid was about 10 kilometers wide. It crashed into the Earth near the Yucatan Peninsula in Mexico. The impact created the Chicxulub crater, which is about 180 kilometers wide. Huge fires and tsunamis were caused by the crash.',
@@ -153,7 +146,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'Procedure text',
     title: 'How to Make a Fossil Cast',
-    icon: '\u{1F41A}',
     text: [
       'Many dinosaur skeletons in museums are not real bones. They are casts, or copies, of real fossils. You can make your own fossil cast at home. You will need modeling clay, a seashell, petroleum jelly, plaster of Paris, water, a cup and a spoon.',
       'First, press the clay into a flat, thick circle. Next, rub a little petroleum jelly on the shell. Then press the shell firmly into the clay and lift it out carefully. A clear print of the shell will stay in the clay.',
@@ -174,7 +166,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'Recount text',
     title: 'Howard Carter and the Boy King\'s Tomb',
-    icon: '\u{1F451}',
     text: [
       'Tutankhamun became king of Egypt when he was only about 9 years old. He died young, around 3,300 years ago, and was buried in the Valley of the Kings. Over time, people forgot where his tomb was.',
       'In the early 1900s, a British archaeologist named Howard Carter searched for the lost tomb for several years. Lord Carnarvon, a rich Englishman, paid for his work. On 4 November 1922, Carter\'s team finally found a stone step hidden under the sand.',
@@ -194,7 +185,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'Descriptive text',
     title: 'The Great Pyramid of Giza',
-    icon: '\u{1F3DC}\u{FE0F}',
     text: [
       'The Great Pyramid of Giza is the oldest of the Seven Wonders of the Ancient World, and the only one still standing. It stands near Cairo, Egypt. It was built around 4,500 years ago as a tomb for Pharaoh Khufu.',
       'The pyramid is enormous. When it was finished, it was about 146 meters tall. Today it is about 138 meters tall because its top stones have fallen. Each side of its square base is about 230 meters long.',
@@ -213,7 +203,6 @@ const EXHIBITS = [
     grade: 11,
     genre: 'Explanation text',
     title: 'How Mummies Were Made',
-    icon: '\u{26B1}\u{FE0F}',
     text: [
       'The ancient Egyptians believed that the body was needed in the afterlife. Therefore, the bodies of important people were carefully preserved. This process is called mummification, and it took about 70 days.',
       'First, the body was washed. Then, the brain was pulled out through the nose with a long hook. The lungs, liver, stomach and intestines were removed and placed in four special containers called canopic jars. The heart was left inside because it was believed to be the center of thought.',
@@ -232,7 +221,6 @@ const EXHIBITS = [
     grade: 11,
     genre: 'Report text',
     title: 'Hieroglyphs: The Picture Writing of Egypt',
-    icon: '\u{1F4DC}',
     text: [
       'Hieroglyphs are the writing system of ancient Egypt. The word comes from Greek and means "sacred carvings". Egyptians used hieroglyphs for more than 3,000 years, mostly on temple walls, tombs and monuments.',
       'There are more than 700 different hieroglyphic signs. Some signs represent sounds, while others represent whole words or ideas. Hieroglyphs can be written from left to right, from right to left, or from top to bottom. Scribes trained for many years to learn them.',
@@ -253,7 +241,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'Narrative text',
     title: 'The Legend of Lake Toba',
-    icon: '\u{1F41F}',
     text: [
       'Long ago, people say, a young farmer named Toba lived alone in North Sumatra. One day, he caught a big golden fish in a river. When he got home, the fish changed into a beautiful woman. Toba asked her to marry him.',
       'She agreed, but on one condition. Toba must never tell anyone that she came from a fish. They married and had a son named Samosir. One day, Samosir ate the lunch that he was supposed to bring to his father. Toba became very angry and shouted, "You son of a fish!"',
@@ -273,7 +260,6 @@ const EXHIBITS = [
     grade: 11,
     genre: 'Narrative text',
     title: 'Roro Jonggrang and the Prambanan Temples',
-    icon: '\u{1F6D5}',
     text: [
       'Long ago, people say, Prince Bandung Bondowoso conquered the kingdom of Prambanan. He wanted to marry Roro Jonggrang, the beautiful princess. However, she did not love the man who had killed her father.',
       'To refuse him politely, she asked for an impossible task: a thousand temples built in one night. The prince agreed. With the help of spirits, he worked very fast.',
@@ -293,7 +279,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'Descriptive text',
     title: 'Borobudur Temple',
-    icon: '\u{2638}\u{FE0F}',
     text: [
       'Borobudur is the largest Buddhist temple in the world. It is located in Magelang, Central Java. It was built in the 8th and 9th centuries during the rule of the Sailendra dynasty. Since 1991, it has been a UNESCO World Heritage Site.',
       'The temple is shaped like a giant stepped pyramid with nine levels. The six lower levels are square, and the three upper levels are round. The walls are decorated with 2,672 relief panels that tell stories and teach Buddhist lessons.',
@@ -312,7 +297,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'Procedure text',
     title: 'How Batik Tulis Is Made',
-    icon: '\u{1F9F5}',
     text: [
       'Batik is a traditional Indonesian art of decorating cloth with wax and dye. On 2 October 2009, UNESCO recognized Indonesian batik as part of the world\'s cultural heritage. To make batik tulis, you need white cloth, a pencil, a canting, hot wax and dye.',
       'First, draw the pattern on the cloth with a pencil. Next, heat the wax until it melts. Then fill the canting with hot wax and trace the lines of the pattern carefully. Cover the parts that you want to keep white.',
@@ -333,7 +317,6 @@ const EXHIBITS = [
     grade: 12,
     genre: 'Recount text',
     title: 'The Story of "The Arrest of Pangeran Diponegoro"',
-    icon: '\u{1F5BC}\u{FE0F}',
     text: [
       'Raden Saleh was a Javanese painter who became famous in Europe in the 19th century. In 1829, he sailed to the Netherlands to study painting, and he lived in Europe for more than 20 years.',
       'In 1830, the Dutch arrested Prince Diponegoro in Magelang, and the Java War came to an end. Later, the Dutch artist Nicolaas Pieneman painted this event. In his painting, the prince looked weak and defeated.',
@@ -353,7 +336,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'Descriptive text',
     title: '"The Starry Night" by Vincent van Gogh',
-    icon: '\u{1F303}',
     text: [
       '"The Starry Night" is one of the most famous paintings in the world. The Dutch artist Vincent van Gogh painted it in 1889, while he was staying at a hospital in Saint-Remy, in southern France.',
       'The painting shows the view from his window just before sunrise. The night sky fills most of the picture. It is full of swirling blue clouds, bright yellow stars and a glowing crescent moon. Below the sky, there is a quiet village with a church tower.',
@@ -372,7 +354,6 @@ const EXHIBITS = [
     grade: 11,
     genre: 'News item',
     title: 'Stolen Mona Lisa Found in Florence',
-    icon: '\u{1F4F0}',
     text: [
       'FLORENCE, December 1913 - The "Mona Lisa", the famous painting by Leonardo da Vinci, has been found in Florence, Italy. The painting was stolen from the Louvre Museum in Paris in 1911.',
       'Police arrested Vincenzo Peruggia, an Italian man who once worked at the Louvre. He had hidden the painting in his room in Paris for more than two years. Then he brought it to Florence and offered it to an art dealer.',
@@ -392,7 +373,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'Biography',
     title: 'Affandi: The Maestro of Indonesian Painting',
-    icon: '\u{1F3A8}',
     text: [
       'Affandi was one of the most famous painters in Indonesia. He was born in 1907 in Cirebon, West Java. As a young man, he worked at a cinema in Bandung, where he painted big movie posters.',
       'Affandi learned to paint mostly by himself. Over time, he created his own unique style. Instead of using a brush, he often squeezed paint directly from the tube onto the canvas. Then he spread the paint with his fingers.',
@@ -414,7 +394,6 @@ const EXHIBITS = [
     grade: 11,
     genre: 'Explanation text',
     title: 'The 1883 Eruption of Krakatoa',
-    icon: '\u{1F30B}',
     text: [
       'Krakatoa is a volcanic island in the Sunda Strait, between Java and Sumatra. It lies above a zone where the Indo-Australian Plate slowly moves under the Eurasian Plate. As one plate sinks, rock melts and forms magma.',
       'Over time, pressure from gas and magma built up inside the volcano. On 27 August 1883, it was released in a series of huge explosions. The loudest blast was heard about 4,800 kilometers away, making it one of the loudest sounds in recorded history.',
@@ -434,7 +413,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'News item',
     title: 'Humans Walk on the Moon',
-    icon: '\u{1F680}',
     text: [
       'HOUSTON, 21 July 1969 - Two American astronauts have become the first humans to walk on the Moon. Their lunar module, Eagle, landed on a flat area called the Sea of Tranquility yesterday.',
       'Neil Armstrong was the first to step onto the surface. As he did so, he said, "That\'s one small step for man, one giant leap for mankind." About 20 minutes later, Buzz Aldrin joined him. Meanwhile, Michael Collins stayed in orbit around the Moon in the spacecraft Columbia.',
@@ -454,7 +432,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'Procedure text',
     title: 'How to Use the Museum Telescope',
-    icon: '\u{1F52D}',
     text: [
       'In 1609, Galileo Galilei pointed a telescope at the night sky and saw the mountains and craters of the Moon. Today, you can do the same with our telescope. Follow these steps.',
       'First, remove the cap from the front of the telescope. Next, look through the small finder scope on the side and point the telescope at the Moon. Then, look into the eyepiece at the back of the telescope.',
@@ -474,7 +451,6 @@ const EXHIBITS = [
     grade: 12,
     genre: 'Discussion text',
     title: 'Should Pluto Be a Planet Again?',
-    icon: '\u{1FA90}',
     text: [
       'Pluto was discovered in 1930 by the American astronomer Clyde Tombaugh. For 76 years, it was known as the ninth planet. However, in 2006 the International Astronomical Union (IAU) decided that Pluto is a dwarf planet. Since then, people have debated this decision.',
       'Some scientists believe Pluto should be a planet again. In 2015, the New Horizons spacecraft showed that Pluto has mountains, glaciers and a thin atmosphere. It also has five moons. To them, Pluto looks and behaves like a real planet.',
@@ -496,7 +472,6 @@ const EXHIBITS = [
     grade: 10,
     genre: 'Announcement',
     title: 'Night Closing and Lost and Found',
-    icon: '\u{1F4E2}',
     text: [
       'ANNOUNCEMENT. To all visitors of the Nusantara Grand Museum: the museum will close at 9 p.m. tonight. Please finish your visit and leave the exhibition halls by 8.45 p.m. The main gate will be locked after closing time.',
       'Have you lost something during your visit? Please go to the Lost and Found desk in Room 117 on the ground floor, next to the ticket counter. Please bring your ticket and describe the lost item to our staff.',
@@ -515,7 +490,6 @@ const EXHIBITS = [
     grade: 11,
     genre: 'Recount text',
     title: 'The History of the Nusantara Grand Museum',
-    icon: '\u{1F3DB}\u{FE0F}',
     text: [
       'The building of the Nusantara Grand Museum has a long history. It was built in 1908 as the office of a trading company. After Indonesia became independent, it was used as a government office for several years.',
       'On 17 August 1962, the building opened as a museum. At first, it had only two halls and about 350 objects. Most of them were old maps, coins and traditional cloth donated by local families.',
@@ -535,7 +509,6 @@ const EXHIBITS = [
     grade: 12,
     genre: 'Analytical exposition',
     title: 'Why Students Should Visit Museums',
-    icon: '\u{1F393}',
     text: [
       'Many students think museums are boring places full of old things. In fact, visiting museums is one of the best ways for students to learn. Therefore, every student should visit a museum regularly.',
       'First, museums make lessons come alive. In a classroom, students only read about history and science. In a museum, they can see real fossils, ancient objects and famous paintings with their own eyes. This experience helps them remember information much longer.',

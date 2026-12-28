@@ -12,11 +12,13 @@ RECIPES.push({
     look: { skin: 3, hair: 'spiky', hairC: '#111', top: '#2a9d8f', outfit: 'jacket', patch: '#ffc93c' },
     order: 'Hi, chef! I just finished work and I am very hungry. Can you cook nasi goreng with an egg for me? Not too spicy, please.',
     orderId: 'Halo, chef! Aku baru selesai kerja dan lapar sekali. Bisa masak nasi goreng pakai telur? Jangan terlalu pedas, ya.',
-    q: { q: 'What does Dimas want?', id: 'Apa yang Dimas mau?', opts: [{ t: 'Nasi goreng with an egg', ok: 1, why: 'Benar.' }, { t: 'Very spicy noodles', ok: 0, why: 'Dia minta nasi goreng yang tidak terlalu pedas.' }] },
+    q: { q: 'What does Dimas want?', id: 'Apa yang Dimas mau?', opts: [{ t: 'Nasi goreng with an egg', ok: 1, why: 'Benar: “nasi goreng with an egg”.' }, { t: 'Very spicy fried noodles', ok: 0, why: 'Dia minta nasi goreng, dan tidak terlalu pedas (not too spicy).' }, { t: 'White rice without an egg', ok: 0, why: 'Dia minta “nasi goreng with an egg”.' }] },
   },
   goals: [
     { t: 'How to Make Simple Nasi Goreng', ok: 1, why: 'Judul “How to …” = goal procedure text.' },
     { t: 'Nasi Goreng Is Indonesia’s Best Food', ok: 0, why: 'Itu opini (exposition).' },
+    { t: 'How I Cooked Nasi Goreng Last Night', ok: 0, why: 'Ada kata “How”, tapi “last night” menunjukkan cerita masa lampau (recount).' },
+    { t: 'The History of Nasi Goreng', ok: 0, why: 'Itu judul report / teks sejarah, bukan petunjuk membuat.' },
   ],
   matLabel: 'Ingredients', toolLabel: 'Tools',
   items: [
@@ -42,12 +44,12 @@ RECIPES.push({
     { t: 'two tablespoons of sweet soy sauce', bad: ['two pieces of sweet soy sauce', 'two tablespoon of sweet soy sauces'], why: 'Kecap (cair, uncountable) diukur dengan sendok; “two tablespoons” jamak, “sauce” tanpa -s.' },
   ],
   steps: [
-    { t: 'Chop the garlic and shallots finely.', id: 'Cincang halus bawang putih dan bawang merah.', v: 'Chop', opts: ['Pour', 'Boil'], why: 'Memotong kecil-kecil = chop.', adv: 'finely', advWhy: 'cincang halus (adverb of manner).' },
-    { t: 'Heat a tablespoon of oil in a wok.', id: 'Panaskan satu sendok makan minyak di wajan.', v: 'Heat', opts: ['Peel', 'Fold'], why: 'Membuat sesuatu menjadi panas = heat.' },
-    { t: 'Fry the garlic and shallots until fragrant.', id: 'Tumis bawang putih dan bawang merah sampai harum.', v: 'Fry', opts: ['Wash', 'Soak'], why: 'Memasak dengan minyak panas = fry.', adv: 'until fragrant', advWhy: 'menunjukkan sampai kapan menumis.', orderWhy: 'minyak harus panas dulu sebelum bawang digoreng.' },
-    { t: 'Crack an egg into the wok and scramble it quickly.', id: 'Pecahkan telur ke wajan dan orak-arik dengan cepat.', v: 'Crack', opts: ['Glue', 'Drain'], why: 'Memecahkan telur = crack.', adv: 'quickly', advWhy: 'orak-arik dengan cepat supaya telur tidak gosong.' },
-    { t: 'Add the rice, sweet soy sauce and salt.', id: 'Masukkan nasi, kecap manis, dan garam.', v: 'Add', opts: ['Peel', 'Type'], why: 'Menambahkan/memasukkan bahan = add.' },
-    { t: 'Stir everything well for three minutes and serve it hot.', id: 'Aduk rata selama tiga menit dan sajikan panas.', v: 'Stir', opts: ['Cut', 'Fold'], why: 'Mengaduk = stir.', adv: 'for three minutes', advWhy: 'lamanya mengaduk (adverb of time).' },
+    { t: 'Chop the garlic and shallots finely.', id: 'Cincang halus bawang putih dan bawang merah.', v: 'Chop', opts: ['Pour', 'Squeeze'], why: 'Memotong kecil-kecil = chop.', adv: 'finely', advWhy: 'cincang halus (adverb of manner).', advOk: ['quickly'] },
+    { t: 'Heat a tablespoon of oil in a wok.', id: 'Panaskan satu sendok makan minyak di wajan.', v: 'Heat', opts: ['Chill', 'Peel'], why: 'Membuat sesuatu menjadi panas = heat.' },
+    { t: 'Fry the garlic and shallots until fragrant.', id: 'Tumis bawang putih dan bawang merah sampai harum.', v: 'Fry', opts: ['Boil', 'Soak'], why: 'Memasak dengan minyak panas = fry.', adv: 'until fragrant', advWhy: 'menunjukkan sampai kapan menumis.', orderWhy: 'minyak harus panas dulu sebelum bawang digoreng.', advOk: ['quickly'] },
+    { t: 'Crack an egg into the wok and scramble it quickly.', id: 'Pecahkan telur ke wajan dan orak-arik dengan cepat.', v: 'Crack', opts: ['Peel', 'Drain'], why: 'Memecahkan telur = crack.', adv: 'quickly', advWhy: 'orak-arik dengan cepat supaya telur tidak gosong.' },
+    { t: 'Add the rice, sweet soy sauce and salt.', id: 'Masukkan nasi, kecap manis, dan garam.', v: 'Add', opts: ['Slice', 'Peel'], why: 'Menambahkan/memasukkan bahan = add.' },
+    { t: 'Stir everything well for three minutes and serve it hot.', id: 'Aduk rata selama tiga menit dan sajikan panas.', v: 'Stir', opts: ['Cut', 'Soak'], why: 'Mengaduk = stir.', adv: 'for three minutes', advWhy: 'lamanya mengaduk (adverb of time).' },
   ],
   advDecoys: [
     { w: 'sadly', why: 'Sadly (dengan sedih) menunjukkan perasaan, bukan cara memasak.' },
@@ -65,7 +67,7 @@ RECIPES.push({
       { t: 'Next, fried the garlic and shallots until fragrant.', e: { type: 'verb', fix: 'Next, fry the garlic and shallots until fragrant.', opts: ['Next, frying the garlic and shallots until fragrant.', 'Next, you will fried the garlic and shallots until fragrant.'], why: 'Pakai V1 “fry”, bukan V2 “fried” atau bentuk -ing.' } },
       { t: 'After that, crack an egg into the wok and scramble it.' },
       { t: 'Finally, add the rice, sweet soy sauce and salt.', e: { type: 'conn', fix: 'Then, add the rice, sweet soy sauce and salt.', opts: ['First, add the rice, sweet soy sauce and salt.', 'Because add the rice, sweet soy sauce and salt.'], why: '“Finally” hanya untuk langkah terakhir. Masih ada langkah sesudahnya, jadi pakai Then / Next.' } },
-      { t: 'Finally, stir everything for three hours and serve it hot.', e: { type: 'qty', fix: 'Finally, stir everything for three minutes and serve it hot.', opts: ['Finally, stir everything for three kilograms and serve it hot.', 'Finally, stir everything for three days and serve it hot.'], why: 'Tiga jam terlalu lama — nasi bisa gosong. Cukup sekitar tiga menit. “Kilograms” satuan berat, bukan waktu.' } },
+      { t: 'Finally, stir everything for three hours and serve it hot.', e: { type: 'qty', fix: 'Finally, stir everything for three minutes and serve it hot.', opts: ['Finally, stir everything for three seconds and serve it hot.', 'Finally, stir everything for three kilograms and serve it hot.'], why: 'Tiga jam terlalu lama — nasi bisa gosong. Cukup sekitar tiga menit. “Kilograms” satuan berat, bukan waktu.' } },
     ],
   },
   film: {

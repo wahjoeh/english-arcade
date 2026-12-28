@@ -31,14 +31,17 @@
   /* ---------- meta: who owns the local saves + sync state per game ---------- */
   function readMeta() { try { return JSON.parse(LS.getItem(META_KEY)) || { owner: null, saves: {} }; } catch (e) { return { owner: null, saves: {} }; } }
   function writeMeta(m) { try { setRaw(META_KEY, JSON.stringify(m)); } catch (e) { /* full */ } }
-  function markDirty(slug) { const m = readMeta(); m.saves[slug] = Object.assign({}, m.saves[slug], { dirty: true }); writeMeta(m); }
+  // `by` remembers who was playing, so an unsent save is never handed to the next account on this computer.
+  function markDirty(slug) { const m = readMeta(); m.saves[slug] = Object.assign({}, m.saves[slug], { dirty: true }, user ? { by: user.id } : null); writeMeta(m); }
   function localSave(slug) { const g = bySlug(slug); if (!g) return null; try { return JSON.parse(LS.getItem(g.key)); } catch (e) { return null; } }
   function clearLocalGames() { GAMES.forEach((g) => rawRemove.call(LS, g.key)); writeMeta({ owner: null, saves: {} }); }
 
   /* ---------- watch writes from the game (installed before the game's scripts run) ---------- */
   const pushTimers = {};
   let readyDone = false;
+  let frozenKey = null;   // set while the page reloads with a newer cloud save
   Storage.prototype.setItem = function (k, v) {
+    if (this === LS && frozenKey && k === frozenKey) return;
     rawSet.call(this, k, v);
     if (this !== LS) return;
     const g = byKey(k);
@@ -70,7 +73,13 @@
   function adoptOwner(uid) {
     const m = readMeta();
     if (m.owner && m.owner !== uid) clearLocalGames();
-    const m2 = readMeta(); m2.owner = uid; writeMeta(m2);
+    const m2 = readMeta(); m2.owner = uid;
+    // Writes made by another player's still-open tab after they logged out.
+    Object.keys(m2.saves).forEach((slug) => {
+      const s = m2.saves[slug];
+      if (s && s.by && s.by !== uid) { const g = bySlug(slug); if (g) rawRemove.call(LS, g.key); delete m2.saves[slug]; }
+    });
+    writeMeta(m2);
   }
 
   /* ---------- auth ---------- */
@@ -118,10 +127,21 @@
     await ready;
     try { await syncAll(); } catch (e) { /* keep going */ }
     const unsynced = pendingSlugs();
-    try { await client.auth.signOut(); } catch (e) { /* offline: local session is still removed below */ }
+    try { await client.auth.signOut(); } catch (e) { /* offline: the session is removed below */ }
+    // Offline, supabase-js keeps the stored session when the server can't be reached, which would
+    // leave this student logged in on a shared computer. Remove it ourselves.
+    dropStoredSession();
     clearLocalGames();
     user = null; profile = null;
     return unsynced;
+  }
+
+  function dropStoredSession() {
+    try {
+      const keys = [];
+      for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (/^sb-.+-auth-token/.test(k)) keys.push(k); }
+      keys.forEach((k) => rawRemove.call(LS, k));
+    } catch (e) { /* storage not available */ }
   }
 
   /* ---------- profile, wallet, shop ---------- */
@@ -159,16 +179,29 @@
   const t = (iso) => (iso ? Date.parse(iso) : 0);
   const lastBest = {};
   const pendingSlugs = () => Object.entries(readMeta().saves).filter(([, s]) => s && s.dirty).map(([slug]) => slug);
-  async function push(slug) {
-    const g = bySlug(slug), data = localSave(slug);
-    if (!user || !g || !data) return null;
+  const inFlight = {};
+  function push(slug) {
+    const run = () => pushNow(slug);
+    const next = (inFlight[slug] || Promise.resolve()).then(run, run);
+    inFlight[slug] = next.catch(() => {});
+    return next;
+  }
+  async function pushNow(slug) {
+    const g = bySlug(slug);
+    if (!user || !g) return null;
+    const uid = user.id, sent = LS.getItem(g.key), data = localSave(slug);
+    if (!data) return null;
     const { data: row, error } = await client.from('game_saves')
-      .upsert({ user_id: user.id, game: slug, data }, { onConflict: 'user_id,game' })
+      .upsert({ user_id: uid, game: slug, data }, { onConflict: 'user_id,game' })
       .select('updated_at, stars, best_stars').single();
     if (error) throw new Error(niceError(error));
-    const m = readMeta(); m.saves[slug] = { rev: row.updated_at, dirty: false }; writeMeta(m);
+    if (!user || user.id !== uid) return row;            // logged out while uploading
+    const current = LS.getItem(g.key);
+    const changed = current != null && current !== sent; // the game saved again meanwhile: still unsent
+    const m = readMeta(); m.saves[slug] = Object.assign({ rev: row.updated_at, dirty: changed }, changed ? { by: uid } : null); writeMeta(m);
     lastBest[slug] = row.best_stars;
-    setStatus('saved');
+    setStatus(changed ? 'saving' : 'saved');
+    if (changed) schedulePush(slug);
     return row;
   }
   function schedulePush(slug) {
@@ -185,7 +218,7 @@
     const local = localSave(slug);
     const dirty = dirtyAtLoad != null ? dirtyAtLoad : !!s.dirty;
     const cloudNewer = row && t(row.updated_at) > t(s.rev);
-    if (row && cloudNewer && (!dirty || !local)) {
+    if (row && ((cloudNewer && !dirty) || !local)) {   // a missing local save is always restored
       setRaw(g.key, JSON.stringify(row.data));
       const m = readMeta(); m.saves[slug] = { rev: row.updated_at, dirty: false }; writeMeta(m);
       return 'pulled';
@@ -214,7 +247,7 @@
       let res = 'none';
       try { res = await reconcile(g.slug, row, null); } catch (e) { res = 'error'; }
       const best = lastBest[g.slug] != null ? lastBest[g.slug] : row ? row.best_stars : 0;
-      out.push({ slug: g.slug, result: res, stars: hubCountStars(localSave(g.slug)), best });
+      out.push({ slug: g.slug, result: res, stars: hubCountStars(localSave(g.slug)), best, at: (row && row.updated_at) || null });
     }
     return out;
   }
@@ -225,7 +258,7 @@
     const res = await reconcile(slug, row, dirtyAtLoad);
     if (res === 'pulled' && LS.getItem(bySlug(slug).key) !== snapshot) {
       const flag = 'arcade-reload-' + slug, last = +sessionStorage.getItem(flag) || 0;
-      if (Date.now() - last > 15000) { sessionStorage.setItem(flag, String(Date.now())); location.reload(); return 'reloading'; }
+      if (Date.now() - last > 15000) { sessionStorage.setItem(flag, String(Date.now())); frozenKey = bySlug(slug).key; location.reload(); return 'reloading'; }
     }
     return res;
   }
@@ -241,16 +274,29 @@
   }
 
   /* ---------- in-game pill ---------- */
-  let pill = null;
+  // Stays within about 80×42px at the bottom-left, which the games keep clear.
+  let pill = null, tipTimer = 0;
+  const svg = (d) => '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const CLOUD = '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.300 4.300 0 0 0 7 18Z"/>';
+  const ICON = {
+    home: svg('<path d="M3 11.500 12 4l9 7.500"/><path d="M5.500 10.500V20h13v-9.500M10 20v-5h4v5"/>'),
+    guest: svg('<circle cx="12" cy="8" r="4"/><path d="M4 20c1.200-4 4.300-6 8-6s6.800 2 8 6"/>'),
+    busy: svg('<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300M19.500 3.500v4h-4"/>'),
+    saved: svg(CLOUD + '<path d="m9 13 2.200 2.200L15.500 11"/>'),
+    offline: svg('<path d="M12 3.500 22 20H2L12 3.500ZM12 10v4.500M12 17.500h.01"/>'),
+  };
   const STATUS = {
-    guest: ['👤', 'Belum login — progres hanya di perangkat ini. Ketuk untuk login.'],
-    syncing: ['🔄', 'Menyinkronkan…'], saving: ['☁️', 'Menyimpan…'], saved: ['☁️', 'Tersimpan di cloud'],
-    offline: ['⚠️', 'Offline — progres disimpan di perangkat dan dikirim nanti'],
+    guest: [ICON.guest, 'Belum login — progres hanya di perangkat ini. Ketuk untuk login.'],
+    syncing: [ICON.busy, 'Menyinkronkan…'], saving: [ICON.busy, 'Menyimpan…'], saved: [ICON.saved, 'Tersimpan di cloud'],
+    offline: [ICON.offline, 'Offline — progres disimpan di perangkat dan dikirim nanti'],
   };
   function setStatus(st) {
     if (!pill) return;
     const [ic, tip] = STATUS[st] || STATUS.saved;
-    pill.querySelector('.ac-ic').textContent = ic;
+    const btn = pill.querySelector('.ac-st');
+    btn.innerHTML = ic;
+    btn.setAttribute('aria-label', 'Status simpan: ' + tip);
+    btn.title = tip;
     pill.querySelector('.ac-tip').textContent = tip;
     pill.dataset.st = st;
   }
@@ -258,19 +304,22 @@
   function mountPill() {
     if (!GAME_SLUG || pill) return;
     const css = document.createElement('style');
-    css.textContent = `#arcade-pill{position:fixed;left:10px;bottom:10px;z-index:2147483000;display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(20,18,40,.78);backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.25);font:600 12px/1 system-ui,sans-serif;color:#fff;opacity:.55;transition:opacity .2s}
-#arcade-pill:hover,#arcade-pill.open{opacity:1}#arcade-pill button{all:unset;cursor:pointer;display:grid;place-items:center;min-width:28px;height:28px;border-radius:999px;padding:0 6px}
-#arcade-pill button:hover{background:rgba(255,255,255,.14)}#arcade-pill .ac-tip,#arcade-pill .ac-home-t{display:none;white-space:nowrap;padding-right:4px}
-#arcade-pill.open .ac-tip,#arcade-pill.open .ac-home-t{display:inline}#arcade-pill[data-st=offline]{background:rgba(150,60,20,.85)}
+    css.textContent = `#arcade-pill{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,18,40,.82);box-shadow:0 4px 14px rgba(0,0,0,.25);font:600 12px/1.3 system-ui,sans-serif;color:#fff;opacity:.65;transition:opacity .2s;max-width:calc(100vw - 20px)}
+#arcade-pill:hover,#arcade-pill:focus-within,#arcade-pill.open{opacity:1}#arcade-pill button{all:unset;cursor:pointer;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:999px;position:relative;touch-action:manipulation}
+#arcade-pill button::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+#arcade-pill button:hover{background:rgba(255,255,255,.16)}#arcade-pill button:focus-visible{outline:3px solid #ffd23f;outline-offset:0}#arcade-pill .ac-tip{display:none;padding:0 10px 0 4px}
+#arcade-pill.open .ac-tip{display:inline}#arcade-pill[data-st=offline]{background:rgba(150,60,20,.9)}
 @media print{#arcade-pill{display:none}}`;
     document.head.appendChild(css);
     pill = document.createElement('div');
     pill.id = 'arcade-pill';
-    pill.innerHTML = '<button class="ac-home" title="English Arcade Home">🏠<span class="ac-home-t">&nbsp;Home</span></button><button class="ac-st"><span class="ac-ic">🔄</span></button><span class="ac-tip"></span>';
+    pill.innerHTML = '<button type="button" class="ac-home" title="English Arcade Home" aria-label="Kembali ke Home English Arcade">' + ICON.home + '</button><button type="button" class="ac-st"></button><span class="ac-tip" role="status"></span>';
     pill.querySelector('.ac-home').onclick = () => { location.href = homeUrl(); };
     pill.querySelector('.ac-st').onclick = () => {
       if (pill.dataset.st === 'guest') { location.href = homeUrl(); return; }
       pill.classList.toggle('open');
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(() => pill.classList.remove('open'), 4000);
       if (pill.dataset.st === 'offline' && user) { setStatus('saving'); push(GAME_SLUG).catch(() => setStatus('offline')); }
     };
     document.body.appendChild(pill);
@@ -299,6 +348,7 @@
     });
     const flush = () => { if (readyDone && user && readMeta().saves[GAME_SLUG] && readMeta().saves[GAME_SLUG].dirty) push(GAME_SLUG).catch(() => setStatus('offline')); };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+    window.addEventListener('online', flush);
     setInterval(flush, 30000);
   } else {
     ready.then(() => { readyDone = true; });

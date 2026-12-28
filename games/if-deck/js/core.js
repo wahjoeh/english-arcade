@@ -1,7 +1,7 @@
 'use strict';
 /* ============================================================
    CORE: helpers, save data, procedural sound & music, voice,
-         rich text (tappable words), the pixel swirl background
+         rich text (tappable words), the timeline-threads background
    ============================================================ */
 const WORLDS = [];
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -27,6 +27,7 @@ function freshData(settings) {
   return {
     name: '', av: 0, xp: 0, stars: {}, best: {}, cleared: {}, words: {}, badges: {}, runs: 0,
     endless: { ante: 0, score: 0 }, bestHand: 0, totals: { logic: 0, mirror: 0, glitch: 0, hands: 0 },
+    run: null, mist: {}, fixed: 0, guide: 0, // saved run, mistakes to repair (see practice.js), first-game guide seen
     settings: Object.assign({}, DEFAULT_SETTINGS, settings || {}), unlockAll: false,
   };
 }
@@ -35,12 +36,16 @@ const Save = {
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-      if (d) {
-        const f = freshData();
+      if (d && typeof d === 'object' && !Array.isArray(d)) {
+        const f = freshData(), obj = (k) => (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k]) ? d[k] : f[k]);
         Object.assign(this.data, f, d);
+        ['stars', 'best', 'cleared', 'words', 'badges', 'mist'].forEach((k) => { this.data[k] = obj(k); });
+        this.data.name = String(d.name || '');
+        ['xp', 'av', 'runs', 'bestHand', 'fixed'].forEach((k) => { this.data[k] = Number(d[k]) || 0; });
         this.data.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
         this.data.totals = Object.assign({}, f.totals, d.totals || {});
         this.data.endless = Object.assign({}, f.endless, d.endless || {});
+        if (this.data.runs > 0) this.data.guide = 1; // players from before the guide know the game
       }
     } catch (e) { /* ignore broken saves */ }
   },
@@ -96,6 +101,7 @@ const Sound = {
       case 'mult': T(330, 0.16, { type: 'sawtooth', vol: 0.09, slide: 2.2 }); T(660, 0.12, { type: 'square', vol: 0.05, when: 0.05 }); break;
       case 'xmult': T(220, 0.3, { type: 'sawtooth', vol: 0.11, slide: 3 }); T(880, 0.25, { type: 'square', vol: 0.06, when: 0.1 }); H(0.3, { vol: 0.12, freq: 6000, type: 'highpass' }); break;
       case 'logic': [72, 76, 79, 84].forEach((m, i) => T(mtof(m), 0.22, { type: 'square', vol: 0.06, when: i * 0.06 })); T(mtof(96), 0.4, { type: 'triangle', vol: 0.08, when: 0.26 }); break;
+      case 'snap': T(180, 0.09, { type: 'square', vol: 0.12, slide: 1.6 }); T(720, 0.12, { type: 'triangle', vol: 0.2, when: 0.05 }); H(0.06, { vol: 0.2, freq: 2400, q: 1.5 }); break;
       case 'glitch': for (let i = 0; i < 7; i++) T(80 + rand(1800), 0.05, { type: 'square', vol: 0.07, when: i * 0.045 }); H(0.45, { vol: 0.25, freq: 1200, q: 6 }); T(140, 0.5, { type: 'sawtooth', vol: 0.08, slide: 0.3, when: 0.1 }); break;
       case 'coin': T(1319, 0.06, { type: 'square', vol: 0.05 }); T(1760, 0.14, { type: 'square', vol: 0.05, when: 0.06 }); break;
       case 'buy': T(784, 0.08, { type: 'square', vol: 0.06 }); T(1047, 0.08, { type: 'square', vol: 0.06, when: 0.07 }); T(1568, 0.2, { type: 'square', vol: 0.05, when: 0.14 }); break;
@@ -118,7 +124,7 @@ const Sound = {
   },
 };
 
-/* ---------- music: slow funky casino groove (menu / table / boss / shop) ---------- */
+/* ---------- music: slow funky groove (menu / table / boss / shop) ---------- */
 const Music = {
   timer: null, step: 0, next: 0, mood: 'menu',
   start(mood) {
@@ -204,47 +210,60 @@ const Rich = {
       const [shown, key0] = inner.includes('|') ? inner.split('|') : [inner, inner];
       const key = key0.trim().toLowerCase();
       const seen = Save.data.words[key] ? ' seen' : '';
-      return `<span class="vw${seen}" data-vw="${esc(key)}">${shown}</span>`;
+      return `<span class="vw${seen}" role="button" tabindex="0" data-vw="${esc(key)}">${shown}</span>`;
     }).replace(/\n/g, '<br>');
   },
   plain(text) { return String(text).replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, '$1'); },
 };
 
-/* ---------- pixel swirl background (low-res canvas, Balatro-style) ---------- */
-const Swirl = {
-  cv: null, g: null, img: null, w: 112, h: 63, t: 0, raf: 0, last: 0, speed: 1,
-  pal: [[34, 18, 60], [190, 40, 70], [20, 110, 160]], to: null,
-  hex(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; },
-  setPalette(hexes, speed = 1) { this.to = hexes.map((h) => this.hex(h)); this.speed = speed; if (reduceMotion()) { this.pal = this.to; this.draw(); } },
-  init() {
-    this.cv = document.getElementById('swirl'); if (!this.cv || !this.cv.getContext) return;
+/* ---------- background: timeline threads. A purple (if) and an orange (result) thread meet and
+   run on as one line. Low-resolution canvas, 12 frames a second, still when motion is reduced. ---------- */
+const Threads = {
+  cv: null, g: null, w: 0, h: 0, t: 0, last: 0, speed: 1, stars: [],
+  pal: ['#140d2b', '#3a1f73', '#5ef0ff'],
+  setPalette(p, speed = 1) { this.pal = p; this.speed = speed; document.documentElement.style.setProperty('--bg0', p[0]); document.documentElement.style.setProperty('--bg1', p[1]); this.draw(); },
+  size() {
+    const k = 4; this.w = Math.ceil(window.innerWidth / k); this.h = Math.ceil(window.innerHeight / k);
     this.cv.width = this.w; this.cv.height = this.h;
-    this.g = this.cv.getContext('2d'); this.img = this.g.createImageData(this.w, this.h);
+    this.stars = Array.from({ length: Math.min(90, Math.round(this.w * this.h / 260)) }, () => [rand(this.w), rand(this.h), Math.random()]);
     this.draw();
+  },
+  init() {
+    this.cv = document.getElementById('threads'); if (!this.cv || !this.cv.getContext) return;
+    this.g = this.cv.getContext('2d');
+    this.size();
+    let tm = 0; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => this.size(), 200); });
     if (reduceMotion()) return;
     const loop = (ts) => {
-      this.raf = requestAnimationFrame(loop);
-      if (document.hidden || ts - this.last < 50) return;
-      const dt = Math.min(0.1, (ts - this.last) / 1000); this.last = ts;
-      this.t += dt * this.speed;
-      if (this.to) { let done = true; this.pal = this.pal.map((c, i) => c.map((v, k) => { const d = this.to[i][k] - v; if (Math.abs(d) > 1) done = false; return v + d * 0.06; })); if (done) this.to = null; }
+      requestAnimationFrame(loop);
+      if (document.hidden || ts - this.last < 83) return;
+      this.t += Math.min(0.2, (ts - this.last) / 1000) * this.speed; this.last = ts;
       this.draw();
     };
-    this.raf = requestAnimationFrame(loop);
+    requestAnimationFrame(loop);
   },
+  line(pts, col, wd) { const g = this.g; g.strokeStyle = col; g.lineWidth = wd; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); },
   draw() {
-    if (!this.g) return;
-    const { w, h, t, pal } = this, d = this.img.data;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const dx = (x - w / 2) / h, dy = (y - h / 2) / h;
-      const r = Math.sqrt(dx * dx + dy * dy), a = Math.atan2(dy, dx);
-      let v = Math.sin(a * 2 + r * 10 - t * 0.9 + Math.sin(r * 5 - t * 0.4) * 1.6) + 0.6 * Math.sin(r * 14 - t * 1.3 + a);
-      v = (v + 1.6) / 3.2; v = Math.floor(clamp(v, 0, 0.999) * 6) / 5; // posterise into bands
-      const c0 = v < 0.5 ? pal[0] : pal[1], c1 = v < 0.5 ? pal[1] : pal[2], f = v < 0.5 ? v * 2 : (v - 0.5) * 2;
-      const dark = 1 - Math.min(0.55, r * 0.55);
-      const i = (y * w + x) * 4;
-      d[i] = (c0[0] + (c1[0] - c0[0]) * f) * dark; d[i + 1] = (c0[1] + (c1[1] - c0[1]) * f) * dark; d[i + 2] = (c0[2] + (c1[2] - c0[2]) * f) * dark; d[i + 3] = 255;
+    const g = this.g; if (!g) return;
+    const { w, h, t, pal } = this;
+    g.clearRect(0, 0, w, h);
+    this.stars.forEach(([x, y, b]) => { g.fillStyle = `rgba(255,255,255,${(0.15 + 0.35 * b * (0.6 + 0.4 * Math.sin(t * 1.5 + b * 40))).toFixed(2)})`; g.fillRect(x, y, 1, 1); });
+    const n = Math.max(3, Math.round(h / 55));
+    for (let k = 0; k < n; k++) {
+      const y0 = h * (k + 0.5) / n, jx = w * (0.32 + 0.36 * ((k * 0.618) % 1)) + Math.sin(t * 0.25 + k * 2) * w * 0.08, gap = 13 + 5 * Math.sin(k * 1.7), wob = (x) => Math.sin(x * 0.035 + t * 0.5 + k * 1.9) * 5;
+      const A = [], B = [], C = [];
+      for (let i = 0; i <= 14; i++) { const u = i / 14, x = u * jx, e = u < 0.55 ? 1 : 1 - Math.pow((u - 0.55) / 0.45, 2) * (3 - 2 * (u - 0.55) / 0.45); A.push([x, y0 - gap * e + wob(x)]); B.push([x, y0 + gap * e + wob(x)]); }
+      for (let i = 0; i <= 12; i++) { const x = jx + (w - jx) * i / 12; C.push([x, y0 + wob(x)]); }
+      g.globalAlpha = 0.34; this.line(A, '#8e5cff', 1.6); this.line(B, '#ff8a3d', 1.6); this.line(C, pal[2], 2.4);
+      const q = ((t * 0.09 + k * 0.37) % 1), idx = q * 26, on = idx < 14 ? [A, B] : [C];
+      g.globalAlpha = 0.9; on.forEach((L) => { const a = idx < 14 ? idx : idx - 14, i0 = Math.min(L.length - 2, Math.floor(a)), f = a - i0, x = L[i0][0] + (L[i0 + 1][0] - L[i0][0]) * f, y = L[i0][1] + (L[i0 + 1][1] - L[i0][1]) * f; g.fillStyle = '#fff'; g.fillRect(x - 1, y - 1, 2, 2); });
+      g.globalAlpha = 0.7; g.fillStyle = pal[2]; g.beginPath(); g.arc(jx, y0 + wob(jx), 2.6, 0, 7); g.fill();
     }
-    this.g.putImageData(this.img, 0, 0);
+    g.globalAlpha = 1;
   },
 };
+
+/* the tab is hidden: no voice, no music; both come back when the player returns */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { Voice.stop(); if (Sound.ctx) Sound.ctx.suspend(); } else if (Sound.ctx) Sound.ctx.resume();
+});

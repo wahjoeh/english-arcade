@@ -21,7 +21,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /* ---------- save ---------- */
 const SAVE_KEY = 'breaking-news-v1';
 const Save = {
-  data: { name: '', xp: 0, stars: {}, best: {}, words: {}, badges: {}, rushBest: 0, settings: { sound: true, music: true, voice: true, tr: false }, unlockAll: false },
+  data: { name: '', xp: 0, stars: {}, best: {}, words: {}, badges: {}, rushBest: 0, settings: { sound: true, music: true, voice: true, tr: false }, unlockAll: false,
+    review: {}, mastered: 0, guided: false },
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');

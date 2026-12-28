@@ -25,7 +25,7 @@ RECIPES.push({
     { t: 'How to Make Fresh Es Buah', ok: 1, why: 'Judul “How to …” = goal procedure text.' },
     { t: 'Es Buah Is Better Than Soft Drinks', ok: 0, why: 'Itu opini (exposition), bukan petunjuk.' },
     { t: 'Our Buka Puasa Last Year', ok: 0, why: 'Itu judul recount (cerita pengalaman).' },
-    { t: 'Fruit Ice Sellers in Jakarta', ok: 0, why: 'Itu judul report/berita, bukan petunjuk cara membuat.' },
+    { t: 'How We Celebrated Ramadan at School', ok: 0, why: 'Ada kata “How”, tapi “celebrated” bercerita tentang pengalaman (recount).' },
   ],
   matLabel: 'Ingredients', toolLabel: 'Tools',
   items: [
@@ -49,12 +49,12 @@ RECIPES.push({
     { t: 'two cups of mixed fruit', bad: ['two cloves of mixed fruit', 'two cup of mixed fruits'], why: 'Buah potong diukur dengan cup (gelas takar); “two” → cups. “Clove” hanya untuk bawang putih.' },
   ],
   steps: [
-    { t: 'Wash the fruit thoroughly under running water.', id: 'Cuci buah sampai bersih di bawah air mengalir.', v: 'Wash', opts: ['Fry', 'Glue'], why: 'Membersihkan dengan air = wash.', adv: 'thoroughly', advWhy: 'cuci sampai benar-benar bersih (adverb of manner).' },
-    { t: 'Cut the fruit into small cubes.', id: 'Potong buah menjadi dadu kecil.', v: 'Cut', opts: ['Boil', 'Pour'], why: 'Memotong dengan pisau = cut.' },
+    { t: 'Wash the fruit thoroughly under running water.', id: 'Cuci buah sampai bersih di bawah air mengalir.', v: 'Wash', opts: ['Fry', 'Melt'], why: 'Membersihkan dengan air = wash.', adv: 'thoroughly', advWhy: 'cuci sampai benar-benar bersih (adverb of manner).' },
+    { t: 'Cut the fruit into small cubes.', id: 'Potong buah menjadi dadu kecil.', v: 'Cut', opts: ['Squeeze', 'Boil'], why: 'Memotong dengan pisau = cut.' },
     { t: 'Put the fruit cubes in a large bowl.', id: 'Masukkan potongan buah ke dalam mangkuk besar.', v: 'Put', opts: ['Peel', 'Fry'], why: 'Menaruh/memasukkan = put.' },
-    { t: 'Pour the cold water and the red syrup over the fruit.', id: 'Tuang air dingin dan sirup merah ke atas buah.', v: 'Pour', opts: ['Chop', 'Fold'], why: 'Menuang cairan = pour.' },
-    { t: 'Add the ice cubes and stir slowly.', id: 'Tambahkan es batu dan aduk perlahan.', v: 'Add', opts: ['Drain', 'Crack'], why: 'Menambahkan bahan = add.', adv: 'slowly', advWhy: 'aduk pelan supaya buah tidak hancur.' },
-    { t: 'Drizzle the condensed milk on top just before serving.', id: 'Siramkan susu kental manis di atasnya tepat sebelum disajikan.', v: 'Drizzle', opts: ['Wash', 'Boil'], why: 'Menuang sedikit-sedikit membentuk garis = drizzle.', adv: 'just before serving', advWhy: 'tepat sebelum disajikan (adverb of time).' },
+    { t: 'Pour the cold water and the red syrup over the fruit.', id: 'Tuang air dingin dan sirup merah ke atas buah.', v: 'Pour', opts: ['Drain', 'Chop'], why: 'Menuang cairan = pour.' },
+    { t: 'Add the ice cubes and stir slowly.', id: 'Tambahkan es batu dan aduk perlahan.', v: 'Add', opts: ['Drain', 'Crack'], why: 'Menambahkan bahan = add.', adv: 'slowly', advWhy: 'aduk pelan supaya buah tidak hancur.', advOk: ['thoroughly'] },
+    { t: 'Drizzle the condensed milk on top just before serving.', id: 'Siramkan susu kental manis di atasnya tepat sebelum disajikan.', v: 'Drizzle', opts: ['Drain', 'Boil'], why: 'Menuang sedikit-sedikit membentuk garis = drizzle.', adv: 'just before serving', advWhy: 'tepat sebelum disajikan (adverb of time).' },
   ],
   advDecoys: [
     { w: 'angrily', why: 'Angrily (dengan marah) bukan cara mengolah makanan.' },

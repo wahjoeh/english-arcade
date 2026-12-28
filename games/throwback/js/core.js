@@ -40,13 +40,23 @@ function findSpan(tokens, phrase) {
   return null;
 }
 
+/* every place where the phrase appears */
+function allSpans(tokens, phrase) {
+  const out = []; let from = 0, r;
+  while ((r = findSpan(tokens.slice(from), phrase))) { out.push([r[0] + from, r[1] + from]); from += r[1]; }
+  return out;
+}
+
 /* ---------- save ---------- */
 const SAVE_KEY = 'throwback-recount-v1';
-const DEFAULT_SETTINGS = { sound: true, music: true, voice: true, tr: false, relaxed: false };
+const DEFAULT_SETTINGS = { sound: true, music: true, voice: true, tr: false, relaxed: false, beatOffset: 0 };
 function freshData(settings) {
   return {
     name: '', handle: '', av: 0, xp: 0, stars: {}, best: {}, plays: 0, words: {}, badges: {},
     vstats: {}, arcade: { best: 0, board: [] }, unlockAll: false,
+    guide: 0,      // 1 = the first-time guide was seen
+    drill: null,   // practice list: { question ref: correct answers still needed }
+    run: null,     // checkpoint of an unfinished memory (saved after every stage)
     settings: Object.assign({}, DEFAULT_SETTINGS, settings || {}),
   };
 }
@@ -55,10 +65,14 @@ const Save = {
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-      if (d) {
+      if (d && typeof d === 'object') {
         Object.assign(this.data, d);
+        ['stars', 'best', 'words', 'badges', 'vstats'].forEach((k) => { if (!this.data[k] || typeof this.data[k] !== 'object') this.data[k] = {}; });
+        this.data.name = String(this.data.name || ''); this.data.handle = String(this.data.handle || '');
+        this.data.xp = +this.data.xp || 0;
         this.data.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
         this.data.arcade = Object.assign({ best: 0, board: [] }, d.arcade || {});
+        if (!Array.isArray(this.data.arcade.board)) this.data.arcade.board = [];
       }
     } catch (e) { /* ignore broken saves */ }
   },
@@ -83,6 +97,14 @@ const Sound = {
     this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const d = this.noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   },
+  /* silence everything already scheduled for the rhythm game (pause, quit, leave) */
+  cutBeat() {
+    if (!this.beat) return;
+    try { this.beat.disconnect(); } catch (e) { /* ignore */ }
+    this.beat = this.ctx.createGain(); this.beat.gain.value = 0.5; this.beat.connect(this.master);
+  },
+  /* how long after scheduling a sound really leaves the speaker (big on Bluetooth and some phones) */
+  get latency() { const c = this.ctx; return c ? clamp(+(c.outputLatency || c.baseLatency || 0) || 0, 0, 0.3) : 0; },
   get on() { return !!(this.ctx && Save.data.settings.sound); },
   tone(f, dur, { type = 'sine', vol = 0.3, when = 0, slide = 0, out = null, attack = 0.005 } = {}) {
     if (!this.ctx) return;
@@ -210,6 +232,8 @@ const Voice = {
     return true;
   },
   clipEnd: null,
+  /* the clip that is playing now (null for the browser voice, which cannot be paused reliably) */
+  get clip() { return window.KVoice && KVoice.cur instanceof Audio && this.clipEnd ? KVoice.cur : null; },
   stop() {
     const end = this.clipEnd; this.clipEnd = null;
     if (window.KVoice) KVoice.stop();
@@ -220,10 +244,16 @@ const Voice = {
 };
 if ('speechSynthesis' in window) { Voice.load(); speechSynthesis.onvoiceschanged = () => Voice.load(); }
 
-/* ---------- avatars (emoji in a neon story ring) ---------- */
-const AVATARS = ['🦊', '🐼', '🐯', '🐸', '🐱', '🐨', '🦄', '🐧', '🐻', '🐰', '👾', '🌚'];
-function avatarHtml(em, cls = '') { return `<span class="av ${cls}"><span>${em}</span></span>`; }
-const myAv = () => AVATARS[(Save.data.av || 0) % AVATARS.length];
+/* ---------- avatars: a drawn animal (number) or a drawn friend (their handle) ---------- */
+function avatarHtml(who, cls = '') { return `<span class="av ${cls}"><img src="${typeof who === 'number' ? Art.animal(who) : Art.face(who)}" alt="" draggable="false"></span>`; }
+const myAv = () => Math.abs(parseInt(Save.data.av, 10) || 0) % Art.ANIMALS.length;
+
+/* leave the page: silence; come back: continue */
+document.addEventListener('visibilitychange', () => {
+  const c = Sound.ctx, clip = Voice.clip;
+  if (document.hidden) { if (c && c.state === 'running') c.suspend(); if (clip && !clip.paused) { clip.pause(); Voice.held = clip; } }
+  else { if (c && c.state !== 'running') c.resume(); if (Voice.held && Voice.held === clip) clip.play().catch(() => {}); Voice.held = null; }
+});
 
 /* ---------- rich text: [[word]] or [[shown|key]] vocabulary marks ---------- */
 const Rich = {

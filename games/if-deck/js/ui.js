@@ -7,34 +7,53 @@
 let R = null; // the current run (see run.js)
 
 const UI = {
+  /* a tap that started on the old screen must not press something on the new one */
+  guardUntil: 0,
+  guard(ms = 320) { this.guardUntil = performance.now() + ms; },
   show(id) {
+    this.guard();
     $$('.screen').forEach((s) => s.classList.toggle('active', s.id === 'screen-' + id));
     document.body.dataset.screen = id;
     window.scrollTo(0, 0);
   },
-  modal(html, { cls = '', close = true, onClose = null } = {}) {
+  modalOpen() { return !$('#modal').classList.contains('hidden'); },
+  modal(html, { cls = '', close = true, onClose = null, label = '' } = {}) {
     const m = $('#modal'), card = $('.modal-card', m);
+    if (!this.modalOpen()) { this._back = document.activeElement; this.guard(); }
     card.className = 'modal-card ' + cls;
-    card.innerHTML = (close ? '<button class="m-x" title="Close">✕</button>' : '') + html;
+    card.innerHTML = (close ? `<button class="m-x" aria-label="Close">${ic('cross')}</button>` : '') + html;
     m.classList.remove('hidden');
     m._onClose = onClose; m._closable = close;
+    const h = $('h2, h3', card); m.setAttribute('aria-label', label || (h ? h.textContent.trim() : 'Dialog'));
     const x = $('.m-x', card); if (x) x.onclick = () => UI.close();
-    card.scrollTop = 0;
+    card.scrollTop = 0; card.tabIndex = -1; card.focus({ preventScroll: true });
     return card;
   },
   close() {
     const m = $('#modal'); if (m.classList.contains('hidden')) return;
-    m.classList.add('hidden'); Voice.stop();
+    m.classList.add('hidden'); this.guard(); Voice.stop();
+    const b = this._back; this._back = null; if (b && b.isConnected && b.focus) b.focus({ preventScroll: true });
     const f = m._onClose; m._onClose = null; if (f) f();
   },
+  /* yes / no question; resolves true or false */
+  ask(title, text, yes, no = 'Cancel', cls = 'red') {
+    return new Promise((res) => {
+      let v = false;
+      const card = this.modal(`<div class="center ask"><h3>${esc(title)}</h3><p>${text}</p><div class="row-btns center"><button class="btn ghost" data-no>${esc(no)}</button><button class="btn ${cls}" data-yes>${esc(yes)}</button></div></div>`, { onClose: () => res(v) });
+      $('[data-no]', card).onclick = () => this.close();
+      $('[data-yes]', card).onclick = () => { v = true; this.close(); };
+    });
+  },
+  announce(text) { const l = $('#live'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = text; }, 60); } },
   toast(html, type = '', ms = 2600) {
     const t = document.createElement('div'); t.className = 'toast ' + type; t.innerHTML = html;
     $('#toasts').appendChild(t);
+    while ($$('.toast').length > 3) $('.toast').remove();
     setTimeout(() => t.classList.add('out'), ms); setTimeout(() => t.remove(), ms + 500);
   },
   /* English text + optional Indonesian line (shown with the ID toggle) */
   en(text, tr, cls = '') { return `<div class="en ${cls}">${Rich.html(text)}</div>` + (tr ? `<div class="tr">${esc(tr)}</div>` : ''); },
-  say(text, g = 'f') { return `<button class="say" data-say="${esc(Rich.plain(text))}" data-g="${g}" title="Listen">🔊</button>`; },
+  say(text, g = 'f') { return `<button class="say" data-say="${esc(Rich.plain(text))}" data-g="${g}" aria-label="Listen">${ic('sound')}</button>`; },
   /* floating "+12" style label, at an element or at x/y */
   float(text, at, cls = '') {
     const f = document.createElement('div'); f.className = 'float-t ' + cls; f.textContent = text;
@@ -44,20 +63,20 @@ const UI = {
     document.body.appendChild(f); setTimeout(() => f.remove(), 1300);
   },
   bump(el, cls = 'bump') { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); },
-  shake(el = document.getElementById('app'), cls = 'shake') { UI.bump(el, cls); },
-  glitchFx(ms = 650) { document.body.classList.add('glitching'); setTimeout(() => document.body.classList.remove('glitching'), ms); },
+  shake(el = document.getElementById('stage'), cls = 'shake') { UI.bump(el, cls); },
+  glitchFx(ms = 650) { if (reduceMotion()) return; document.body.classList.add('glitching'); setTimeout(() => document.body.classList.remove('glitching'), ms); },
   setTr(on) {
     Save.data.settings.tr = on; Save.save();
     document.body.classList.toggle('show-tr', on);
-    $$('.tr-btn').forEach((b) => b.classList.toggle('on', on));
+    $$('.tr-btn').forEach((b) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   },
-  banner(kicker, title, sub = '', color = '#ff4d5e') {
+  banner(kicker, title, sub = '', color = '#4a2bb8', icon = '') {
     const old = $('.fx-banner'); if (old) old.remove();
     const b = document.createElement('div');
     b.className = 'fx-banner'; b.style.setProperty('--bc', color);
-    b.innerHTML = `<div class="fxb-card"><small>${esc(kicker)}</small><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`;
+    b.innerHTML = `<div class="fxb-card">${icon ? ic(icon) : ''}<small>${esc(kicker)}</small><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`;
     document.body.appendChild(b);
-    setTimeout(() => b.remove(), 2000);
+    setTimeout(() => b.remove(), 1700);
   },
   confetti(n = 90) {
     if (reduceMotion()) return;
@@ -74,8 +93,8 @@ const UI = {
   },
   fb(s, html) {
     const cls = s >= 1 ? 'fb good' : s > 0 ? 'fb part' : 'fb bad';
-    const icon = s >= 1 ? '✅' : s > 0 ? '🟡' : '❌';
-    return `<div class="${cls}"><span>${icon}</span><div>${html}</div></div>`;
+    const icon = s >= 1 ? 'check' : s > 0 ? 'half' : 'cross', word = s >= 1 ? 'Benar!' : s > 0 ? 'Hampir!' : 'Belum tepat.';
+    return `<div class="${cls}" role="status"><span class="fb-ic">${ic(icon)}</span><div><b class="fb-h">${word}</b> ${html}</div></div>`;
   },
 };
 
@@ -101,19 +120,22 @@ function addXP(n) {
   const before = rankOf(Save.data.xp).idx;
   Save.data.xp += n; Save.save();
   const now = rankOf(Save.data.xp);
-  if (now.idx > before) setTimeout(() => { UI.toast(`${now.icon} Rank up! You are now <b>${now.name}</b>.`, 'gold'); Sound.play('level'); }, 900);
+  if (now.idx > before) setTimeout(() => { UI.toast(`${ic(now.icon, 'inl')} Rank up! You are now <b>${now.name}</b>.`, 'gold'); Sound.play('level'); }, 900);
 }
 function award(id) {
   if (Save.data.badges[id] || !BADGES[id]) return false;
   Save.data.badges[id] = Date.now(); Save.save();
   const b = BADGES[id];
-  setTimeout(() => { UI.toast(`<span class="tb-ic">${b.icon}</span> Badge unlocked: <b>${esc(b.name)}</b>`, 'gold'); Sound.play('fanfare'); }, 500);
+  setTimeout(() => { UI.toast(`${ic(b.icon, 'inl')} Badge unlocked: <b>${esc(b.name)}</b>`, 'gold'); Sound.play('fanfare'); }, 500);
   return true;
 }
-const avatarHTML = (i, cls = '') => { const a = AVATARS[(i || 0) % AVATARS.length]; return `<span class="av ${cls}" style="--ac:${a.c}">${a.e}</span>`; };
+const avatarHTML = (i, cls = '') => { const a = AVATARS[(i || 0) % AVATARS.length]; return `<span class="av ${cls}" style="--ac:${a.c}">${ic(a.e)}</span>`; };
 const typeName = (t) => (t === 'mix' ? 'Mixed' : TYPE_LABEL[t]);
 
 /* ---------- global click handlers ---------- */
+document.addEventListener('click', (e) => {
+  if (performance.now() < UI.guardUntil) { e.stopImmediatePropagation(); e.preventDefault(); }
+}, true);
 document.addEventListener('click', (e) => {
   Sound.init();
   const say = e.target.closest('[data-say]');
@@ -125,7 +147,15 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('button') && !e.target.closest('.card')) Sound.play('click');
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (!$('#modal').classList.contains('hidden') && $('#modal')._closable) UI.close(); $('#vw-pop').classList.add('hidden'); }
+  if (e.key === 'Escape') { if (UI.modalOpen() && $('#modal')._closable) UI.close(); $('#vw-pop').classList.add('hidden'); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-vw]')) { e.preventDefault(); showWord(e.target.dataset.vw, e.target); }
+  // keep the Tab key inside an open dialog
+  if (e.key === 'Tab' && UI.modalOpen()) {
+    const f = $$('#modal button, #modal input, #modal textarea, #modal [tabindex="0"]').filter((x) => !x.disabled && x.offsetParent);
+    if (!f.length) return;
+    const a = document.activeElement, first = f[0], last = f[f.length - 1];
+    if (!$('#modal').contains(a) || (e.shiftKey && (a === first || a.classList.contains('modal-card')))) { e.preventDefault(); (e.shiftKey ? last : first).focus(); } else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  }
 });
 
 function showWord(key, el) {
@@ -138,7 +168,7 @@ function showWord(key, el) {
     if (Object.keys(Save.data.words).length >= 25) award('words');
   }
   pop.innerHTML = `<div class="vw-h"><b>${esc(key)}</b> ${UI.say(key)} ${isNew ? '<span class="vw-new">+ Word Bank</span>' : ''}</div>
-    <div class="vw-d">${esc(v.d)}</div><div class="vw-id">🇮🇩 ${esc(v.id)}</div><div class="vw-ex">“${esc(v.ex)}”</div>`;
+    <div class="vw-d">${esc(v.d)}</div><div class="vw-id"><span class="lang">ID</span> ${esc(v.id)}</div><div class="vw-ex">“${esc(v.ex)}”</div>`;
   pop.classList.remove('hidden');
   const r = el.getBoundingClientRect(), pw = Math.min(300, window.innerWidth - 20);
   pop.style.width = pw + 'px';

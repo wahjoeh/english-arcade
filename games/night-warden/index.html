@@ -3,58 +3,66 @@
 <head>
 <meta charset="utf-8">
 <!-- english-arcade:cloud -->
-<script src="../../shared/config.js?v=12dcc16d"></script>
-<script src="../../shared/games.js?v=12dcc16d"></script>
-<script src="../../shared/cloud.js?v=12dcc16d" data-game="night-warden"></script>
+<script src="../../shared/config.js?v=6bd25d34"></script>
+<script src="../../shared/games.js?v=6bd25d34"></script>
+<script src="../../shared/cloud.js?v=6bd25d34" data-game="night-warden"></script>
 
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07080d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Night Warden</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2312151f'/%3E%3Cpath d='M12 4l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V7z' fill='%23ffd166'/%3E%3Ccircle cx='12' cy='11' r='2.4' fill='%2312151f'/%3E%3Cpath d='M12 12v4' stroke='%2312151f' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600;700&family=Nunito:wght@400;700;800;900&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
 <div id="stage">
-  <canvas id="game" width="960" height="576"></canvas>
+  <canvas id="game" width="960" height="576" aria-label="Map of the prison at night"></canvas>
 
   <div id="hud" class="hidden">
     <div id="hud-day" class="pill">DAY 1</div>
-    <div id="hud-timer" class="pill">2:00</div>
+    <div id="hud-mid">
+      <div id="hud-timer" class="pill" role="timer"><span data-icon="clock"></span><b>2:00</b></div>
+      <div id="hud-combo" class="hidden" aria-label="Correct answers in a row"><span data-icon="flame"></span><b>x2</b></div>
+    </div>
     <div class="hud-right">
-      <button id="btn-full" class="pill btn hidden" title="Full screen">&#x26F6;</button>
-      <button id="btn-notebook" class="pill btn">&#128210; <span class="lbl">Notebook</span> <b id="hud-clues">0/3</b></button>
+      <button id="btn-full" class="pill btn hidden" aria-label="Full screen" data-icon="full"></button>
+      <button id="btn-notebook" class="pill btn" aria-label="Notebook"><span data-icon="notebook"></span><span class="lbl">Notebook</span><b id="hud-clues">0/3</b></button>
+      <button id="btn-pause" class="pill btn" aria-label="Pause menu" data-icon="pause"></button>
     </div>
   </div>
 
+  <div id="goal" class="hidden" role="status"><span data-icon="target"></span><span><b id="goal-en"></b><i id="goal-id"></i></span></div>
+  <div id="coach" class="hidden"><span data-icon="bulb"></span><p id="coach-text" aria-live="polite"></p><button id="coach-skip" class="linkbtn">Lewati panduan</button></div>
   <div id="prompt" class="hidden"></div>
-  <div id="toast" class="hidden"></div>
+  <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+  <div id="floats" aria-hidden="true"></div>
   <div id="room-label" class="hidden"></div>
-  <canvas id="minimap" class="hidden" title="Map (M)"></canvas>
+  <canvas id="minimap" class="hidden" title="Map (M)" role="button" aria-label="Map. Tap to make it bigger"></canvas>
   <div id="cine" class="hidden"><div class="cb-top"></div><div class="cb-bot"></div><div id="cine-cap"></div></div>
 
-  <div id="dialogue" class="hidden">
-    <canvas id="portrait" width="200" height="200"></canvas>
-    <div class="dlg-body">
+  <div id="dialogue" class="hidden" role="dialog" aria-labelledby="dlg-name">
+    <canvas id="portrait" width="200" height="200" aria-hidden="true"></canvas>
+    <div class="dlg-head">
       <div id="dlg-name"></div>
-      <div id="dlg-text"></div>
+      <div id="dlg-text" aria-hidden="true"></div>
       <div id="dlg-trans"></div>
-      <div id="quiz" class="hidden"></div>
-      <div class="dlg-foot">
-        <button id="btn-translate" class="btn small">Terjemahkan (T)</button>
-        <span class="dlg-next" id="dlg-next">E / Space &#9654;</span>
-      </div>
     </div>
+    <div id="quiz" class="hidden"></div>
+    <div class="dlg-foot">
+      <button id="btn-translate" class="btn small">Terjemahkan</button>
+      <button id="dlg-next" class="btn primary">Next</button>
+    </div>
+    <div id="sr-line" class="sr" aria-live="polite"></div>
   </div>
 
   <div id="touch" class="hidden">
     <div id="touch-zone"></div>
     <div id="joy" class="hidden"><div id="joy-knob"></div></div>
-    <div id="touch-hint">Drag to walk &middot; <i>Geser untuk berjalan</i></div>
     <button id="touch-a" class="dim">E</button>
   </div>
 </div>
@@ -63,29 +71,22 @@
 <div id="screen-title" class="screen">
   <div class="title-wrap">
   <div class="logo">
-    <div class="logo-badge">&#128110;</div>
+    <div id="title-art"></div>
     <h1><span>NIGHT</span> WARDEN</h1>
     <p class="logo-sub">The Storm Night &middot; <b>English Edition</b></p>
     <p class="logo-tag">A prisoner has escaped during the storm. Use your English to find him before morning!<i>Seorang napi kabur saat badai. Gunakan bahasa Inggrismu untuk menemukannya sebelum pagi!</i></p>
   </div>
   <div class="title-panel">
+    <button id="btn-continue" class="btn primary big"></button>
     <div id="tier-tabs" class="tabs"></div>
     <div id="tier-sub" class="tier-sub"></div>
     <div id="day-select"></div>
-    <details class="howto">
-      <summary>&#10067; How to play &middot; <i>Cara bermain</i></summary>
-      <ol>
-        <li>You are the <b>warden</b>. Walk with <kbd>WASD</kbd> / <kbd>Arrow keys</kbd>. On a phone: <b>drag your finger</b> on the screen to walk and press the round button to talk.<br><i>Kamu adalah sipir. Di HP: geser jari di layar untuk berjalan, tekan tombol bulat untuk bicara.</i></li>
-        <li>Talk to prisoners with <kbd>E</kbd> or <kbd>Space</kbd>. Answer their <b>English challenge</b>, then they tell you <b>one clue</b> about the escapee. A wrong answer costs 10 seconds.<br><i>Bicara dengan napi. Jawab soal bahasa Inggris mereka, lalu mereka memberi satu petunjuk. Salah jawab = -10 detik.</i></li>
-        <li>Read your clues in the <b>Notebook</b> (<kbd>N</kbd>). Press <kbd>T</kbd> to translate.<br><i>Baca petunjuk di Notebook. Tekan T untuk terjemahan.</i></li>
-        <li>Go to <b>your desk</b> in the office to see the <b>line-up</b>. Choose the real escapee!<br><i>Ke meja kantormu untuk melihat barisan tersangka. Pilih napi yang asli!</i></li>
-        <li>Some prisoners compare the escapee <b>with themselves</b>: look at them! On Day 4, <b>one prisoner lies</b>.<br><i>Beberapa napi membandingkan si buron dengan diri mereka. Di Day 4, satu napi berbohong.</i></li>
-        <li><b>HARD</b>: a huge prison with <b>hidden notes</b> (no sparkle: use your flashlight!), prisoners who <b>run away</b> (chase them!), two locked doors and two power cuts.<br><i>Penjara raksasa dengan catatan tersembunyi (tidak berkilau: pakai senter!), napi yang kabur (kejar mereka!), dua pintu berkode, dan dua kali listrik padam.</i></li>
-        <li><b>MEDIUM</b>: a big prison with a map, a locked door (the code is in English words) and a power cut. Fix the generator by reading the instructions!<br><i>Penjara besar dengan peta, pintu berkode (kodenya dalam kata bahasa Inggris), dan listrik padam. Perbaiki generator dengan membaca instruksinya!</i></li>
-        <li>The clock only runs while you walk. Be fast for more stars!<br><i>Waktu hanya berjalan saat kamu bergerak.</i></li>
-      </ol>
-    </details>
-    <div class="title-actions"><button id="btn-sound" class="chip-btn on">&#128266; Sound</button></div>
+    <div class="title-tools">
+      <button id="btn-practice" class="tool"><span data-icon="book"></span><span>Latihan</span><b id="practice-count">0</b></button>
+      <button id="btn-badges" class="tool"><span data-icon="trophy"></span><span>Lencana</span><b id="badge-count">0/8</b></button>
+      <button id="btn-howto" class="tool"><span data-icon="help"></span><span>Cara bermain</span></button>
+      <button id="btn-sound" class="tool"></button>
+    </div>
   </div>
   </div>
 </div>
@@ -95,22 +96,24 @@
   <div class="folder">
     <div class="folder-tab">ESCAPE REPORT</div>
     <div class="folder-body">
-      <div class="stamp">ESCAPED</div>
-      <div class="brief-top">
-        <canvas id="brief-mug" width="184" height="184"></canvas>
-        <div>
-          <div class="brief-alarm">&#9888; ALARM &middot; ALARM &middot; ALARM</div>
-          <h2 id="brief-title">DAY 1 &mdash; 02:00 AM</h2>
-          <div id="brief-meta" class="brief-meta"></div>
+      <div class="folder-scroll">
+        <div class="brief-top">
+          <canvas id="brief-mug" width="184" height="184" aria-hidden="true"></canvas>
+          <div>
+            <div class="brief-alarm"><span data-icon="warn"></span> ALARM</div>
+            <h2 id="brief-title">DAY 1</h2>
+            <div id="brief-meta" class="brief-meta"></div>
+          </div>
+          <div class="stamp" aria-hidden="true">ESCAPED</div>
+        </div>
+        <div class="brief-paper">
+          <div id="brief-text"></div>
         </div>
       </div>
-      <div class="brief-paper">
-        <div id="brief-text"></div>
-        <div id="brief-trans" class="trans"></div>
-      </div>
-      <div class="row">
-        <button id="brief-translate" class="btn small ghost">Terjemahkan</button>
-        <button id="brief-start" class="btn primary">Start the search &#9654;</button>
+      <div class="row folder-foot">
+        <button id="brief-back" class="btn ghost">Menu</button>
+        <button id="brief-translate" class="btn ghost">Terjemahkan</button>
+        <button id="brief-start" class="btn primary">Start the search <span data-icon="play"></span></button>
       </div>
     </div>
   </div>
@@ -118,36 +121,40 @@
 
 <!-- NOTEBOOK -->
 <div id="screen-notebook" class="screen hidden">
-  <div class="panel notebook-panel">
-    <h2>&#128210; Notebook</h2>
-    <p class="muted">Clues about the escapee &middot; <i>Petunjuk tentang napi yang kabur</i></p>
-    <ul id="notebook-list" class="clue-list"></ul>
-    <div class="row">
-      <button id="nb-translate" class="btn small ghost">Terjemahkan (T)</button>
-      <button id="nb-close" class="btn primary">Close (N)</button>
+  <div class="panel sheet notebook-panel" role="dialog" aria-label="Notebook">
+    <div class="sheet-body">
+      <div class="ev-head"><span data-icon="notebook"></span><h2>Notebook</h2></div>
+      <p class="muted">Clues about the escapee &middot; <i>Petunjuk tentang napi yang kabur</i></p>
+      <ul id="notebook-list" class="clue-list"></ul>
+    </div>
+    <div class="sheet-foot row">
+      <button id="nb-translate" class="btn ghost">Terjemahkan</button>
+      <button id="nb-close" class="btn primary">Close</button>
     </div>
   </div>
 </div>
 
 <!-- EVIDENCE -->
 <div id="screen-evidence" class="screen hidden">
-  <div class="panel ev-panel">
-    <div class="ev-head"><span id="ev-icon"></span><h2 id="ev-title"></h2></div>
-    <p id="ev-sub" class="muted"></p>
-    <div id="ev-body"></div>
-    <div id="ev-feedback"></div>
-    <div class="row">
-      <button id="ev-translate" class="btn small ghost">Terjemahkan (T)</button>
+  <div class="panel sheet ev-panel" role="dialog" aria-labelledby="ev-title">
+    <div class="sheet-body">
+      <div class="ev-head"><span id="ev-icon"></span><h2 id="ev-title"></h2></div>
+      <p id="ev-sub" class="muted"></p>
+      <div id="ev-body"></div>
+      <div id="ev-feedback" role="status" aria-live="polite"></div>
+    </div>
+    <div class="sheet-foot row">
+      <button id="ev-translate" class="btn ghost">Terjemahkan</button>
       <button id="ev-close" class="btn ghost">Leave</button>
-      <button id="ev-next" class="btn primary hidden">Continue &#9654;</button>
+      <button id="ev-next" class="btn primary hidden">Continue</button>
     </div>
   </div>
 </div>
 
 <!-- CONFIRM -->
 <div id="screen-confirm" class="screen hidden">
-  <div class="panel confirm-panel">
-    <h2>Open the line-up?</h2>
+  <div class="panel confirm-panel" role="alertdialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Open the line-up?</h2>
     <p id="confirm-text"></p>
     <div class="row">
       <button id="confirm-no" class="btn ghost">Not yet</button>
@@ -168,13 +175,13 @@
       <aside class="lineup-clues">
         <h3>Your clues</h3>
         <ul id="lineup-clue-list" class="clue-list compact"></ul>
-        <button id="lu-translate" class="btn small ghost">Terjemahkan (T)</button>
-        <p class="muted tip">Tip: press <b>&#10005;</b> on a card to cross out a suspect who does not match.<br><i>Coret tersangka yang tidak cocok.</i></p>
-        <p id="lu-liar-tip" class="muted tip hidden">&#129317; One clue is a <b>lie</b>. Click a clue to mark it as a lie.<br><i>Satu petunjuk bohong. Klik petunjuk untuk menandainya.</i></p>
+        <button id="lu-translate" class="btn small ghost">Terjemahkan</button>
+        <p class="muted tip">Tip: press <b>&times;</b> on a card to cross out a suspect who does not match.<br><i>Coret tersangka yang tidak cocok.</i></p>
+        <p id="lu-liar-tip" class="muted tip hidden">One clue is a <b>lie</b>. Tap a clue to mark it as a lie.<br><i>Satu petunjuk bohong. Ketuk petunjuk untuk menandainya.</i></p>
       </aside>
     </div>
     <div class="lineup-foot">
-      <button id="lu-back" class="btn ghost">&#9664; Back to the prison</button>
+      <button id="lu-back" class="btn ghost">Back to the prison</button>
       <button id="lu-arrest" class="btn danger" disabled>Choose a suspect</button>
     </div>
   </div>
@@ -182,30 +189,116 @@
 
 <!-- RESULT -->
 <div id="screen-result" class="screen hidden">
-  <div class="panel result-panel">
-    <h2 id="res-title"></h2>
-    <div id="res-stars"></div>
-    <div class="res-grid">
-      <div class="res-portrait"><canvas id="res-canvas" width="280" height="520"></canvas><div id="res-cap"></div></div>
-      <div class="res-info">
-        <p id="res-text"></p>
-        <h3 id="res-check-title"></h3>
-        <ul id="res-check" class="clue-list compact"></ul>
+  <div class="panel sheet result-panel">
+    <div class="sheet-body">
+      <h2 id="res-title"></h2>
+      <div id="res-stars" role="img"></div>
+      <ul id="res-goals"></ul>
+      <div id="res-stats"></div>
+      <div id="res-badges"></div>
+      <div class="res-grid">
+        <div class="res-portrait"><canvas id="res-canvas" width="280" height="520" aria-hidden="true"></canvas><div id="res-cap"></div></div>
+        <div class="res-info">
+          <p id="res-text"></p>
+          <div id="res-review"></div>
+          <h3 id="res-check-title"></h3>
+          <ul id="res-check" class="clue-list compact"></ul>
+        </div>
       </div>
     </div>
-    <div class="row">
-      <button id="res-menu" class="btn ghost">Menu</button>
-      <button id="res-retry" class="btn ghost">Play again</button>
-      <button id="res-next" class="btn primary">Next day &#9654;</button>
+    <div class="sheet-foot row">
+      <button id="res-menu" class="btn ghost" aria-label="Menu"><span data-icon="home"></span><span class="lbl">Menu</span></button>
+      <button id="res-practice" class="btn ghost"></button>
+      <button id="res-retry" class="btn ghost"><span data-icon="retry"></span> Play again</button>
+      <button id="res-next" class="btn primary">Next day</button>
     </div>
   </div>
 </div>
 
-<script src="audio/index.js?v=1"></script>
+<!-- PRACTICE ROOM -->
+<div id="screen-practice" class="screen hidden">
+  <div class="panel sheet practice-panel" role="dialog" aria-label="Practice room">
+    <div class="sheet-body">
+      <div class="ev-head"><span data-icon="book"></span><h2>Practice Room</h2></div>
+      <p class="muted pr-sub">Soal yang pernah salah. Jawab benar <b>2 kali</b> untuk menguasainya.</p>
+      <div id="pr-progress"></div>
+      <div id="pr-head"></div>
+      <div id="pr-trans"></div>
+      <div id="pr-quiz"></div>
+    </div>
+    <div class="sheet-foot row">
+      <button id="pr-close" class="btn ghost">Keluar</button>
+      <button id="pr-translate" class="btn ghost">Terjemahkan</button>
+      <button id="pr-next" class="btn primary hidden">Next question</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div id="screen-pause" class="screen hidden">
+  <div class="panel pause-panel" role="dialog" aria-label="Paused">
+    <h2>Paused</h2>
+    <p class="muted">The clock is stopped. <i>Waktu berhenti.</i></p>
+    <div class="pause-list">
+      <button id="pz-resume" class="btn primary">Resume <i>Lanjutkan</i></button>
+      <button id="pz-sound" class="btn"></button>
+      <button id="pz-howto" class="btn"><span data-icon="help"></span> How to play <i>Cara bermain</i></button>
+      <button id="pz-restart" class="btn"><span data-icon="retry"></span> New case <i>Ulangi hari ini</i></button>
+      <button id="pz-menu" class="btn"><span data-icon="home"></span> Menu <i>Ke menu utama</i></button>
+    </div>
+  </div>
+</div>
+
+<!-- HOW TO PLAY -->
+<div id="screen-howto" class="screen hidden">
+  <div class="panel sheet howto-panel" role="dialog" aria-label="Cara bermain">
+    <div class="sheet-body">
+      <h2>Cara Bermain</h2>
+      <ol class="steps">
+        <li><span data-icon="walk"></span><p><b>Walk</b> Geser jari di layar (HP), atau tombol panah / WASD. Waktu hanya berjalan saat kamu berjalan.</p></li>
+        <li><span data-icon="chat"></span><p><b>Talk</b> Dekati napi bertanda <b>?</b> lalu tekan TALK / E. Jawab soal bahasa Inggrisnya. Jawaban salah = -10 detik.</p></li>
+        <li><span data-icon="notebook"></span><p><b>Read</b> Setiap jawaban benar memberi satu petunjuk dalam bahasa Inggris. Baca di Notebook (N). Tombol Terjemahkan (T) membantumu.</p></li>
+        <li><span data-icon="desk"></span><p><b>Arrest</b> Pergi ke mejamu, coret tersangka yang tidak cocok, lalu tangkap napi yang asli. Kamu butuh paling sedikit setengah petunjuk.</p></li>
+      </ol>
+      <h3>Stars &middot; Bintang</h3>
+      <ul class="goal-help">
+        <li><span data-icon="star"></span> Tangkap orang yang benar.</li>
+        <li><span data-icon="star"></span> Temukan <b>semua</b> petunjuk.</li>
+        <li><span data-icon="star"></span> Jawab soal dengan benar minimal <b>70%</b>.</li>
+      </ul>
+      <h3>Tips</h3>
+      <ul class="tips">
+        <li>Jawab benar berturut-turut = <b>combo</b>, waktumu bertambah.</li>
+        <li>Soal yang salah masuk ke <b>Latihan</b> di menu utama.</li>
+        <li>Sebagian napi membandingkan si buron dengan dirinya sendiri: lihat penampilan mereka.</li>
+        <li><b>Medium</b>: ada peta, pintu berkode (kodenya kata bahasa Inggris), dan listrik padam.</li>
+        <li><b>Hard</b>: catatan tersembunyi (pakai senter), napi yang lari (kejar!), dua pintu, dua kali listrik padam.</li>
+        <li>Di Day 4 dan seterusnya bisa ada <b>pembohong</b>.</li>
+      </ul>
+    </div>
+    <div class="sheet-foot row"><button id="howto-close" class="btn primary">Mengerti</button></div>
+  </div>
+</div>
+
+<!-- BADGES -->
+<div id="screen-badges" class="screen hidden">
+  <div class="panel sheet badges-panel" role="dialog" aria-label="Badges">
+    <div class="sheet-body">
+      <div class="ev-head"><span data-icon="trophy"></span><h2>Badges</h2></div>
+      <ul id="badge-list"></ul>
+    </div>
+    <div class="sheet-foot row"><button id="badges-close" class="btn primary">Close</button></div>
+  </div>
+</div>
+
+<script src="audio/index.js?v=2"></script>
 <script src="js/kvoice.js?v=1"></script>
-<script src="js/data.js?v=9"></script>
-<script src="js/content.js?v=9"></script>
+<script src="js/icons.js?v=1"></script>
+<script src="js/data.js?v=10"></script>
+<script src="js/content.js?v=10"></script>
 <script src="js/draw.js?v=9"></script>
-<script src="js/game.js?v=10"></script>
+<script src="js/quiz.js?v=1"></script>
+<script src="js/learn.js?v=1"></script>
+<script src="js/game.js?v=11"></script>
 </body>
 </html>

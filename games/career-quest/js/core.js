@@ -21,13 +21,23 @@ function longDate(d = new Date()) { return d.getDate() + ' ' + MONTHS[d.getMonth
 
 /* ---------- save ---------- */
 const SAVE_KEY = 'career-quest-v1';
-const DEFAULT_SETTINGS = { sound: true, music: true, voice: true, tr: false };
+const DEFAULT_SETTINGS = { sound: true, music: true, voice: true, tr: false, muted: false };
+/* everything that belongs to one player. Old saves simply miss the newer fields. */
+const newProfileData = (settings) => ({
+  name: '', look: 0, xp: 0, stars: {}, best: {}, hired: {}, words: {}, badges: {}, rushBest: 0, clearVoice: 0, unlockAll: false,
+  mistakes: {}, mastered: 0, run: null, seenGuide: false,
+  settings: Object.assign({}, DEFAULT_SETTINGS, settings || {}),
+});
 const Save = {
-  data: { name: '', look: 0, xp: 0, stars: {}, best: {}, hired: {}, words: {}, badges: {}, rushBest: 0, clearVoice: 0, settings: Object.assign({}, DEFAULT_SETTINGS), unlockAll: false },
+  data: newProfileData(),
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-      if (d) { Object.assign(this.data, d); this.data.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {}); }
+      if (d && typeof d === 'object') {
+        Object.assign(this.data, d);
+        this.data.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
+        ['stars', 'best', 'hired', 'words', 'badges', 'mistakes'].forEach((k) => { if (!this.data[k] || typeof this.data[k] !== 'object') this.data[k] = {}; });
+      }
     } catch (e) { /* ignore */ }
   },
   save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) { /* ignore */ } },
@@ -50,7 +60,7 @@ const Sound = {
     this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const d = this.noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   },
-  get on() { return this.ctx && Save.data.settings.sound; },
+  get on() { return this.ctx && Save.data.settings.sound && !Save.data.settings.muted; },
   tone(f, dur, { type = 'sine', vol = 0.3, when = 0, slide = 0, out = null, attack = 0.005 } = {}) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime + when;
@@ -100,7 +110,7 @@ const Music = {
   timer: null, step: 0, next: 0, mood: 'calm',
   start(mood) {
     this.mood = mood || 'calm';
-    if (!Sound.ctx || !Save.data.settings.music) return;
+    if (!Sound.ctx || !Save.data.settings.music || Save.data.settings.muted || document.hidden) return;
     if (this.timer) return;
     this.next = Sound.ctx.currentTime + 0.1; this.step = 0;
     this.timer = setInterval(() => this.tick(), 50);
@@ -110,6 +120,7 @@ const Music = {
   tick() {
     const ctx = Sound.ctx; if (!ctx) return;
     const spb = 60 / (this.mood === 'tense' ? 84 : 92) / 2;
+    if (this.next < ctx.currentTime - 0.3) this.next = ctx.currentTime + 0.05; // after a sleeping phone: no burst of old notes
     while (this.next < ctx.currentTime + 0.2) { this.note(this.step, this.next - ctx.currentTime); this.step++; this.next += spb; }
   },
   note(s, when) {
@@ -142,7 +153,7 @@ const Voice = {
   },
   say(text, { rate = 0.95, gender = 'f', onend = null } = {}) {
     const tts = 'speechSynthesis' in window;
-    if ((!tts && !window.KVoice) || !Save.data.settings.voice) { if (onend) onend(); return false; }
+    if ((!tts && !window.KVoice) || !this.enabled) { if (onend) onend(); return false; }
     if (tts) speechSynthesis.cancel();
     if (window.KVoice) { KVoice.stop(); if (KVoice.play(text, { gender, rate, onend })) return true; }
     if (!tts) { if (onend) onend(); return false; }
@@ -155,7 +166,8 @@ const Voice = {
     return true;
   },
   stop() { if ('speechSynthesis' in window) speechSynthesis.cancel(); if (window.KVoice) KVoice.stop(); },
-  get ok() { return ('speechSynthesis' in window || !!window.KVoice) && Save.data.settings.voice; },
+  get enabled() { return Save.data.settings.voice && !Save.data.settings.muted; },
+  get ok() { return ('speechSynthesis' in window || !!window.KVoice) && this.enabled; },
 };
 if ('speechSynthesis' in window) { Voice.load(); speechSynthesis.onvoiceschanged = () => Voice.load(); }
 
@@ -167,30 +179,102 @@ const Mic = {
   listen(onUpdate, onDone) {
     const R = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!R) { onDone(null, 'unsupported'); return; }
-    this.stop();
+    this.abort();
     const r = new R(); this.rec = r;
     r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
-    let text = '', finished = false;
-    const done = (err) => { if (finished) return; finished = true; this.rec = null; onDone(text, err || null); };
+    let text = '', finished = false, stopT = null, killT = null;
+    const done = (err) => {
+      if (finished) return;
+      finished = true; clearTimeout(stopT); clearTimeout(killT);
+      if (this.rec === r) this.rec = null;
+      onDone(text, err || null);
+    };
     r.onresult = (e) => {
       text = Array.from(e.results).map((x) => x[0].transcript).join(' ');
       onUpdate(text, e.results[e.results.length - 1].isFinal);
     };
     r.onerror = (e) => done(e.error || 'error');
     r.onend = () => done(null);
+    stopT = setTimeout(() => { try { r.stop(); } catch (e) { /* ignore */ } }, 12000);
+    killT = setTimeout(() => done(text ? null : 'no-speech'), 14000);
     try { r.start(); } catch (e) { done('error'); }
   },
+  abort() { if (this.rec) { const r = this.rec; this.rec = null; r.onresult = null; r.onerror = null; r.onend = null; try { r.abort(); } catch (e) { /* ignore */ } } },
   stop() { if (this.rec) { try { this.rec.stop(); } catch (e) { /* ignore */ } } },
 };
-/* how much of the target sentence was said (0..1), word-order aware */
-function speechMatch(target, said) {
+/* Compare what was said with the target sentence (word order matters).
+   score = share of target words heard (0..1); hits[i] = was the i-th word of the target heard */
+function speechAlign(target, said) {
   const NUM = { zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', fifteen: '15', twenty: '20' };
-  const norm = (s) => String(s).toLowerCase().replace(/[’']/g, '').replace(/-/g, '').replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean).map((w) => NUM[w] || w);
-  const a = norm(target), b = norm(said);
-  if (!a.length || !b.length) return 0;
+  const norm = (s) => String(s).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').split(' ').filter(Boolean).map((w) => NUM[w] || w);
+  const words = String(target).split(/\s+/).filter(Boolean);
+  const a = [], owner = [];
+  words.forEach((w, i) => norm(w).forEach((t) => { a.push(t); owner.push(i); }));
+  const b = norm(said);
+  const hits = words.map(() => false);
+  if (!a.length || !b.length) return { score: 0, hits };
   const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
-  return dp[a.length][b.length] / a.length;
+  const got = words.map(() => 0), need = words.map(() => 0);
+  owner.forEach((w) => need[w]++);
+  for (let i = a.length, j = b.length; i && j;) {
+    if (a[i - 1] === b[j - 1] && dp[i][j] === dp[i - 1][j - 1] + 1) { got[owner[i - 1]]++; i--; j--; } else if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--;
+  }
+  return { score: dp[a.length][b.length] / a.length, hits: words.map((w, i) => got[i] >= need[i]) };
+}
+
+/* ---------- checks for the student's own letter sentence ---------- */
+const CONTRACTIONS = /\b(i'm|you're|we're|they're|it's|that's|there's|what's|don't|doesn't|didn't|can't|won't|isn't|aren't|wasn't|weren't|i've|you've|we've|i'll|you'll|we'll|i'd|wouldn't|couldn't|shouldn't|haven't|hasn't|hadn't|let's|gonna|wanna|gotta)\b/i;
+function checkSentence(text, job) {
+  const raw = String(text).trim();
+  const t = raw.toLowerCase().replace(/[’]/g, "'");
+  const words = raw.split(/\s+/).filter(Boolean);
+  const toks = t.replace(/[^a-z0-9'\s-]/g, ' ').split(/\s+/).filter(Boolean);
+  const informal = INFORMAL_WORDS.filter((w) => toks.includes(w));
+  const has = (k) => (k.includes(' ') ? t.includes(k) : toks.includes(k));
+  const kw = job.letter.keywords.filter(has);
+  const link = FORMAL_LINKERS.filter(has);
+  return [
+    { ok: words.length >= 10 && words.length <= 40, t: `10–40 words <small>(${words.length})</small>`, id: 'Kalimat lamaran sebaiknya 10–40 kata: cukup lengkap, tidak bertele-tele.' },
+    { ok: /^[A-Z]/.test(raw) && /\.$/.test(raw) && !/(^|\s)i(\s|'|’)/.test(raw), t: 'Capital letter first (and for “I”), full stop at the end', id: 'Awali dengan huruf kapital, tulis "I" dengan huruf besar, dan akhiri dengan titik.' },
+    { ok: raw.length > 0 && !CONTRACTIONS.test(t), t: 'No short forms (I am, not I’m)', id: 'Surat resmi tidak memakai singkatan seperti I’m atau don’t.' },
+    { ok: raw.length > 0 && !informal.length, t: 'No informal words' + (informal.length ? ` <small>(${esc(informal.join(', '))})</small>` : ''), id: 'Hindari kata gaul seperti guys, super, ASAP.' },
+    { ok: kw.length > 0, t: 'Mentions something the job needs' + (kw.length ? ` <small>(${esc(kw.slice(0, 3).join(', '))})</small>` : ''), id: 'Sebutkan hal yang diminta iklan (keterampilan, tugas, atau sifat).' },
+    { ok: link.length > 0, t: 'Uses a linking word (because, as, which…)', id: 'Pakai kata penghubung: because, as, during, which, therefore.' },
+  ];
+}
+
+/* ---------- choosing which answers to show ----------
+   one best answer + wrong ones (preferably a "so-so" among them), shuffled.
+   Length must not give it away: the best answer is the longest only about as often as chance. */
+function offerMixed(pool, n = 3, len = (t) => fill(t).length) {
+  const best = pick(pool.filter((o) => o.s === 2));
+  const rest = shuffle(pool.filter((o) => o.s < 2));
+  const out = [];
+  [1, 0].forEach((s) => { const x = rest.find((o) => o.s === s); if (x) out.push(x); });
+  rest.forEach((o) => { if (out.length < n - 1 && !out.includes(o)) out.push(o); });
+  const L = len(best.t);
+  const longer = (o) => len(o.t) >= L;
+  const swapIn = (want) => {
+    const x = rest.find((o) => !out.includes(o) && want(o));
+    if (!x) return false;
+    let i = out.findIndex((o) => o.s === x.s && !want(o));
+    if (i < 0) i = out.findIndex((o) => !want(o));
+    if (i < 0) return false;
+    out[i] = x;
+    return true;
+  };
+  if (Math.random() >= 1 / n) {
+    if (!out.some(longer)) swapIn(longer);
+  } else {
+    // sometimes the best one IS the longest, so "never pick the longest" does not work either
+    for (let k = 0; k < n && out.some(longer); k++) if (!swapIn((o) => !longer(o))) break;
+  }
+  return shuffle([best, ...out]);
+}
+/* body of the letter: two suitable sentences and two unsuitable ones */
+function offerBody(pool) {
+  return shuffle([...shuffle(pool.filter((o) => o.ok)).slice(0, 2), ...shuffle(pool.filter((o) => !o.ok)).slice(0, 2)]);
 }
 
 /* ---------- avatars (flat SVG portraits with moods) ---------- */
@@ -283,7 +367,7 @@ const Rich = {
       const [shown, key0] = inner.includes('|') ? inner.split('|') : [inner, inner];
       const key = key0.trim().toLowerCase();
       const seen = Save.data.words[key] ? ' seen' : '';
-      return `<span class="vw${seen}" data-vw="${esc(key)}">${shown}</span>`;
+      return `<span class="vw${seen}" data-vw="${esc(key)}" tabindex="0" role="button">${shown}</span>`;
     }).replace(/\n/g, '<br>');
   },
   plain(text) { return String(text).replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, '$1'); },

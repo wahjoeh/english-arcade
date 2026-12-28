@@ -9,6 +9,18 @@ Debate Arena, Recipe Rush, Throwback, Squad Chat, If Deck, Pigeon Post). Siswa *
 
 HTML, CSS, dan JavaScript murni. Tidak perlu build.
 
+## Yang dilihat siswa di Home
+
+- **Kartu besar "Lanjutkan / Mulai dari sini"**: satu game yang paling masuk akal dimainkan sekarang, dengan satu tombol.
+- **Misi hari ini** (raih 3 bintang baru) dan **hari beruntun** (titik 7 hari terakhir).
+- **Target Shop**: item yang sedang diincar (bisa dipasang dari Shop dengan "Jadikan target") dan sisa bintangnya.
+- **Kartu game** bergambar, satu kotak per level (kotak emas = 3 bintang), dikelompokkan SMP / SMA.
+- **Panduan singkat** untuk akun baru (pilih jenjang → cara dapat bintang → game pertama). Bisa dibuka lagi dari Profile.
+- Saat kembali dari game dengan bintang baru, muncul perayaan "+N bintang!".
+
+Misi, hari beruntun, jenjang, dan target disimpan **di perangkat itu saja** (kunci `arcade-hub-user:<id>`);
+tidak dikirim ke server, jadi tidak perlu mengubah database.
+
 ## Menjalankan di komputer
 
 Klik dua kali **`Mainkan.bat`** → browser terbuka di **http://localhost:8700**.
@@ -19,6 +31,9 @@ Klik dua kali **`Mainkan.bat`** → browser terbuka di **http://localhost:8700**
 |---|---|
 | `index.html`, `style.css`, `js/hub.js` | Website Home (login, beranda, wardrobe, shop, profil) |
 | `js/avatar.js` | Katalog item karakter + gambar avatar (SVG) |
+| `js/art.js` | Gambar asli untuk Home: ilustrasi 10 game, lambang game, dan ikon menu (SVG) |
+| `js/progress.js` | Logika misi harian, hari beruntun, rekomendasi game, dan target Shop |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Bisa dipasang di HP dan tetap terbuka saat internet putus |
 | `shared/config.js` | Alamat Supabase + publishable key |
 | `shared/games.js` | Daftar 10 game (judul, kunci save, jumlah level) |
 | `shared/cloud.js` | Login, dompet stars, shop, dan **sinkronisasi save** — dipakai Home dan semua game |
@@ -26,6 +41,7 @@ Klik dua kali **`Mainkan.bat`** → browser terbuka di **http://localhost:8700**
 | `supabase/schema.sql` | Tabel, keamanan (RLS), penghitung bintang, fungsi beli item |
 | `supabase/shop_items.sql` | Daftar item shop (dibuat dari `js/avatar.js`) |
 | `tools/sync-games.js` | Menyalin game dari folder aslinya ke `games/` dan memasang cloud save |
+| `tools/check-hub.js` | Pemeriksaan otomatis (katalog avatar, gambar, misi/beruntun, file offline) |
 
 ## Setelah mengubah sebuah game
 
@@ -44,8 +60,19 @@ Kode game aslinya tidak diubah, dan game tetap bisa dimainkan sendiri tanpa logi
   dan mengirim perubahannya ke Supabase (sekitar 1,5 detik setelah game menyimpan, saat tab ditutup, dan setiap 30 detik bila tertunda).
 - Saat game dibuka, save di cloud yang lebih baru diambil dan halaman dimuat ulang sekali.
 - Bila siswa bermain **offline** di dua tempat, save dengan bintang lebih banyak yang dipakai.
-- Di dalam game ada tombol kecil **🏠 / ☁️** di pojok kiri bawah: kembali ke Home dan status penyimpanan.
+- Di dalam game ada tombol kecil di pojok kiri bawah: kembali ke Home (ikon rumah) dan status penyimpanan (ikon awan).
 - **Logout** menghapus semua save game dari browser itu (penting di komputer lab), setelah mencoba mengirim yang belum tersimpan.
+  Logout saat offline juga benar-benar mengeluarkan akun dari komputer itu.
+- Kalau game menyimpan lagi saat unggahan sebelumnya masih berjalan, data terbaru dikirim lagi (tidak dianggap sudah tersimpan).
+
+## Pasang di HP dan mode offline
+
+- Di Chrome Android: buka Home → **Profile → Pasang di HP** (atau menu ⋮ → *Tambahkan ke layar utama*).
+- `sw.js` selalu mengambil file **terbaru dari internet lebih dulu**; simpanan di perangkat hanya dipakai saat internet putus.
+  Jadi setelah deploy, siswa yang online langsung mendapat versi baru.
+- Tanpa internet: Home terbuka (bila masih login), dan game yang **pernah dibuka** di perangkat itu bisa dimainkan.
+  Progres dikirim saat online lagi. Suara rekaman (mp3) tidak disimpan; game memakai suara bawaan browser.
+- Service worker hanya aktif di `https://` atau `localhost`.
 
 ## Stars ⭐
 
@@ -70,12 +97,13 @@ lalu jalankan `supabase/shop_items.sql` lagi di SQL Editor.
 
 ## Admin (guru)
 
-Login dengan akun **admin** → muncul tab **🛡️ Admin** (siswa tidak melihatnya dan server menolak mereka). Isinya:
+Login dengan akun **admin** → muncul tab **Admin** (Panel Guru; siswa tidak melihatnya dan server menolak mereka). Isinya:
 
-- ringkasan: jumlah siswa, yang main 7 hari terakhir, rata-rata bintang, item yang dibeli;
-- tabel semua siswa: bintang total, saldo, item, terakhir main, dan bintang terbaik di tiap game (cari & urutkan);
-- klik siswa → bintang per level tiap game, item yang dibeli, **Reset password**, **Hapus akun**;
-- **⬇️ Unduh CSV** (pemisah `;`, langsung bisa dibuka di Excel) untuk rekap nilai.
+- ringkasan: jumlah siswa, yang main 7 hari terakhir, **yang belum pernah main**, rata-rata bintang, item yang dibeli;
+- daftar semua siswa (tabel di laptop, kartu di HP): bintang total, saldo, terakhir main, dan bintang terbaik di tiap game;
+  cari, urutkan, dan saring **Aktif 7 hari / Tidak aktif > 7 hari / Belum pernah main**;
+- klik siswa → bintang per level tiap game (yang dimainkan di atas), item yang dibeli, **Reset password**, **Hapus akun**;
+- **Unduh CSV** (pemisah `;`, langsung bisa dibuka di Excel) untuk rekap nilai.
 
 Siapa yang admin diatur di tabel `public.admins` (tidak bisa diisi dari website). Menambah admin lain:
 daftarkan akunnya di website, lalu jalankan di SQL Editor (ganti `guru2`):

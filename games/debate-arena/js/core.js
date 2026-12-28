@@ -18,19 +18,26 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function longDate(d = new Date()) { return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /* ---------- save ---------- */
 const SAVE_KEY = 'debate-arena-v1';
 const DEFAULT_SETTINGS = { sound: true, music: true, voice: true, tr: false, relaxed: false };
 function freshData(settings) {
-  return { name: '', look: 0, xp: 0, stars: {}, best: {}, won: {}, words: {}, badges: {}, rushBest: 0, matches: 0, settings: Object.assign({}, DEFAULT_SETTINGS, settings || {}), unlockAll: false };
+  return { name: '', look: 0, xp: 0, stars: {}, best: {}, won: {}, words: {}, badges: {}, rushBest: 0, matches: 0, settings: Object.assign({}, DEFAULT_SETTINGS, settings || {}), unlockAll: false,
+    resume: null, mistakes: [], mastered: 0, guide: 0 };
 }
 const Save = {
   data: freshData(),
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-      if (d) { Object.assign(this.data, d); this.data.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {}); }
+      if (d && typeof d === 'object') {
+        Object.assign(this.data, d);
+        this.data.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
+        ['stars', 'best', 'won', 'words', 'badges'].forEach((k) => { if (!this.data[k] || typeof this.data[k] !== 'object') this.data[k] = {}; });
+        if (!Array.isArray(this.data.mistakes)) this.data.mistakes = [];
+      }
     } catch (e) { /* ignore */ }
   },
   save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) { /* ignore */ } },
@@ -119,6 +126,8 @@ const Music = {
   tick() {
     const ctx = Sound.ctx; if (!ctx) return;
     const spb = 60 / (this.mood === 'tense' ? 108 : 92) / 2;
+    // after a throttled or suspended tab, skip the missed notes instead of playing them all at once
+    if (this.next < ctx.currentTime) this.next = ctx.currentTime + 0.05;
     while (this.next < ctx.currentTime + 0.2) { this.note(this.step, this.next - ctx.currentTime); this.step++; this.next += spb; }
   },
   note(s, when) {
@@ -168,6 +177,11 @@ const Voice = {
   get ok() { return ('speechSynthesis' in window || !!(window.KVoice && Object.keys(KVoice.index()).length)) && Save.data.settings.voice; },
 };
 if ('speechSynthesis' in window) { Voice.load(); speechSynthesis.onvoiceschanged = () => Voice.load(); }
+
+document.addEventListener('visibilitychange', () => {
+  if (!Sound.ctx) return;
+  if (document.hidden) { Voice.stop(); Sound.ctx.suspend(); } else Sound.ctx.resume();
+});
 
 /* ---------- avatars (flat SVG portraits with moods) ---------- */
 const SKIN = ['#f6d7b8', '#e8b98f', '#c98f62', '#a86f45', '#7a4d2c'];
@@ -265,7 +279,7 @@ const Rich = {
       const [shown, key0] = inner.includes('|') ? inner.split('|') : [inner, inner];
       const key = key0.trim().toLowerCase();
       const seen = Save.data.words[key] ? ' seen' : '';
-      return `<span class="vw${seen}" data-vw="${esc(key)}">${shown}</span>`;
+      return `<span class="vw${seen}" data-vw="${esc(key)}" tabindex="0" role="button">${shown}</span>`;
     }).replace(/\n/g, '<br>');
   },
   plain(text) { return String(text).replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, '$1'); },

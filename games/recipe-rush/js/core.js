@@ -23,14 +23,20 @@ const fmtNum = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M'
 const SAVE_KEY = 'recipe-rush-v1';
 const DEFAULT_SETTINGS = { sound: true, music: true, voice: true, tr: false, relaxed: false };
 function freshData(settings) {
-  return { name: '', look: 0, xp: 0, stars: {}, best: {}, done: {}, words: {}, badges: {}, endlessBest: 0, posts: 0, likes: 0, views: 0, settings: Object.assign({}, DEFAULT_SETTINGS, settings || {}), unlockAll: false };
+  return { name: '', look: 0, xp: 0, stars: {}, best: {}, done: {}, words: {}, badges: {}, endlessBest: 0, posts: 0, likes: 0, views: 0, misses: [], mastered: 0, guided: false, settings: Object.assign({}, DEFAULT_SETTINGS, settings || {}), unlockAll: false };
 }
 const Save = {
   data: freshData(),
   load() {
     try {
       const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-      if (d) { Object.assign(this.data, d); this.data.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {}); }
+      if (d && typeof d === 'object') {
+        Object.assign(this.data, d);
+        this.data.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
+        ['stars', 'best', 'done', 'words', 'badges'].forEach((k) => { if (!this.data[k] || typeof this.data[k] !== 'object') this.data[k] = {}; });
+        if (!Array.isArray(this.data.misses)) this.data.misses = [];
+        this.data.name = String(this.data.name || '');
+      }
     } catch (e) { /* ignore */ }
   },
   save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) { /* ignore */ } },
@@ -277,7 +283,7 @@ const Rich = {
   },
   span(shown, key) {
     const seen = Save.data.words[key] ? ' seen' : '';
-    return `<span class="vw${seen}" data-vw="${esc(key)}">${shown}</span>`;
+    return `<span class="vw${seen}" data-vw="${esc(key)}" role="button" tabindex="0">${shown}</span>`;
   },
   html(text) {
     return esc(text).replace(/\[\[([^\]]+)\]\]/g, (m, inner) => {

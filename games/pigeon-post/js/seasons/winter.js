@@ -4,8 +4,8 @@
 DAYS.push({
   id: 'wi1', season: 'winter', n: 10, icon: '🌙', title: 'Holiday Cards',
   stamp: { e: '🌙', name: 'Crescent Moon' },
-  intro: "Snow on Lumi Island — that hasn't happened in ten years! It's holiday-card season: Lebaran, Christmas, Chinese New Year and New Year cards all at once. The desk is going to be busy!",
-  introId: 'Musim kartu ucapan hari raya: Lebaran, Natal, Imlek, dan Tahun Baru sekaligus. Meja pemeriksaan akan sibuk!',
+  intro: "Snow on Lumi Island — that hasn't happened in ten years! On our island, people post ALL their holiday cards early, so Lebaran, Christmas, Chinese New Year and New Year cards arrive together. The desk is going to be busy!",
+  introId: 'Di pulau ini orang mengirim semua kartu hari rayanya lebih awal, jadi kartu Lebaran, Natal, Imlek, dan Tahun Baru datang bersamaan. Meja pemeriksaan akan sibuk!',
   vocab: {
     ketupat: { d: 'Rice cooked in a woven palm-leaf case, eaten at Lebaran.', id: 'ketupat', ex: 'Please save me some ketupat!' },
     'mohon maaf lahir dan batin': { d: 'An Indonesian Lebaran greeting asking forgiveness for all mistakes.', id: 'mohon maaf lahir dan batin', ex: 'Eid Mubarak! Mohon maaf lahir dan batin.' },
@@ -80,7 +80,7 @@ DAYS.push({
       qs: [
         { q: 'Why is Bo so busy?', qId: 'Mengapa Bo sangat sibuk?', opts: [
           { t: "He's baking lots of holiday orders.", ok: true, why: '"The bakery is so busy with holiday orders."' },
-          { t: "He's moving to a new bakery.", why: 'Tidak disebut.' },
+          { t: "He's moving everything to a new bakery.", why: 'Tidak disebut.' },
           { t: "He's writing letters for the post office.", why: 'Ia hanya ingin mengirim kartu untuk pelanggan.' }] },
         { q: 'How many nastar has Bo made this week?', qId: 'Berapa nastar yang dibuat Bo minggu ini?', opts: [
           { t: '800', ok: true, why: '"I\'ve made eight hundred nastar this week!"' },
@@ -89,7 +89,7 @@ DAYS.push({
         { q: "Bo's customers celebrate different holidays. Which card is best?", qId: 'Pelanggan Bo merayakan hari raya yang berbeda-beda. Kartu mana yang terbaik?', skill: 'language', notes: true, opts: [
           { t: 'Dear friends,\nWishing you a happy holiday season and a wonderful New Year! Thank you for buying bread at Honey Bun Bakery this year.\nWarm wishes,\nBo', ok: true, why: 'Ucapan umum (happy holiday season) cocok untuk semua pelanggan, hangat dan berterima kasih.' },
           { t: 'Dear friends,\nMerry Christmas to you all!\nWarm wishes,\nBo', why: 'Tidak semua pelanggan merayakan Natal. Untuk banyak orang dengan perayaan berbeda, pakai ucapan umum: Happy holidays / Season\'s greetings.' },
-          { t: 'Dear Valued Customers,\nPlease be informed that the bakery wishes you a happy holiday.\nYours faithfully,\nHoney Bun Bakery Management', why: 'Terlalu formal dan kaku (please be informed, Yours faithfully) — Bo ingin kartu yang akrab.' }] },
+          { t: 'Dear Valued Customers,\nPlease be informed that the bakery wishes you a happy holiday season and thanks you for your continued support.\nYours faithfully,\nHoney Bun Bakery Management', why: 'Terlalu formal dan kaku (please be informed, Yours faithfully) — Bo ingin kartu yang akrab.' }] },
       ],
     },
     {
@@ -140,9 +140,9 @@ DAYS.push({
           { t: 'She won a music scholarship in Japan.', why: 'Tidak ada beasiswa yang disebut.' },
           { t: 'Her family wants to open a shop.', why: 'Tidak disebut.' }] },
         { q: 'How does Mimi feel about moving?', qId: 'Bagaimana perasaan Mimi tentang pindah?', opts: [
-          { t: 'Excited and sad at the same time', ok: true, why: '"I\'m excited about learning Japanese, but I\'m so sad to leave…" — perasaan campur aduk.' },
+          { t: 'Excited, but also sad', ok: true, why: '"I\'m excited about learning Japanese, but I\'m so sad to leave…" — perasaan campur aduk.' },
           { t: 'Only excited', why: 'Ia juga sedih meninggalkan pulau dan sahabatnya.' },
-          { t: 'Angry with her mum', why: 'Tidak ada ungkapan marah.' }] },
+          { t: 'Angry with her mum for moving', why: 'Tidak ada ungkapan marah.' }] },
         { q: 'What does Mimi suggest at the end?', qId: 'Apa usul Mimi di akhir surat?', opts: [
           { t: 'Video-calling every Sunday', ok: true, why: '"Let\'s video-call every Sunday."' },
           { t: 'Writing letters every day', why: 'Tidak disebut.' },
@@ -166,12 +166,12 @@ DAYS.push({
             { t: 'will walk', why: 'Will untuk masa depan, padahal ini kenangan.' }] } },
           { p: 'body', t: "I {have drew} a picture of you playing the violin on the pier. It's in the envelope.", fix: { why: 'Present perfect = have + V3 (past participle).', opts: [
             { t: 'have drawn', ok: true, why: 'draw – drew – drawn → I have drawn.' },
-            { t: 'have draw', why: 'Setelah have pakai V3: drawn.' },
+            { t: 'have drawing', why: 'Setelah have pakai V3 (drawn), bukan bentuk -ing.' },
             { t: 'has drawn', why: 'Subjek I memakai have, bukan has.' }] } },
           { p: 'closing', t: '{I look forward to receiving your prompt reply.}', fix: { why: 'Kalimat ini sangat formal, seperti surat bisnis.', opts: [
             { t: 'Please write to me from Japan!', ok: true, why: 'Penutup akrab yang mengajak tetap berkabar.' },
-            { t: 'Please reply within 14 days.', why: 'Kaku dan seperti tenggat resmi.' },
-            { t: "Don't write back.", why: 'Bertentangan dengan tujuan surat perpisahan (tetap berkabar).' }] } },
+            { t: 'Please send your reply within 14 days.', why: 'Kaku dan seperti tenggat resmi.' },
+            { t: "There is no need to write back to me.", why: 'Bertentangan dengan tujuan surat perpisahan (tetap berkabar).' }] } },
           { p: 'close', t: 'Take care,' },
           { p: 'sign', t: 'Pip' },
         ],
@@ -188,7 +188,7 @@ DAYS.push({
         { q: 'Which message is best for Mimi\'s memory book?', qId: 'Pesan mana yang terbaik untuk buku kenangan Mimi?', skill: 'language', notes: true, opts: [
           { t: "Dear Mimi,\nI'll really miss your beautiful music. Good luck in Osaka and keep in touch!\nLove,\n{me}", ok: true, why: 'Ungkapan perpisahan lengkap: rindu + semoga sukses + tetap berkabar.' },
           { t: 'Dear Mimi,\nWelcome to Lumi Island! I hope you like your new home.\nLove,\n{me}', why: 'Ini ucapan selamat datang — kebalikan dari perpisahan.' },
-          { t: 'Dear Ms. Mimi,\nWe regret to inform you that you will be missed.\nYours sincerely,\n{me}', why: 'Terlalu formal (We regret to inform you, Yours sincerely).' }] },
+          { t: 'Dear Ms. Mimi,\nWe regret to inform you that you will be missed by all members of the community.\nYours sincerely,\n{me}', why: 'Terlalu formal (We regret to inform you, Yours sincerely).' }] },
       ],
     },
     {
@@ -292,7 +292,7 @@ DAYS.push({
           { p: 'opening', t: "How are you, my little flower? I hope you've [[fully recovered]] from your dengue fever." },
           { p: 'body', t: "What a year it's been! Your postcard about the sunflower prize is still on my fridge. I've shown it to all my neighbours at least ten times." },
           { p: 'body', t: "My news: I've started a small [[vegetable garden]] behind the house, and yesterday I picked my first chillies! Your grandpa says they're too spicy, but he eats them anyway." },
-          { p: 'closing', t: "Come and visit us in Malang during the school holidays. I'll cook your favourite rawon." },
+          { p: 'closing', t: "Come and visit us in Malang in the new year. I'll cook your favourite rawon." },
           { p: 'close', t: 'Lots of love,' },
           { p: 'sign', t: 'Grandma' },
         ],
@@ -300,16 +300,16 @@ DAYS.push({
       qs: [
         { q: 'Who wrote this letter?', qId: 'Siapa penulis surat ini?', opts: [
           { t: "The receiver's grandmother", ok: true, why: 'Ditandatangani "Grandma" dan menyebut "your grandpa".' },
-          { t: "The receiver's teacher", why: 'Tanda tangannya Grandma.' },
+          { t: "The receiver's old English teacher", why: 'Tanda tangannya Grandma.' },
           { t: 'A customer at the flower shop', why: 'Ia keluarga — memanggil "my little flower".' }] },
         { q: "What is the WRITER's own news?", qId: 'Apa kabar si PENULIS sendiri?', opts: [
           { t: 'She has started a vegetable garden.', ok: true, why: '"My news: I\'ve started a small vegetable garden."' },
-          { t: 'She has won a sunflower prize.', why: 'Itu kabar si penerima (cucunya), bukan penulis.' },
+          { t: 'She has won a prize for her sunflowers.', why: 'Itu kabar si penerima (cucunya), bukan penulis.' },
           { t: 'She has recovered from dengue fever.', why: 'Yang sakit adalah si penerima.' }] },
         { q: '"What a year it\'s been!" expresses…', qId: '"What a year it\'s been!" mengungkapkan…', skill: 'language', opts: [
-          { t: 'a strong feeling about a busy, eventful year', ok: true, why: 'Kalimat seru (exclamation) "What a…!" mengungkapkan perasaan kuat.' },
-          { t: 'a question about the date', why: 'Tanda seru (!), bukan tanda tanya — ini ungkapan perasaan.' },
-          { t: 'anger about a bad year', why: 'Isi suratnya gembira, bukan marah.' }] },
+          { t: 'a strong feeling about the year', ok: true, why: 'Kalimat seru (exclamation) "What a…!" mengungkapkan perasaan kuat.' },
+          { t: 'a question about the date of the letter', why: 'Tanda seru (!), bukan tanda tanya — ini ungkapan perasaan.' },
+          { t: 'anger about a very bad year for her', why: 'Isi suratnya gembira, bukan marah.' }] },
       ],
     },
     {

@@ -10,84 +10,84 @@ const CAST = {
     name: 'Dinda Maharani', short: 'Dinda', g: 'f', pitch: 1.1, color: '#3ee6b0', friend: true, formal: 0, emoji: '📋',
     role: 'Class leader · OSIS', roleId: 'Ketua kelas · OSIS',
     bio: 'Organised, a little bossy, secretly soft. Has a colour-coded planner for everything.', bioId: 'Rapi, agak suka mengatur, tapi sebenarnya lembut. Punya agenda berwarna untuk segala hal.',
-    look: { skin: 1, hair: 'hijab', hairC: '#2a7f78', top: '#f4f4f4', outfit: 'uniform', tie: '#3a4a63' },
+    look: { skin: 1, hair: 'hijab', hairC: '#2fb39a', top: '#f4f4f4', outfit: 'uniform', tie: '#6b7a90', lash: true, eye: '#5a3418', browC: '#3a241a', pin: true },
     reacts: { good: ['Perfect, noted ✅', 'Love that. Very efficient 📋', 'Okay you’re officially my favourite 😌', 'Yes!! That’s the plan ✅'], ok: ['Hmm, okay… almost 😅', 'I mean… I get it, but the grammar 🤏', 'Close enough, I guess?'], bad: ['Excuse me?? 😐', 'That’s… not helpful 🙃', 'I’m writing that in my “nope” list 📋❌', 'Wow. Okay. 🫠'] },
   },
   bima: {
     name: 'Bima Prasetyo', short: 'Bima', g: 'm', pitch: 0.85, color: '#ffb347', friend: true, formal: 0, emoji: '🏀',
     role: 'Basketball · always hungry', roleId: 'Basket · selalu lapar',
     bio: 'From Surabaya. Plays basketball and online games, eats like a black hole, always late with homework.', bioId: 'Dari Surabaya. Main basket dan game online, makannya banyak, selalu telat mengerjakan PR.',
-    look: { skin: 3, hair: 'spiky', hairC: '#151515', top: '#ff8c42', outfit: 'tshirt', hat: 'cap', capC: '#2b2d42' },
+    look: { skin: 4, hair: 'spiky', hairC: '#17120f', top: '#f4793b', outfit: 'jersey', thick: true, browC: '#17120f', band: '#ff4f5e', plaster: true },
     reacts: { good: ['YOOO good idea 🔥', 'Bro you’re a genius 🧠🏀', 'Okay okay I like that 😎', 'Big brain moment 🔥🔥'], ok: ['Huh? I kinda get it 😂', 'Uhh okay sure… I think? 🤔', 'Bro your English glitched a bit 😂'], bad: ['Bro what 💀', 'That’s cold, man 🥶', 'I’m telling my mom 😭', '…I’m just gonna pretend I didn’t read that 💀'] },
   },
   kezia: {
     name: 'Kezia Manurung', short: 'Kezia', g: 'f', pitch: 1.2, color: '#ff5d8f', friend: true, formal: 0, emoji: '🎤',
     role: 'Band vocalist · drama queen', roleId: 'Vokalis band · ratu drama',
     bio: 'From Medan. Sings loudly, dreams of a stage, reacts to everything like it’s a movie scene.', bioId: 'Dari Medan. Suaranya lantang, bermimpi tampil di panggung, bereaksi seperti adegan film.',
-    look: { skin: 2, hair: 'braids', hairC: '#1b120d', top: '#ff5d8f', outfit: 'tshirt', hat: 'band', capC: '#ffd166' },
+    look: { skin: 2, hair: 'buns', hairC: '#2a1611', top: '#ff5d8f', outfit: 'jacket', streak: '#ff5d8f', lash: true, eye: '#4a2416', browC: '#2a1611', clip: true, earring: '#ffd166' },
     reacts: { good: ['AAAA you’re so sweet 😭💖', 'Iconic. Legendary. Thank you 🎤✨', 'This is why we’re friends 💅', 'Crying. Happy tears 😭'], ok: ['Okay but say it prettier 😤', 'Hmm, the vibe is there… the grammar isn’t 😅'], bad: ['THE BETRAYAL 😱', 'I’m literally gasping right now 😤', 'Blocked. Unblocked. But still hurt 💔', 'How DARE you 😭'] },
   },
   raka: {
     name: 'Raka Aditya', short: 'Raka', g: 'm', pitch: 1.0, color: '#7aa7ff', friend: true, formal: 0, emoji: '🎨',
     role: 'Artist · quiet coder', roleId: 'Seniman · pendiam, suka coding',
     bio: 'Draws stickers and codes small apps. Quiet, overthinks a lot, types in lowercase.', bioId: 'Menggambar stiker dan membuat aplikasi kecil. Pendiam, sering overthinking, mengetik huruf kecil semua.',
-    look: { skin: 1, hair: 'side', hairC: '#2a1f18', top: '#5c6bc0', outfit: 'hoodie', glasses: true },
+    look: { skin: 1, hair: 'fringe', hairC: '#33406e', top: '#5c6bc0', outfit: 'hoodie', glasses: 'round', sleepy: true, eye: '#34406b', browC: '#28305a', phones: '#5fd3ff' },
     reacts: { good: ['oh. that’s actually really helpful. thanks', 'ok yeah. that makes sense 🙂', 'noted. you’re good at this', 'thanks… i needed that'], ok: ['hm. i think i get what you mean', 'ok… the idea is good at least'], bad: ['…ok', 'wow. ok. 🙃', 'i’m going offline now', 'that made it worse tbh'] },
   },
   ayu: {
     name: 'Ni Nyoman Ayu', short: 'Ayu', g: 'f', pitch: 1.05, color: '#c58bff', friend: true, formal: 0, emoji: '💃',
     role: 'Dancer · sporty', roleId: 'Penari · suka olahraga',
     bio: 'From Bali. Traditional dance and futsal, wakes up at 5 a.m., the calm one in every chaos.', bioId: 'Dari Bali. Penari tradisional dan pemain futsal, bangun jam 5 pagi, paling tenang saat kacau.',
-    look: { skin: 2, hair: 'ponytail', hairC: '#20140c', top: '#9b5de5', outfit: 'tshirt', flower: '#ff8fab' },
+    look: { skin: 3, hair: 'ponytail', hairC: '#1d120d', top: '#8e55dd', outfit: 'jacket', lash: true, eye: '#3b2013', browC: '#1d120d', flower: true, mole: true },
     reacts: { good: ['That’s lovely, thank you 🌺', 'Nice, I like that idea 😊', 'You always know what to say 🌸', 'Suksma! Thank you 🙏'], ok: ['Hehe, I understand you, don’t worry 😊', 'Almost! Close 🌼'], bad: ['Oh… okay 😶', 'That’s a bit rude, no? 😕', 'Hmm. Not nice 🥀'] },
   },
   fajar: {
     name: 'Fajar Hidayat', short: 'Fajar', g: 'm', pitch: 0.95, color: '#5fd3ff', friend: true, formal: 0, emoji: '🤡',
     role: 'Class clown · risoles seller', roleId: 'Pelawak kelas · jualan risoles',
     bio: 'From Makassar. Sells his mom’s risoles at break time, makes everyone laugh, terrible at sitting still.', bioId: 'Dari Makassar. Menjual risoles buatan ibunya saat istirahat, selalu bikin tertawa, tidak bisa diam.',
-    look: { skin: 3, hair: 'curly', hairC: '#120c08', top: '#2ec4b6', outfit: 'tshirt' },
+    look: { skin: 3, hair: 'curly', hairC: '#3d2314', top: '#1fb5aa', outfit: 'tshirt', thick: true, freckles: true, gap: true, eye: '#5a3418', browC: '#3d2314' },
     reacts: { good: ['MANTAP 👍 you’re hired', 'Ayyy that’s smart 😆', 'Okay that deserves a free risoles 🥟', 'W friend 🏆'], ok: ['Haha almost, my friend 😂', 'Your English is buffering 📶😂'], bad: ['Ouch. Critical damage 💥', 'I’m calling my lawyer 😤😂', 'You’re lucky I’m funny 🙃'] },
   },
   ratna: {
     name: 'Mrs. Ratna Kusuma', short: 'Mrs. Ratna', g: 'f', pitch: 0.95, color: '#ffd166', friend: false, formal: 2, emoji: '👩‍🏫',
     role: 'Homeroom teacher (X-3) · English', roleId: 'Wali kelas X-3 · guru Bahasa Inggris',
     bio: 'Kind but strict about manners. Replies to messages with full sentences and correct punctuation.', bioId: 'Baik tetapi tegas soal sopan santun. Membalas pesan dengan kalimat lengkap dan tanda baca yang benar.',
-    look: { skin: 2, hair: 'hijab', hairC: '#6b3d7a', top: '#4b3f72', outfit: 'blazer', glasses: true },
+    look: { skin: 2, hair: 'hijab', hairC: '#8a4f9e', top: '#4b3f72', outfit: 'blazer', glasses: 'square', glassC: '#3a2350', lash: true, lines: true, browC: '#33201a', brooch: true },
     reacts: { good: ['Thank you. That is very thoughtful of you.', 'That is a good idea. Well done.', 'Very polite. I appreciate it.'], ok: ['Thank you, although your message could be a little more polite.', 'I understand. Please check your grammar next time.'], bad: ['Please mind your language when you write to a teacher.', 'Hmm. That is not an appropriate way to write to me.'] },
   },
   sekar: {
     name: 'Kak Sekar', short: 'Kak Sekar', g: 'f', pitch: 1.05, color: '#ff9f1c', friend: false, formal: 1, emoji: '🎀',
     role: 'OSIS senior · MPLS guide', roleId: 'Kakak kelas OSIS · pendamping MPLS',
     bio: 'Kelas XII, head of the MPLS committee. Friendly but very busy.', bioId: 'Kelas XII, ketua panitia MPLS. Ramah tapi sangat sibuk.',
-    look: { skin: 0, hair: 'bob', hairC: '#3b2316', top: '#f4f4f4', outfit: 'uniform', tie: '#c0392b', badge: true },
+    look: { skin: 0, hair: 'bob', hairC: '#6b3a22', top: '#f4f4f4', outfit: 'uniform', tie: '#c0392b', lash: true, eye: '#6b3a22', browC: '#5a3020', ribbon: '#ff9f1c', lanyard: '#ff9f1c' },
     reacts: { good: ['Thank you, that’s sweet! 😊', 'Good job, dek!'], ok: ['Okay, thanks dek 🙂'], bad: ['Hmm, careful with your words, dek 😬'] },
   },
   mama: {
     name: 'Mama', short: 'Mama', g: 'f', pitch: 1.0, color: '#ffadad', friend: false, formal: 1, emoji: '👩',
     role: 'Your mom', roleId: 'Ibumu',
     bio: 'Runs the family group like a project manager. Sends voice notes instead of typing.', bioId: 'Mengatur grup keluarga seperti manajer proyek. Lebih suka kirim pesan suara daripada mengetik.',
-    look: { skin: 1, hair: 'hijab', hairC: '#c45b72', top: '#c45b72', outfit: 'batik' },
+    look: { skin: 1, hair: 'hijab', hairC: '#e0657e', top: '#b8405c', outfit: 'batik', lash: true, lines: true, browC: '#3a241a' },
     reacts: { good: ['Thank you, sayang ❤️', 'That’s my child 🥰', 'Good idea, Nak 👍'], ok: ['Okay, Nak. Thank you 🙂'], bad: ['Is that how you talk to your mother? 😠', 'Hmm. Mama is not happy 😑'] },
   },
   papa: {
     name: 'Papa', short: 'Papa', g: 'm', pitch: 0.8, color: '#9bf6ff', friend: false, formal: 1, emoji: '👨',
     role: 'Your dad', roleId: 'Ayahmu',
     bio: 'Sends good-morning images with flowers. Types with one finger.', bioId: 'Suka kirim gambar ucapan selamat pagi bergambar bunga. Mengetik dengan satu jari.',
-    look: { skin: 2, hair: 'short', hairC: '#1a1a1a', top: '#3a6ea5', outfit: 'batik', mustache: true },
+    look: { skin: 3, hair: 'short', hairC: '#26201e', top: '#2f6ea8', outfit: 'batik', mustache: true, thick: true, lines: true, browC: '#26201e' },
     reacts: { good: ['Good. Thank you 👍👍', 'Mantap 👍'], ok: ['Ok 👍'], bad: ['Hmm 😐', 'Be polite.'] },
   },
   tante: {
     name: 'Tante Wulan', short: 'Tante Wulan', g: 'f', pitch: 1.05, color: '#fdffb6', friend: false, formal: 1, emoji: '💐',
     role: 'Your aunt', roleId: 'Tantemu',
     bio: 'Mama’s younger sister. Loves cake, gossip and asking “when is your next exam?”', bioId: 'Adik Mama. Suka kue, gosip, dan bertanya “kapan ujian berikutnya?”',
-    look: { skin: 0, hair: 'bob', hairC: '#4a2c1a', top: '#e76f51', outfit: 'blazer', glasses: true },
+    look: { skin: 0, hair: 'side', hairC: '#7a3f22', top: '#e76f51', outfit: 'blazer', glasses: 'round', glassC: '#b3352c', lash: true, lines: true, browC: '#5a3020', earring: '#ffd166' },
     reacts: { good: ['Aww, so polite! 🥰', 'Thank you, dear 💐'], ok: ['Okay dear 🙂'], bad: ['Oh my. Where are your manners? 😳'] },
   },
   dito: {
     name: 'Dito', short: 'Dito', g: 'm', pitch: 1.35, color: '#caffbf', friend: false, formal: 0, emoji: '🎮',
     role: 'Your little brother (SMP)', roleId: 'Adikmu (SMP)',
     bio: 'Kelas VII. Lives inside his game console. Says “bentar” every time he is called.', bioId: 'Kelas VII. Hidup di dalam konsol game. Selalu bilang “bentar” kalau dipanggil.',
-    look: { skin: 1, hair: 'short', hairC: '#151515', top: '#06d6a0', outfit: 'hoodie' },
+    look: { skin: 1, hair: 'bowl', hairC: '#1d1713', top: '#1fbf8f', outfit: 'hoodie', headset: '#ff5d8f', gap: true, browC: '#1d1713' },
     reacts: { good: ['ok fine 🙄 good idea', 'ya ya ok 👍'], ok: ['huh?'], bad: ['ur so mean 😤', 'telling mama 😤'] },
   },
 };
@@ -101,55 +101,56 @@ const CHAPTERS = {
 };
 
 const SKILLS = {
-  reading: { icon: '📖', name: 'Reading', id: 'Membaca situasi & memilih respons' },
-  grammar: { icon: '🧩', name: 'Grammar', id: 'Pola: V1 / V-ing / to + V1' },
-  listening: { icon: '🎧', name: 'Listening', id: 'Memahami voice note' },
-  writing: { icon: '✍️', name: 'Writing', id: 'Menulis saran & tawaran sendiri' },
-  tone: { icon: '🎩', name: 'Tone', id: 'Kesopanan: guru vs sahabat' },
+  reading: { icon: 'pick', name: 'Reading', id: 'Membaca situasi & memilih respons', hb: 'respond-off', tip: 'Baca situasinya dulu, baru pilih: menerima atau menolak dengan sopan.' },
+  grammar: { icon: 'tiles', name: 'Grammar', id: 'Pola: V1 / V-ing / to + V1', hb: 'mistakes', tip: 'Hafalkan pasangan ungkapan + bentuk kata kerjanya (How about + V-ing, You’d better + V1).' },
+  listening: { icon: 'voice', name: 'Listening', id: 'Memahami voice note', hb: null, tip: 'Dengarkan dua kali: pertama untuk intinya, kedua untuk detail (angka, waktu, siapa).' },
+  writing: { icon: 'type', name: 'Writing', id: 'Menulis saran & tawaran sendiri', hb: 'suggest', tip: 'Tekan “Cek dulu” sebelum mengirim, lalu perbaiki bagian yang ditandai merah.' },
+  tone: { icon: 'hat', name: 'Tone', id: 'Kesopanan: guru vs sahabat', hb: 'formal', tip: 'Ke guru: kalimat lengkap, sapaan Ma’am/Sir, dan tanpa bahasa gaul.' },
 };
 
-/* the six (+1) mini-mechanics */
+/* the seven mini-mechanics: icon names are in art.js, `how` is shown the first time a student meets one */
 const MECH = {
-  pick: { icon: '💬', name: 'Reply pick', skill: 'reading' },
-  tiles: { icon: '🧩', name: 'Tile builder', skill: 'grammar' },
-  swipe: { icon: '✨', name: 'Vibe check', skill: 'grammar' },
-  voice: { icon: '🎧', name: 'Voice note', skill: 'listening' },
-  respond: { icon: '↩️', name: 'Respond to it', skill: 'reading' },
-  type: { icon: '⌨️', name: 'Type it', skill: 'writing' },
-  chaos: { icon: '🌪️', name: 'Group chaos', skill: 'reading' },
+  pick: { icon: 'pick', name: 'Reply pick', id: 'Pilih balasan', skill: 'reading', how: 'Pilih balasan terbaik. Perhatikan <b>bentuk kata kerja</b> dan <b>nada bicaranya</b>.' },
+  tiles: { icon: 'tiles', name: 'Tile builder', id: 'Susun pesan', skill: 'grammar', how: 'Ketuk kepingan kata sampai menjadi kalimat. Ada <b>kata pengecoh</b> yang tidak dipakai.' },
+  swipe: { icon: 'swipe', name: 'Vibe check', id: 'Geser kartu', skill: 'grammar', how: 'Geser kartu ke kiri atau kanan, atau pakai tombol di bawahnya.' },
+  voice: { icon: 'voice', name: 'Voice note', id: 'Pesan suara', skill: 'listening', how: 'Dengarkan pesannya (boleh diulang), lalu jawab pertanyaannya.' },
+  respond: { icon: 'respond', name: 'Respond to it', id: 'Tanggapi', skill: 'reading', how: 'Baca <b>situasinya</b> dulu. Jawabanmu harus sopan <b>dan</b> sesuai situasi itu.' },
+  type: { icon: 'type', name: 'Type it', id: 'Tulis sendiri', skill: 'writing', how: 'Ketik pesanmu sendiri. Tekan <b>Cek dulu</b> kalau ragu; tidak mengurangi nilai.' },
+  chaos: { icon: 'chaos', name: 'Group chaos', id: 'Grup heboh', skill: 'reading', how: 'Semua mengirim pesan sekaligus! Ketuk satu per satu dan balas sebelum waktu habis.' },
 };
 
 const RANKS = [
-  [0, 'New Kid', '🎒'], [120, 'Familiar Face', '👋'], [320, 'Classmate', '🙂'], [600, 'Good Listener', '👂'],
-  [950, 'Helpful Friend', '🤝'], [1400, 'Squad Member', '🫶'], [1950, 'Advice Giver', '💡'], [2600, 'Class Favourite', '🌟'], [3400, 'Squad Legend', '👑'],
+  [0, 'New Kid'], [120, 'Familiar Face'], [320, 'Classmate'], [600, 'Good Listener'],
+  [950, 'Helpful Friend'], [1400, 'Squad Member'], [1950, 'Advice Giver'], [2600, 'Class Favourite'], [3400, 'Squad Legend'],
 ];
 
 const BADGES = {
-  first: { icon: '💬', name: 'First Message', d: 'Finish your first episode.' },
-  three: { icon: '⭐', name: 'Three Stars', d: 'Get 3 stars in an episode.' },
-  formal: { icon: '🎩', name: 'Teacher’s Pet', d: 'Answer every message to Mrs. Ratna perfectly in one episode.' },
-  combo: { icon: '🔥', name: 'On a Roll', d: 'Reach an 8-answer combo.' },
-  swipe: { icon: '✨', name: 'Vibe Master', d: 'Get every card right in a Vibe Check.' },
-  typist: { icon: '⌨️', name: 'Smooth Typist', d: 'Pass every check in 5 typed messages.' },
-  bff: { icon: '💖', name: 'Bestie', d: 'Raise one friend’s meter to 75.' },
-  squad: { icon: '🫶', name: 'Squad Goals', d: 'Raise all six friends’ meters to 40.' },
-  story: { icon: '📸', name: 'Storyteller', d: 'Unlock 6 friend stories.' },
-  ch3: { icon: '🎆', name: 'Big Week Survivor', d: 'Finish all episodes of Chapter 3.' },
-  hotline: { icon: '📞', name: 'Hotline Hero', d: 'Score 20+ in the Advice Hotline.' },
-  words: { icon: '📚', name: 'Word Collector', d: 'Collect 25 words in your Word Bank.' },
-  legend: { icon: '👑', name: 'Squad Legend', d: '3 stars in every episode.' },
+  first: { icon: 'chats', name: 'First Message', d: 'Finish your first episode.' },
+  three: { icon: 'star', name: 'Three Stars', d: 'Get 3 stars in an episode.' },
+  formal: { icon: 'hat', name: 'Teacher’s Pet', d: 'Answer every message to Mrs. Ratna perfectly in one episode.' },
+  combo: { icon: 'fire', name: 'On a Roll', d: 'Reach an 8-answer combo.' },
+  swipe: { icon: 'swipe', name: 'Vibe Master', d: 'Get every card right in a Vibe Check.' },
+  typist: { icon: 'type', name: 'Smooth Typist', d: 'Pass every check in 5 typed messages.' },
+  bff: { icon: 'heart', name: 'Bestie', d: 'Raise one friend’s meter to 75.' },
+  squad: { icon: 'squad', name: 'Squad Goals', d: 'Raise all six friends’ meters to 40.' },
+  story: { icon: 'camera', name: 'Storyteller', d: 'Unlock 6 friend stories.' },
+  ch3: { icon: 'party', name: 'Big Week Survivor', d: 'Finish all episodes of Chapter 3.' },
+  hotline: { icon: 'hotline', name: 'Hotline Hero', d: 'Score 20+ in the Advice Hotline.' },
+  words: { icon: 'words', name: 'Word Collector', d: 'Collect 25 words in your Word Bank.' },
+  master: { icon: 'practice', name: 'Comeback Kid', d: 'Master 10 mistakes in Practice.' },
+  legend: { icon: 'crown', name: 'Squad Legend', d: '3 stars in every episode.' },
 };
 
 /* player looks (profile picture) */
 const LOOKS = [
-  { skin: 1, hair: 'side', hairC: '#1d1a17', top: '#f4f4f4', outfit: 'uniform', tie: '#3a4a63' },
-  { skin: 2, hair: 'hijab', hairC: '#3c6e71', top: '#f4f4f4', outfit: 'uniform', tie: '#3a4a63' },
-  { skin: 3, hair: 'curly', hairC: '#20140c', top: '#1d3557', outfit: 'hoodie' },
-  { skin: 0, hair: 'ponytail', hairC: '#5a3418', top: '#e63946', outfit: 'tshirt' },
-  { skin: 2, hair: 'short', hairC: '#111', top: '#2a9d8f', outfit: 'tshirt', glasses: true },
-  { skin: 1, hair: 'long', hairC: '#2a1a12', top: '#7b3f61', outfit: 'hoodie' },
-  { skin: 4, hair: 'spiky', hairC: '#0d0b0a', top: '#ffb703', outfit: 'tshirt' },
-  { skin: 2, hair: 'hijab', hairC: '#9b2242', top: '#264653', outfit: 'hoodie', glasses: true },
+  { skin: 1, hair: 'side', hairC: '#1d1a17', top: '#f4f4f4', outfit: 'uniform', tie: '#6b7a90' },
+  { skin: 2, hair: 'hijab', hairC: '#4c8fd0', top: '#f4f4f4', outfit: 'uniform', tie: '#6b7a90', lash: true },
+  { skin: 4, hair: 'curly', hairC: '#20140c', top: '#2f5fa8', outfit: 'hoodie', thick: true },
+  { skin: 0, hair: 'ponytail', hairC: '#7a4522', top: '#e63946', outfit: 'tshirt', lash: true, eye: '#5a3418' },
+  { skin: 2, hair: 'short', hairC: '#171210', top: '#2a9d8f', outfit: 'tshirt', glasses: 'square' },
+  { skin: 1, hair: 'long', hairC: '#3a2117', top: '#a8447c', outfit: 'hoodie', lash: true, clip: true },
+  { skin: 4, hair: 'spiky', hairC: '#0d0b0a', top: '#ffb703', outfit: 'tshirt', thick: true },
+  { skin: 2, hair: 'hijab', hairC: '#c23a5a', top: '#2f5d6b', outfit: 'hoodie', glasses: 'round', lash: true },
 ];
 const myLook = () => LOOKS[(Save.data.look || 0) % LOOKS.length];
 
@@ -181,14 +182,14 @@ const STORIES = {
       { m: 'dinda', t: 'I make plans for everything because I get [[anxious]] when things are messy.', tr: 'Aku membuat rencana untuk semuanya karena aku cemas kalau semuanya berantakan.' },
       { m: 'me', t: 'That’s not embarrassing at all. Why don’t you show me your planner sometime?' },
       { m: 'dinda', t: 'Really? Okay!! It has stickers. And colour codes. And a colour code for the colour codes 🤓', tr: 'Serius? Oke!! Ada stikernya. Dan kode warna. Dan kode warna untuk kode warnanya.' },
-      { m: 'dinda', sticker: '📋💖' },
+      { m: 'dinda', sticker: 'planner' },
     ] },
     { at: 75, title: 'Not Perfect', titleId: 'Tidak Sempurna', lines: [
       { m: 'dinda', t: 'I lost the OSIS election for vice-president today. 🥲', tr: 'Aku kalah pemilihan wakil ketua OSIS hari ini.' },
       { m: 'me', t: 'Oh no, I’m sorry. Would you like me to bring you some es teh? 🧋' },
       { m: 'dinda', t: 'Yes, please. Extra sweet. 😭', tr: 'Iya, tolong. Yang manis banget.' },
       { m: 'dinda', t: 'Thanks for being here. You know, you’re the first friend who doesn’t expect me to be perfect.', tr: 'Terima kasih sudah ada. Kamu teman pertama yang tidak menuntut aku sempurna.' },
-      { m: 'dinda', sticker: '🫂' },
+      { m: 'dinda', sticker: 'hug' },
     ] },
   ],
   bima: [
@@ -209,7 +210,7 @@ const STORIES = {
       { m: 'kezia', t: 'Plot twist: the loudest girl in class has [[stage fright]] 🙃', tr: 'Kejutan: cewek paling heboh di kelas ternyata demam panggung.' },
       { m: 'me', t: 'If I were you, I would practise in front of a small audience first. Like… me?' },
       { m: 'kezia', t: 'You’d listen to me sing?? Even the high notes that sound like a kettle? 🫖', tr: 'Kamu mau dengar aku nyanyi?? Bahkan nada tinggi yang bunyinya seperti ketel?' },
-      { m: 'kezia', sticker: '🎤💖' },
+      { m: 'kezia', sticker: 'love' },
     ] },
     { at: 75, title: 'The Song', titleId: 'Lagu Itu', lines: [
       { m: 'kezia', t: 'I wrote a song. It’s about moving to a new city and finding your people.', tr: 'Aku menulis lagu. Tentang pindah ke kota baru dan menemukan orang-orangmu.' },
@@ -221,7 +222,7 @@ const STORIES = {
   raka: [
     { at: 40, title: 'Sketchbook', titleId: 'Buku Sketsa', lines: [
       { m: 'raka', t: 'i drew our class as cats. don’t tell anyone', tr: 'aku menggambar kelas kita sebagai kucing. jangan bilang siapa-siapa' },
-      { m: 'raka', sticker: '🐱🐱🐱' },
+      { m: 'raka', sticker: 'cats' },
       { m: 'me', t: 'These are amazing! Why don’t you post them? People would love them.' },
       { m: 'raka', t: 'maybe. you’re the orange cat btw. the one carrying snacks for everyone', tr: 'mungkin. kamu kucing oranye. yang membawakan camilan untuk semua orang' },
     ] },
@@ -241,7 +242,7 @@ const STORIES = {
       { m: 'ayu', t: 'My grandmother taught me to make canang, the little flower offerings. It calms me down.', tr: 'Nenekku mengajariku membuat canang, sesajen bunga kecil. Itu menenangkanku.' },
       { m: 'ayu', t: 'Would you like to learn how to fold the palm leaves? It’s like origami 🌺', tr: 'Mau belajar cara melipat janur? Mirip origami.' },
       { m: 'me', t: 'Yes, please! That would be great.' },
-      { m: 'ayu', sticker: '🌺🌼🌸' },
+      { m: 'ayu', sticker: 'flowers' },
     ] },
   ],
   fajar: [
@@ -296,7 +297,7 @@ const HOTLINE = [
 
 /* ---------- handbook (Bahasa Indonesia) ---------- */
 const HANDBOOK = [
-  { id: 'intro', icon: '💡', title: 'Apa itu Suggestion & Offering?', html: `
+  { id: 'intro', icon: 'bulb', title: 'Apa itu Suggestion & Offering?', html: `
     <p><b>Suggestion</b> (saran) = ungkapan untuk memberi ide tentang apa yang sebaiknya dilakukan orang lain.<br>
     <b>Offering</b> (tawaran) = ungkapan untuk menawarkan <i>barang</i> atau <i>bantuan</i> kepada orang lain.</p>
     <h4>Fungsi sosial</h4>
@@ -307,7 +308,7 @@ const HANDBOOK = [
     <span class="lab res">Respons</span> <b>Raka:</b> That’s a good idea. Thanks!<br>
     <span class="lab off">Tawaran</span> <b>You:</b> Would you like me to study with you?<br>
     <span class="lab res">Menerima</span> <b>Raka:</b> Yes, please. That would be great.</div>` },
-  { id: 'suggest', icon: '🧭', title: 'Ungkapan Suggestion', html: `
+  { id: 'suggest', icon: 'target', title: 'Ungkapan Suggestion', html: `
     <table class="hb-t"><tr><th>Ungkapan</th><th>Pola</th><th>Contoh</th></tr>
     <tr><td>Why don’t you…?</td><td>+ <b>V1</b> + ?</td><td>Why don’t you <u>take</u> a break?</td></tr>
     <tr><td>How about / What about…?</td><td>+ <b>V-ing</b> / kata benda + ?</td><td>How about <u>studying</u> together? · What about pizza?</td></tr>
@@ -319,11 +320,11 @@ const HANDBOOK = [
     <tr><td>Let’s…</td><td>+ <b>V1</b> (mengajak, termasuk diri sendiri)</td><td>Let’s <u>go</u> to the canteen!</td></tr>
     <tr><td>It might be a good idea to…</td><td>+ <b>V1</b> (sangat sopan)</td><td>It might be a good idea to <u>book</u> the hall early.</td></tr></table>
     <p class="hb-note">💡 <b>You’d better</b> lebih kuat daripada <b>you should</b> — seperti peringatan (“kalau tidak, ada akibatnya”). Pakai dengan teman, jangan ke guru.</p>` },
-  { id: 'respond-sug', icon: '↩️', title: 'Merespons Saran', html: `
+  { id: 'respond-sug', icon: 'respond', title: 'Merespons Saran', html: `
     <table class="hb-t"><tr><th>Menerima saran</th><th>Menolak / ragu dengan sopan</th></tr>
     <tr><td>That’s a good idea.<br>Thanks, I’ll try that.<br>Good thinking! / Sounds great!</td><td>I’m not sure about that, but thanks.<br>Thanks, but I don’t think it will work for me.<br>Maybe, but I’d rather…</td></tr></table>
     <p class="hb-note">⚠️ Hindari: “That’s a stupid idea.” / “Whatever.” — kasar dan merusak pertemanan.</p>` },
-  { id: 'offer', icon: '🎁', title: 'Ungkapan Offering', html: `
+  { id: 'offer', icon: 'gift', title: 'Ungkapan Offering', html: `
     <table class="hb-t"><tr><th>Ungkapan</th><th>Pola</th><th>Contoh</th></tr>
     <tr><td>Would you like…?</td><td>+ kata benda / to + V1 + ?</td><td>Would you like <u>some tea</u>? · Would you like <u>to join</u> us?</td></tr>
     <tr><td>Would you like me to…?</td><td>+ <b>V1</b> + ? (menawarkan bantuan)</td><td>Would you like me to <u>carry</u> your bag?</td></tr>
@@ -333,17 +334,17 @@ const HANDBOOK = [
     <tr><td>Do you want (me to)…?</td><td>santai, untuk teman</td><td>Do you want some chips? · Do you want me to <u>wait</u>?</td></tr>
     <tr><td>How about some…?</td><td>+ kata benda + ?</td><td>How about some martabak?</td></tr></table>
     <p class="hb-note">💡 <b>Let’s</b> (= let us) = mengajak/saran. <b>Let me</b> = menawarkan diri.</p>` },
-  { id: 'respond-off', icon: '🤝', title: 'Menerima & Menolak Tawaran', html: `
+  { id: 'respond-off', icon: 'check', title: 'Menerima & Menolak Tawaran', html: `
     <table class="hb-t"><tr><th>Menerima</th><th>Menolak dengan sopan</th></tr>
     <tr><td>Yes, please.<br>That would be great, thanks!<br>That’s very kind of you.<br>Thank you, Ma’am. That would be very helpful.</td><td>No, thanks.<br>Thank you, but I can manage.<br>That’s kind of you, but I’m fine.<br>No, thank you. I’ve just eaten.</td></tr></table>
     <p class="hb-note">💡 Menolak = <b>terima kasih</b> + <b>alasan singkat</b>. ✗ “No.” saja terdengar dingin. ✗ “Yes, give it.” terdengar memerintah.</p>` },
-  { id: 'formal', icon: '🎩', title: 'Formal vs Informal', html: `
+  { id: 'formal', icon: 'hat', title: 'Formal vs Informal', html: `
     <p>Pilih ungkapan sesuai <b>siapa lawan bicaramu</b>.</p>
     <table class="hb-t"><tr><th>👩‍🏫 Ke guru (formal)</th><th>👨‍👩‍👧 Ke orang tua / yang lebih tua (sopan)</th><th>🧑‍🤝‍🧑 Ke sahabat (santai)</th></tr>
     <tr><td>Would you like me to collect the forms, Ma’am?<br>Shall I turn on the projector, Sir?<br>It might be a good idea to send it by email, Ma’am.</td><td>Shall I buy the cake, Mom?<br>Would you like some tea, Tante?<br>Can I help you cook, Papa?</td><td>Wanna grab some bakso?<br>Why don’t you just text her?<br>You’d better hurry, bro!</td></tr></table>
     <ul><li>Ke guru: sapa dengan <b>Ma’am / Sir / Mrs. Ratna</b>, kalimat lengkap, tanda baca benar, tanpa bahasa gaul (bro, lol, gonna, wkwk).</li>
     <li>Hindari <b>You’d better / You should / Why don’t you</b> ke guru — terdengar menyuruh. Pakai <b>Would you like me to…? / Shall I…? / It might be a good idea to…</b>.</li></ul>` },
-  { id: 'mistakes', icon: '🚫', title: 'Kesalahan Umum', html: `
+  { id: 'mistakes', icon: 'close', title: 'Kesalahan Umum', html: `
     <table class="hb-t"><tr><th>✗ Salah</th><th>✓ Benar</th><th>Kenapa</th></tr>
     <tr><td>You’d better <s>to</s> go.</td><td>You’d better go.</td><td>had better + V1 tanpa to</td></tr>
     <tr><td>I suggest you <s>to</s> rest.</td><td>I suggest (that) you rest.</td><td>suggest + you + V1</td></tr>
@@ -354,7 +355,7 @@ const HANDBOOK = [
     <tr><td>Would you like me <s>help</s>…?</td><td>Would you like me <b>to</b> help…?</td><td>like me + to + V1</td></tr>
     <tr><td>If I <s>am</s> you…</td><td>If I were you…</td><td>pengandaian</td></tr>
     <tr><td>Would you like some tea<s>.</s></td><td>Would you like some tea?</td><td>tawaran berbentuk pertanyaan</td></tr></table>` },
-  { id: 'example', icon: '📱', title: 'Contoh Chat Berlabel', html: `
+  { id: 'example', icon: 'chats', title: 'Contoh Chat Berlabel', html: `
     <div class="hb-ex"><b>X-3 Squad 🔥</b><br>
     <b>Bima:</b> Guys I forgot my wallet 😭 I’m starving<br>
     <span class="lab off">Offering</span> <b>Kezia:</b> Do you want some of my nasi kuning?<br>

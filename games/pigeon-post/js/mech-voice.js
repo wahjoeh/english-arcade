@@ -8,6 +8,7 @@ MECH.voice = {
     const V = VILLAGERS[task.from];
     const canSpeak = Voice.ok;
     let plays = 0, usedTranscript = false;
+    const live = G, alive = () => G === live && box.isConnected; // nothing may speak after the player has left
     root.insertAdjacentHTML('beforeend', taskHead('voice', `You have a new voice message from <b>${esc(V.name)}</b>. Listen carefully — you can replay it.`, 'Dengarkan pesan suara (bisa diulang). Membuka transkrip mengurangi poin listening.'));
     const box = document.createElement('div'); box.className = 'phone card pop-in';
     box.innerHTML = `<div class="ph-screen">
@@ -15,7 +16,7 @@ MECH.voice = {
         <div class="ph-caller">${face(task.from, { size: 'xl' })}<b>${esc(V.name)}</b><small>${V.icon} ${esc(V.house)} · voice message</small></div>
         <div class="ph-wave">${'<i></i>'.repeat(18)}</div>
         <div class="row-btns center"><button class="btn primary big ph-play">▶ Play message</button></div>
-        <div class="ph-info small"></div>
+        <div class="ph-info small" aria-live="polite"></div>
       </div>
       <div class="ph-tools"><button class="btn sm ghost ph-tr">📝 Show transcript</button></div>
       <div class="ph-text hidden"><div class="vm-text">“${Rich.html(task.msg)}”</div></div>`;
@@ -39,6 +40,7 @@ MECH.voice = {
       $('.ph-play', box).textContent = '🔁 Replay';
       info.textContent = `Played ${plays}×`;
       setTimeout(() => {
+        if (!alive() || UI.modalOpen) { wave.classList.remove('on'); return; }
         const ok = Voice.say(task.msg, { gender: V.g, pitch: V.pitch, rate: 0.9, onend: () => { wave.classList.remove('on'); unlock(); } });
         if (!ok) { wave.classList.remove('on'); showText(false); }
       }, 350);
@@ -47,10 +49,11 @@ MECH.voice = {
     };
     $('.ph-tr', box) && ($('.ph-tr', box).onclick = () => { showText(canSpeak); if (canSpeak) UI.toast('📝 Transcript open: listening points are halved.'); });
     await ready;
+    if (!alive()) return;
     let allRight = true;
-    for (const q of task.qs) {
+    for (const [qi, q] of task.qs.entries()) {
       const skill = q.skill || 'listening';
-      const r = await ask(root, { kicker: skill === 'listening' ? '🎧 Listening' : '💬 Choose the reply', q: q.q, tr: q.qId, opts: q.opts, notes: !!q.notes, where: 'Voice Mail · ' + V.name });
+      const r = await ask(root, { kicker: skill === 'listening' ? '🎧 Listening' : '💬 Choose the reply', q: q.q, tr: q.qId, opts: q.opts, notes: !!q.notes, where: 'Voice Mail · ' + V.name, key: 'q:' + taskRef() + '.' + qi });
       let got = r.s;
       if (skill === 'listening' && usedTranscript) got /= 2;
       G.add(skill, got, 2);

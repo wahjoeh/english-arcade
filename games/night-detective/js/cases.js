@@ -72,7 +72,7 @@ const idc = (v) => ID_WORD[v] || v;
 function factText(attr, type, v) {
   const not = type === 'not';
   switch (attr) {
-    case 'coat': return not ? [`The thief's coat was <b>NOT ${v}</b>.`, `Mantel pencuri <b>BUKAN</b> ${idc(v)}.`] : [`The thief wore a <b>${v}</b> coat.`, `Pencuri memakai mantel <b>${idc(v)}</b>.`];
+    case 'coat': return not ? [`The thief's coat was <b>NOT ${v}</b>.`, `Mantel pencuri <b>BUKAN</b> ${idc(v)}.`] : [`The thief wore ${an(v).replace(v, `<b>${v}</b>`)} coat.`, `Pencuri memakai mantel <b>${idc(v)}</b>.`];
     case 'hair':
       if (v === 'bald') return not ? ['The thief was <b>NOT bald</b>.', 'Pencuri <b>tidak</b> botak.'] : ['The thief was <b>bald</b>.', 'Pencuri <b>botak</b>.'];
       return not ? [`The thief's hair was <b>NOT ${v}</b>.`, `Rambut pencuri <b>BUKAN</b> ${idc(v)}.`] : [`The thief had <b>${v}</b> hair.`, `Rambut pencuri <b>${idc(v)}</b>.`];
@@ -107,10 +107,11 @@ function opposite(c) {
 /** 3 interpretation options for the "decode" step. */
 function decodeOptions(c) {
   const right = factText(c.attr, c.type, c.value);
-  const wrong1 = factText(...Object.values(opposite(c)));
+  const opp = opposite(c); // picked once: it can be random, and the two wrong options must differ
+  const wrong1 = factText(opp.attr, opp.type, opp.value);
   let wrong2;
   const others = ATTR_VALUES[c.attr].filter((v) => v !== c.value && v !== 'none' && !(c.attr === 'hair' && v === 'bald'));
-  if (c.type === 'is' && others.length > 1 && c.attr !== 'height') wrong2 = factText(c.attr, 'is', pick(others.filter((v) => v !== opposite(c).value)) || others[0]);
+  if (c.type === 'is' && others.length > 1 && c.attr !== 'height') wrong2 = factText(c.attr, 'is', pick(others.filter((v) => v !== opp.value)));
   else wrong2 = UNKNOWN[c.attr];
   const opts = shuffle([{ t: right, ok: true }, { t: wrong1, ok: false }, { t: wrong2, ok: false }]);
   return opts;
@@ -121,11 +122,11 @@ function decodeOptions(c) {
 const T10 = {
   coat: {
     is: [
-      (v) => [`The thief <b>was wearing</b> a ${v} coat when I saw them.`, `Pencuri <b>sedang memakai</b> mantel ${idc(v)} saat aku melihatnya.`, 'past_cont'],
+      (v) => [`The thief <b>was wearing</b> ${an(v)} coat when I saw them.`, `Pencuri <b>sedang memakai</b> mantel ${idc(v)} saat aku melihatnya.`, 'past_cont'],
       (v) => [`I saw the thief clearly. The coat <b>was</b> bright ${v}.`, `Aku melihat pencuri dengan jelas. Mantelnya ${idc(v)} terang.`, 'simple_past'],
     ],
     not: [
-      (v) => [`The thief <b>wasn't wearing</b> a ${v} coat. I'm sure.`, `Pencuri <b>tidak sedang memakai</b> mantel ${idc(v)}. Aku yakin.`, 'past_cont'],
+      (v) => [`The thief <b>wasn't wearing</b> ${an(v)} coat. I'm sure.`, `Pencuri <b>tidak sedang memakai</b> mantel ${idc(v)}. Aku yakin.`, 'past_cont'],
       (v) => [`The coat <b>wasn't</b> ${v}. It <b>was</b> a different colour.`, `Mantelnya <b>bukan</b> ${idc(v)}. Warnanya lain.`, 'simple_past'],
     ],
   },
@@ -149,7 +150,7 @@ const T10 = {
     not: [(v) => [`The thief <b>didn't have</b> ${BAG_EN[v]}.`, `Pencuri <b>tidak</b> membawa ${BAG_ID[v]}.`, 'simple_past']],
   },
   height: {
-    tall: [() => ['The thief was very tall. <b>Taller than</b> the doors almost!', 'Pencuri sangat tinggi. Hampir <b>lebih tinggi daripada</b> pintunya!', 'comparison']],
+    tall: [() => ['The thief was very tall. <b>Taller than</b> most of the guests.', 'Pencuri sangat tinggi. <b>Lebih tinggi daripada</b> kebanyakan tamu.', 'comparison']],
     short: [() => ['The thief was quite short. <b>Shorter than</b> most of the guests.', 'Pencuri cukup pendek. <b>Lebih pendek daripada</b> kebanyakan tamu.', 'comparison']],
     medium: [() => ['The thief was <b>not very tall and not very short</b>. Medium height.', 'Pencuri tidak terlalu tinggi dan tidak terlalu pendek. Tingginya sedang.', 'descriptive']],
     not: [(v) => [`The thief <b>wasn't</b> ${v}.`, `Pencuri <b>tidak</b> ${v === 'tall' ? 'tinggi' : 'pendek'}.`, 'descriptive']],
@@ -169,21 +170,21 @@ const T10 = {
 const T11 = {
   coat: {
     is: [
-      (v) => [`A ${v} thread <b>was found</b> on the broken glass. It <b>was torn</b> from the thief's coat.`, `Seutas benang ${idc(v)} <b>ditemukan</b> di kaca yang pecah. Benang itu <b>sobek</b> dari mantel pencuri.`, 'passive', 'Kalimat pasif: benang dari mantel pencuri berwarna ini, jadi mantel pencuri berwarna itu.'],
+      (v) => [`${cap(an(v))} thread <b>was found</b> on the broken glass. It <b>was torn</b> from the thief's coat.`, `Seutas benang ${idc(v)} <b>ditemukan</b> di kaca yang pecah. Benang itu <b>sobek</b> dari mantel pencuri.`, 'passive', 'Kalimat pasif: benang dari mantel pencuri berwarna ini, jadi mantel pencuri berwarna itu.'],
       (v) => [`<b>Because</b> the thief's coat was bright ${v}, I could see it in the dark.`, `<b>Karena</b> mantel pencuri berwarna ${idc(v)} terang, aku bisa melihatnya dalam gelap.`, 'cause_effect'],
     ],
     not: [
       (v) => [`No ${v} clothes <b>were seen</b> on the CCTV that night. The thief's coat was a different colour.`, `Tidak ada pakaian ${idc(v)} yang <b>terlihat</b> di CCTV malam itu. Warna mantel pencuri berbeda.`, 'passive'],
-      (v) => [`If the thief <b>wore</b> a ${v} coat, the guard <b>would notice</b> it at once. But nobody saw ${v}.`, `Seandainya pencuri memakai mantel ${idc(v)}, satpam pasti langsung melihatnya. Tapi tidak ada yang melihat warna ${idc(v)}.`, 'conditional12', 'Conditional tipe 2 = pengandaian yang tidak nyata. Artinya mantelnya BUKAN warna itu.'],
+      (v) => [`If the thief's coat <b>were</b> ${v}, I <b>would remember</b> it: ${v} is my favourite colour!`, `Seandainya mantel pencuri berwarna ${idc(v)}, aku pasti mengingatnya: ${idc(v)} itu warna favoritku!`, 'conditional12', 'Conditional tipe 2 = pengandaian yang tidak nyata. Saksi tidak mengingat warna itu, jadi mantelnya BUKAN warna itu.'],
     ],
   },
   hat: {
     is: [(v) => [`The thief's face <b>was hidden</b> by ${HAT_EN[v]}.`, `Wajah pencuri <b>tertutup</b> oleh ${HAT_ID[v]}.`, 'passive']],
     none: [() => [`<b>Because</b> the thief wasn't wearing a hat, their head <b>was lit</b> by the moonlight.`, '<b>Karena</b> pencuri tidak memakai topi, kepalanya <b>tersinari</b> cahaya bulan.', 'cause_effect']],
-    not: [(v) => [`If the thief <b>wore</b> ${HAT_EN[v]}, it <b>would fall</b> off in the narrow window. So: no ${v}!`, `Seandainya pencuri memakai ${HAT_ID[v]}, topinya pasti jatuh di jendela yang sempit. Jadi: bukan ${HAT_ID[v]}!`, 'conditional12', 'Conditional tipe 2 = pengandaian tidak nyata. Kenyataannya pencuri TIDAK memakai topi itu.']],
+    not: [(v) => [`The thief <b>was filmed</b> by the CCTV, and no ${HAT_EN[v].replace(/^an? /, '')} <b>was seen</b> on their head.`, `Pencuri <b>terekam</b> CCTV, dan tidak ada ${HAT_ID[v]} yang <b>terlihat</b> di kepalanya.`, 'passive']],
   },
   hair: {
-    is: [(v) => [`<b>Because of</b> the thief's bright ${v} hair, I noticed them from far away.`, `<b>Karena</b> rambut ${idc(v)} pencuri yang mencolok, aku melihatnya dari jauh.`, 'cause_effect'], (v) => [`Some ${v} hairs <b>were left</b> on the glass case by the thief.`, `Beberapa helai rambut ${idc(v)} <b>tertinggal</b> di etalase kaca oleh pencuri.`, 'passive']],
+    is: [(v) => [`<b>Because of</b> the thief's ${v} hair, I recognised them from far away.`, `<b>Karena</b> rambut ${idc(v)} pencuri, aku bisa mengenalinya dari jauh.`, 'cause_effect'], (v) => [`Some ${v} hairs <b>were left</b> on the glass case by the thief.`, `Beberapa helai rambut ${idc(v)} <b>tertinggal</b> di etalase kaca oleh pencuri.`, 'passive']],
     bald: [() => ['<b>Due to</b> the light on the thief\'s bald head, I could see them clearly.', '<b>Karena</b> cahaya di kepala botak pencuri, aku bisa melihatnya dengan jelas.', 'cause_effect']],
     not: [(v) => [`Some ${v} hairs <b>were found</b>, but they <b>were left</b> by a visitor. The thief's hair is NOT ${v}.`, `Beberapa rambut ${idc(v)} <b>ditemukan</b>, tetapi itu <b>ditinggalkan</b> pengunjung. Rambut pencuri BUKAN ${idc(v)}.`, 'passive']],
   },
@@ -200,7 +201,7 @@ const T11 = {
     tall: [() => ['The top of the case <b>was reached</b> easily by the thief, without a ladder.', 'Bagian atas etalase <b>dijangkau</b> pencuri dengan mudah, tanpa tangga.', 'passive', 'Bisa menjangkau tempat tinggi tanpa tangga artinya pencuri tinggi.']],
     short: [() => ['A chair <b>was used</b> by the thief to reach the case. The thief must be short.', 'Sebuah kursi <b>dipakai</b> pencuri untuk menjangkau etalase. Pencurinya pasti pendek.', 'passive']],
     medium: [() => ['The thief was of average height: <b>neither</b> tall <b>nor</b> short.', 'Tinggi pencuri rata-rata: <b>tidak</b> tinggi dan <b>tidak</b> pendek.', 'descriptive']],
-    not: [(v) => v === 'tall' ? ["If the thief <b>were</b> tall, they <b>wouldn't need</b> a ladder. But they used one!", 'Seandainya pencuri tinggi, ia tidak butuh tangga. Tapi ia memakai tangga!', 'conditional12', 'Conditional tipe 2 = tidak nyata. Kenyataannya pencuri TIDAK tinggi.'] : ["If the thief <b>were</b> short, they <b>couldn't reach</b> the top shelf. But they reached it!", 'Seandainya pencuri pendek, ia tidak bisa menjangkau rak atas. Tapi ia berhasil!', 'conditional12', 'Conditional tipe 2 = tidak nyata. Kenyataannya pencuri TIDAK pendek.']],
+    not: [(v) => v === 'tall' ? ["There is a small ladder next to the case. If the thief <b>were</b> tall, they <b>wouldn't need</b> it!", 'Ada tangga kecil di samping etalase. Seandainya pencuri tinggi, ia tidak akan membutuhkannya!', 'conditional12', 'Conditional tipe 2 = tidak nyata. Kenyataannya pencuri TIDAK tinggi.'] : ["The thief took a key from the highest shelf. If they <b>were</b> short, they <b>couldn't reach</b> that shelf!", 'Pencuri mengambil kunci dari rak paling atas. Seandainya ia pendek, ia tidak bisa menjangkau rak itu!', 'conditional12', 'Conditional tipe 2 = tidak nyata. Kenyataannya pencuri TIDAK pendek.']],
   },
   shoes: {
     is: [(v) => [`${cap(SHOE_PRINT[v])} prints <b>were found</b> in the mud near the window.`, `Jejak ${SHOE_ID[v]} <b>ditemukan</b> di lumpur dekat jendela.`, 'passive']],
@@ -211,18 +212,18 @@ const T11 = {
     none: [() => ['Nothing <b>was worn</b> around the thief\'s neck.', 'Tidak ada yang <b>dipakai</b> di leher pencuri.', 'passive']],
     not: [(v) => [`No ${v} <b>was worn</b> by the thief.`, `Tidak ada ${NECK_ID[v]} yang <b>dipakai</b> pencuri.`, 'passive']],
   },
-  gender: { m: [() => ['A man\'s voice <b>was heard</b> on the guard\'s radio.', 'Suara laki-laki <b>terdengar</b> di radio satpam.', 'passive']], f: [() => ['A woman\'s voice <b>was heard</b> on the guard\'s radio.', 'Suara perempuan <b>terdengar</b> di radio satpam.', 'passive']] },
+  gender: { m: [() => ['A man\'s voice <b>was heard</b> on the security radio.', 'Suara laki-laki <b>terdengar</b> di radio keamanan.', 'passive']], f: [() => ['A woman\'s voice <b>was heard</b> on the security radio.', 'Suara perempuan <b>terdengar</b> di radio keamanan.', 'passive']] },
 };
 
 const T12 = {
   coat: {
     is: [
-      (v) => [`The thief <b>must have been wearing</b> a ${v} coat: there is ${v} fabric on the window.`, `Pencuri <b>pasti memakai</b> mantel ${idc(v)}: ada kain ${idc(v)} di jendela.`, 'deduction', '"Must have + V3" = kesimpulan yang hampir pasti tentang masa lalu.'],
-      (v) => [`The person <b>who</b> broke the glass was wearing a ${v} coat.`, `Orang <b>yang</b> memecahkan kaca itu memakai mantel ${idc(v)}.`, 'relative'],
+      (v) => [`The thief <b>must have been wearing</b> ${an(v)} coat: there is ${v} fabric on the window.`, `Pencuri <b>pasti memakai</b> mantel ${idc(v)}: ada kain ${idc(v)} di jendela.`, 'deduction', '"Must have + V3" = kesimpulan yang hampir pasti tentang masa lalu.'],
+      (v) => [`The person <b>who</b> broke the glass was wearing ${an(v)} coat.`, `Orang <b>yang</b> memecahkan kaca itu memakai mantel ${idc(v)}.`, 'relative'],
     ],
     not: [
-      (v) => [`The thief <b>can't have been wearing</b> a ${v} coat. The camera would have shown it.`, `Pencuri <b>tidak mungkin memakai</b> mantel ${idc(v)}. Kamera pasti merekamnya.`, 'deduction', '"Can\'t have + V3" = tidak mungkin terjadi. Jadi mantelnya BUKAN warna itu.'],
-      (v) => [`If the thief <b>had worn</b> a ${v} coat, the guard <b>would have noticed</b> it.`, `Seandainya pencuri memakai mantel ${idc(v)}, satpam pasti sudah melihatnya.`, 'conditional3', 'Conditional tipe 3 = pengandaian masa lalu yang TIDAK terjadi. Jadi mantelnya BUKAN warna itu.'],
+      (v) => [`The thief <b>can't have been wearing</b> ${an(v)} coat. The camera would have shown it.`, `Pencuri <b>tidak mungkin memakai</b> mantel ${idc(v)}. Kamera pasti merekamnya.`, 'deduction', '"Can\'t have + V3" = tidak mungkin terjadi. Jadi mantelnya BUKAN warna itu.'],
+      (v) => [`If the thief <b>had worn</b> ${an(v)} coat, I <b>would have noticed</b> it.`, `Seandainya pencuri memakai mantel ${idc(v)}, aku pasti sudah melihatnya.`, 'conditional3', 'Conditional tipe 3 = pengandaian masa lalu yang TIDAK terjadi. Jadi mantelnya BUKAN warna itu.'],
     ],
   },
   hat: {
@@ -233,10 +234,10 @@ const T12 = {
   hair: {
     is: [(v) => [`<b>I wish I had seen</b> the face, but I only saw ${v} hair.`, `<b>Andai saja aku melihat</b> wajahnya, tapi aku hanya melihat rambut ${idc(v)}.`, 'wish', '"Wish + past perfect" = menyesal tentang masa lalu. Yang benar-benar terlihat: rambutnya.'], (v) => [`<b>Although</b> the lights were off, the thief's ${v} hair was easy to see.`, `<b>Meskipun</b> lampu mati, rambut ${idc(v)} pencuri mudah terlihat.`, 'concession']],
     bald: [() => ['<b>Although</b> it was dark, I could see that the thief was completely bald.', '<b>Meskipun</b> gelap, aku bisa melihat bahwa pencuri benar-benar botak.', 'concession']],
-    not: [(v) => [`The guard <b>said that</b> the thief's hair <b>wasn't</b> ${v}.`, `Satpam <b>mengatakan bahwa</b> rambut pencuri <b>bukan</b> ${idc(v)}.`, 'reported']],
+    not: [(v) => [`A visitor <b>said that</b> the thief's hair <b>wasn't</b> ${v}.`, `Seorang pengunjung <b>mengatakan bahwa</b> rambut pencuri <b>bukan</b> ${idc(v)}.`, 'reported']],
   },
   glasses: {
-    yes: [() => ['The guard <b>told me that</b> the thief <b>had been wearing</b> glasses.', 'Satpam <b>memberitahuku bahwa</b> pencuri <b>memakai</b> kacamata.', 'reported']],
+    yes: [() => ['A waiter <b>told me that</b> the thief <b>had been wearing</b> glasses.', 'Seorang pelayan <b>memberitahuku bahwa</b> pencuri <b>memakai</b> kacamata.', 'reported']],
     no: [() => ['If the thief <b>had been wearing</b> glasses, the camera flash <b>would have reflected</b> on them. It didn\'t.', 'Seandainya pencuri memakai kacamata, kilat kamera pasti memantul. Ternyata tidak.', 'conditional3', 'Conditional tipe 3 = tidak terjadi. Jadi pencuri TIDAK berkacamata.']],
   },
   bag: {
@@ -247,7 +248,7 @@ const T12 = {
   height: {
     tall: [() => ['The thief <b>must have been</b> very tall: the fingerprints are at the top of the glass.', 'Pencuri <b>pasti</b> sangat tinggi: sidik jarinya ada di bagian atas kaca.', 'deduction']],
     short: [() => ['The thief <b>must be</b> short; the fingerprints are very low on the glass.', 'Pencuri <b>pasti</b> pendek; sidik jarinya sangat rendah di kaca.', 'deduction']],
-    medium: [() => ['The cleaner <b>said that</b> the thief <b>had been</b> neither tall nor short.', 'Petugas kebersihan <b>mengatakan bahwa</b> pencuri tidak tinggi dan tidak pendek.', 'reported']],
+    medium: [() => ['A waiter <b>said that</b> the thief <b>had been</b> neither tall nor short.', 'Seorang pelayan <b>mengatakan bahwa</b> pencuri tidak tinggi dan tidak pendek.', 'reported']],
     not: [(v) => v === 'tall' ? ["The thief <b>can't be</b> tall: they walked under the low laser without touching it.", 'Pencuri <b>tidak mungkin</b> tinggi: ia berjalan di bawah laser rendah tanpa menyentuhnya.', 'deduction'] : ["The thief <b>can't be</b> short: they reached the top shelf without a chair.", 'Pencuri <b>tidak mungkin</b> pendek: ia menjangkau rak atas tanpa kursi.', 'deduction']],
   },
   shoes: {
@@ -259,7 +260,7 @@ const T12 = {
     none: [() => ['<b>Although</b> I looked carefully, I saw no tie or scarf on the thief.', '<b>Meskipun</b> aku melihat dengan teliti, tidak ada dasi atau syal pada pencuri.', 'concession']],
     not: [(v) => [`The thief <b>can't have worn</b> ${NECK_EN[v]}.`, `Pencuri <b>tidak mungkin memakai</b> ${NECK_ID[v]}.`, 'deduction']],
   },
-  gender: { m: [() => ['The cleaner <b>said that</b> she <b>had heard</b> a man\'s voice.', 'Petugas kebersihan <b>mengatakan bahwa</b> ia mendengar suara laki-laki.', 'reported']], f: [() => ['The cleaner <b>said that</b> she <b>had heard</b> a woman\'s voice.', 'Petugas kebersihan <b>mengatakan bahwa</b> ia mendengar suara perempuan.', 'reported']] },
+  gender: { m: [() => ['A waitress <b>said that</b> she <b>had heard</b> a man\'s voice.', 'Seorang pramusaji <b>mengatakan bahwa</b> ia mendengar suara laki-laki.', 'reported']], f: [() => ['A waitress <b>said that</b> she <b>had heard</b> a woman\'s voice.', 'Seorang pramusaji <b>mengatakan bahwa</b> ia mendengar suara perempuan.', 'reported']] },
 };
 
 function templateFor(c, grade) {
@@ -285,9 +286,9 @@ function selfClue(c, w) {
   if (c.attr === 'hair' && c.value !== 'bald' && !w.uniformHat && w.style !== 'hijab') { w.hair = c.value; fixCosmetics(w); return ['The thief had <b>the same hair colour as</b> me.', 'Warna rambut pencuri <b>sama dengan</b> rambutku.', 'comparison', 'Lihat warna rambut saksi ini.']; }
   if (c.attr === 'height') {
     w.height = 'medium';
-    if (c.value === 'tall') return ['The thief was <b>taller than</b> me.', 'Pencuri <b>lebih tinggi daripada</b> aku.', 'comparison', 'Saksi ini bertinggi sedang. Lebih tinggi darinya = tinggi.'];
-    if (c.value === 'short') return ['The thief was <b>shorter than</b> me.', 'Pencuri <b>lebih pendek daripada</b> aku.', 'comparison', 'Saksi ini bertinggi sedang. Lebih pendek darinya = pendek.'];
-    return ['The thief was <b>as tall as</b> me.', 'Pencuri <b>setinggi</b> aku.', 'comparison', 'Saksi ini bertinggi sedang, jadi pencuri juga sedang.'];
+    if (c.value === 'tall') return ["I'm of average height, and the thief was <b>taller than</b> me.", 'Tinggiku sedang, dan pencuri <b>lebih tinggi daripada</b> aku.', 'comparison', 'Saksi ini bertinggi sedang. Lebih tinggi darinya = tinggi.'];
+    if (c.value === 'short') return ["I'm of average height, and the thief was <b>shorter than</b> me.", 'Tinggiku sedang, dan pencuri <b>lebih pendek daripada</b> aku.', 'comparison', 'Saksi ini bertinggi sedang. Lebih pendek darinya = pendek.'];
+    return ["I'm of average height, and the thief was <b>as tall as</b> me.", 'Tinggiku sedang, dan pencuri <b>setinggi</b> aku.', 'comparison', 'Saksi ini bertinggi sedang, jadi pencuri juga sedang.'];
   }
   return null;
 }
@@ -398,10 +399,14 @@ function planPhrase(c, item) {
       return not ? [`My hair isn't ${v} any more, so don't look for ${v} hair.`, `Rambutku sudah bukan ${idc(v)} lagi, jadi jangan cari rambut ${idc(v)}.`, "What colour is the writer's hair NOT?"] : [`Remember: I dyed my hair ${v} last week.`, `Ingat: aku mewarnai rambutku jadi ${idc(v)} minggu lalu.`, "What colour is the writer's hair now?"];
     case 'glasses': return v === 'yes' ? ["I'll wear my glasses. I can't read the alarm code without them.", 'Aku akan memakai kacamataku. Aku tidak bisa membaca kode alarm tanpanya.', 'Will the writer wear glasses?'] : ["I'm not going to wear my glasses tonight. I'll wear contact lenses.", 'Aku tidak akan memakai kacamata malam ini. Aku akan memakai lensa kontak.', 'Will the writer wear glasses?'];
     case 'bag': if (v === 'none') return [`I won't bring a bag. I'll hide ${item} under my coat.`, `Aku tidak akan membawa tas. Aku akan menyembunyikannya di balik mantelku.`, 'What will the writer carry?'];
-      return not ? [`I won't bring my ${v}. The guards check them.`, `Aku tidak akan membawa ${BAG_ID[v]}-ku. Satpam memeriksanya.`, 'What will the writer NOT bring?'] : [`I'll bring ${BAG_EN[v]} for ${item}.`, `Aku akan membawa ${BAG_ID[v]} untuk barang itu.`, 'What will the writer bring?'];
+      return not ? [`I won't bring my ${v}. The guards would check it.`, `Aku tidak akan membawa ${BAG_ID[v]}-ku. Satpam pasti memeriksanya.`, 'What will the writer NOT bring?'] : [`I'll bring ${BAG_EN[v]} for ${item}.`, `Aku akan membawa ${BAG_ID[v]} untuk barang itu.`, 'What will the writer bring?'];
     case 'neck': if (v === 'none') return ["I won't wear a tie or a scarf. They could get caught in the door.", 'Aku tidak akan memakai dasi atau syal. Bisa tersangkut di pintu.', "What will the writer wear around their neck?"];
       return not ? [`I won't wear my ${v} tonight.`, `Aku tidak akan memakai ${NECK_ID[v]}-ku malam ini.`, 'What will the writer NOT wear?'] : [`I'll wear ${NECK_EN[v]}, like a normal guest.`, `Aku akan memakai ${NECK_ID[v]}, seperti tamu biasa.`, 'What will the writer wear around their neck?'];
-    case 'shoes': return not ? [`I won't wear my ${v}. They're too loud on the marble floor.`, `Aku tidak akan memakai ${SHOE_ID[v]}-ku. Terlalu berisik di lantai marmer.`, 'Which shoes will the writer NOT wear?'] : [`I'll wear my ${v}. They're perfect for running.`, `Aku akan memakai ${SHOE_ID[v]}-ku. Cocok untuk berlari.`, 'Which shoes will the writer wear?'];
+    case 'shoes': {
+      const bad = { sneakers: ['They squeak on the marble floor.', 'Bunyinya berdecit di lantai marmer.'], boots: ["They're too loud on the marble floor.", 'Terlalu berisik di lantai marmer.'], loafers: ["They're slippery on the marble floor.", 'Licin di lantai marmer.'] }[v];
+      const good = { sneakers: ["They're perfect for running.", 'Cocok untuk berlari.'], boots: ["They're perfect for the muddy garden.", 'Cocok untuk taman yang berlumpur.'], loafers: ['They match my best suit.', 'Serasi dengan setelan terbaikku.'] }[v];
+      return not ? [`I won't wear my ${v}. ${bad[0]}`, `Aku tidak akan memakai ${SHOE_ID[v]}-ku. ${bad[1]}`, 'Which shoes will the writer NOT wear?'] : [`I'll wear my ${v}. ${good[0]}`, `Aku akan memakai ${SHOE_ID[v]}-ku. ${good[1]}`, 'Which shoes will the writer wear?'];
+    }
     case 'height': if (not) return v === 'tall' ? ["I'm not tall, so I can hide behind the big statue.", 'Aku tidak tinggi, jadi aku bisa bersembunyi di balik patung besar.', 'How tall is the writer?'] : ["I'm not short, so I can reach the case without a chair.", 'Aku tidak pendek, jadi aku bisa menjangkau etalase tanpa kursi.', 'How tall is the writer?'];
       return v === 'tall' ? ["You'll see me easily: I'm the tallest person at the party.", 'Kamu akan mudah melihatku: aku orang paling tinggi di pesta.', 'How tall is the writer?'] : v === 'short' ? ["I'm short, so nobody will see me behind the piano.", 'Aku pendek, jadi tidak ada yang melihatku di balik piano.', 'How tall is the writer?'] : ["I'm not tall and not short, so nobody will notice me.", 'Aku tidak tinggi dan tidak pendek, jadi tidak ada yang memperhatikanku.', 'How tall is the writer?'];
     case 'gender': return v === 'f' ? ["Look for me: I'm the woman near the buffet.", 'Cari aku: aku perempuan di dekat meja prasmanan.', 'Is the writer a man or a woman?'] : ["Look for me: I'm the man near the buffet.", 'Cari aku: aku laki-laki di dekat meja prasmanan.', 'Is the writer a man or a woman?'];
@@ -436,18 +441,20 @@ function chooseEvidenceType(c, lv, used) {
 }
 
 const EV_INFO = {
-  cctv:      { icon: '\u{1F4F9}', title: 'CCTV recording', titleId: 'Rekaman CCTV', where: 'monitor' },
-  fiber:     { icon: '\u{1F52C}', title: 'Lab report: a fibre', titleId: 'Laporan lab: serat kain' },
-  footprint: { icon: '\u{1F463}', title: 'Hidden footprints', titleId: 'Jejak kaki tersembunyi' },
-  voicemail: { icon: '\u{1F4F1}', title: 'A lost phone', titleId: 'Ponsel yang hilang' },
-  ink:       { icon: '\u{1F58B}', title: 'Invisible message', titleId: 'Pesan tak terlihat' },
-  letter:    { icon: '✉️', title: 'A secret message', titleId: 'Pesan rahasia' },
+  cctv:      { icon: 'cctv', title: 'CCTV recording', titleId: 'Rekaman CCTV', where: 'monitor' },
+  fiber:     { icon: 'micro', title: 'Lab report: a fibre', titleId: 'Laporan lab: serat kain' },
+  footprint: { icon: 'foot', title: 'Hidden footprints', titleId: 'Jejak kaki tersembunyi' },
+  voicemail: { icon: 'phone', title: 'A lost phone', titleId: 'Ponsel yang hilang' },
+  ink:       { icon: 'pen', title: 'Invisible message', titleId: 'Pesan tak terlihat' },
+  letter:    { icon: 'mail', title: 'A secret message', titleId: 'Pesan rahasia' },
 };
 
 function buildDocument(ev, c, lv, item, accomplice) {
   const [en, id, q] = planPhrase(c, item);
   const g = lv.grade;
-  const to = accomplice ? accomplice.name.split(' ')[0] : 'J';
+  // only the accomplice's initial: a clue, not the answer
+  const initial = accomplice ? accomplice.name.split(' ').pop()[0] : 'J';
+  const to = accomplice ? initial + '.' : initial;
   if (ev.type === 'letter') {
     if (g === 10) {
       ev.genre = 'Text messages (chat)';
@@ -459,7 +466,7 @@ function buildDocument(ev, c, lv, item, accomplice) {
       ];
     } else if (g === 11) {
       ev.genre = 'Email';
-      ev.email = { from: 'shadow_99@mail.com', to: `${to.toLowerCase()}@museumnet.id`, subject: 'Tonight', body: [`Dear ${to},`, `The plan is ready. The power will be cut at 9:40 p.m. ${en}`, 'The back door will be left open by you. Please don\'t be late.', 'Best regards,<br>S.'], bodyId: [`${to} yang baik,`, `Rencana sudah siap. Listrik akan diputus jam 21.40. ${id}`, 'Pintu belakang akan kamu biarkan terbuka. Jangan terlambat.', 'Salam,<br>S.'] };
+      ev.email = { from: 'shadow_99@mail.com', to: `staff.${initial.toLowerCase()}@museumnet.id`, subject: 'Tonight', body: [`Dear ${to},`, `The plan is ready. The power will be cut at 9:40 p.m. ${en}`, 'The back door will be left open by you. Please don\'t be late.', 'Best regards,<br>S.'], bodyId: [`${to} yang baik,`, `Rencana sudah siap. Listrik akan diputus jam 21.40. ${id}`, 'Pintu belakang akan kamu biarkan terbuka. Jangan terlambat.', 'Salam,<br>S.'] };
     } else {
       ev.genre = 'Torn letter';
       ev.letter = { body: [`${to},`, `Yesterday you asked me how you would recognise me. ${en}`, 'By the time the guards notice, I will have left the building. If anything goes wrong, burn this letter.'], bodyId: [`${to},`, `Kemarin kamu bertanya bagaimana kamu akan mengenaliku. ${id}`, 'Saat para penjaga sadar, aku sudah meninggalkan gedung. Jika ada yang salah, bakar surat ini.'] };
@@ -468,6 +475,7 @@ function buildDocument(ev, c, lv, item, accomplice) {
     ev.genre = 'Voicemail (listening)';
     ev.speech = `Hi, it's me. Listen carefully. ${stripTags(en)} We meet at nine forty, near the ${pick(['piano', 'fountain', 'big statue', 'buffet'])}. Don't call me back.`;
     ev.voiceG = c.attr === 'gender' ? (c.type === 'not' ? (c.value === 'm' ? 'f' : 'm') : c.value) : 'f';
+    ev.disguised = c.attr !== 'gender'; // the voice itself is not a clue
     ev.speechId = `Hai, ini aku. Dengarkan baik-baik. ${stripTags(id)} Kita bertemu jam 21.40. Jangan telepon balik.`;
   } else if (ev.type === 'ink') {
     ev.genre = 'Invisible ink note';
@@ -480,40 +488,93 @@ function buildDocument(ev, c, lv, item, accomplice) {
 }
 
 /* ---------- case report (fill in the recount) ---------- */
-function buildReport(lv, cs) {
+function buildReport(lv, cs, win, variant) {
   const item = ITEM_NAME[lv.item][0], room = ROOM[lv.room].name, nm = cs.culprit.name, det = cs.detective;
+  const n = cs.clueCount || 0, clues = n === 0 ? 'no clues' : n === 1 ? '1 clue' : `${n} clues`;
   const B = (opts, ans, why) => ({ opts, ans, why });
-  if (lv.grade === 10) return {
-    title: 'Case report · Recount text',
+  const v = variant == null ? rand(2) : variant;
+  const who = B(['who', 'which', 'what'], 0, 'Untuk orang, gunakan <b>who</b>.');
+
+  if (lv.grade === 10) {
+    if (v === 1) return {
+      title: 'Case report · Recount text',
+      parts: [
+        `Last night, the lights went out while the band `, B(['was playing', 'were playing', 'is playing'], 0, '<b>While</b> + Past Continuous; "the band" tunggal: was playing.'),
+        ` in the lobby. Somebody quietly `, B(['opened', 'opens', 'opening'], 0, 'Kejadian lampau memakai <b>Simple Past</b>: opened.'),
+        ` the glass case in the ${room} and `, B(['took', 'taken', 'taking'], 0, 'Simple Past dari take adalah <b>took</b> (taken = V3).'),
+        ` ${item}. Detective ${det} `, B(['asked', 'asks', 'was ask'], 0, 'Simple Past: <b>asked</b>.'),
+        ` the staff many questions. The thief was ${nm}, a guest `, B(['who', 'which', 'whose'], 0, 'Orang sebagai subjek: <b>who</b> thought...'),
+        win ? ` thought nobody was watching.` : ` escaped that night.`,
+      ],
+    };
+    return {
+      title: 'Case report · Recount text',
+      parts: [
+        `Last night, ${item} `, B(['disappeared', 'disappears', 'disappearing'], 0, 'Kejadian lampau (last night) memakai <b>Simple Past</b>: disappeared.'),
+        ` from the ${room}. While the guests `, B(['were enjoying', 'was enjoying', 'are enjoying'], 0, '<b>While</b> + Past Continuous; "the guests" jamak: were enjoying.'),
+        ` the party, the lights went out and the thief `, B(['broke', 'breaks', 'broken'], 0, 'Simple Past dari break adalah <b>broke</b> (broken = V3).'),
+        ` the glass case. Detective ${det} `, B(['found', 'finds', 'founded'], 0, 'Find - <b>found</b> - found. "Founded" artinya mendirikan.'),
+        ...(win ? [` ${clues} and finally caught ${nm}, `, who, ` was hiding among the guests.`]
+          : [` ${clues}, but the real thief, ${nm}, `, who, ` was hiding among the guests, escaped.`]),
+      ],
+    };
+  }
+
+  if (lv.grade === 11) {
+    if (v === 1) return {
+      title: 'Case report · News item',
+      parts: [
+        `${cap(item)} `, B(['was taken', 'took', 'was take'], 0, 'Benda diambil = pasif: <b>was + V3</b> (taken).'),
+        ` from the Nusantara Grand Museum last night. The guests `, B(['were asked', 'were ask', 'was asked'], 0, 'Pasif, subjek jamak: <b>were + V3</b>.'),
+        ` to wait in the Grand Lobby. `, B(['Because of', 'Because', 'So'], 0, '<b>Because of</b> + kata benda (the sudden blackout).'),
+        ` the sudden blackout, nobody saw the theft. ${win ? `The thief, ${nm}, ` : `The real thief, ${nm}, `}`,
+        win ? B(['has been arrested', 'has arrested', 'have been arrested'], 0, 'Pasif present perfect: <b>has been + V3</b>.')
+          : B(['has not been found', 'has not found', 'have not been found'], 0, 'Pasif present perfect: <b>has not been + V3</b>.'),
+        `. "If the museum `, B(['installs', 'will install', 'installed'], 0, 'Conditional tipe 1: <b>If + present simple</b>, will + V1.'),
+        ` better cameras, this will not happen again," said the curator.`,
+      ],
+    };
+    return {
+      title: 'Case report · News item',
+      parts: [
+        `${cap(item)} `, B(['was stolen', 'stole', 'was steal'], 0, 'Benda dicuri = pasif: <b>was + V3</b> (stolen).'),
+        ` from the ${room} during the museum gala. The lights `, B(['were switched off', 'switched off by', 'were switch off'], 0, 'Pasif: <b>were + V3</b> (switched).'),
+        ...(win ? [` at 9:40 p.m. `, B(['Because', 'Because of', 'Despite'], 0, '<b>Because</b> + klausa (S + V) menunjukkan sebab.'),
+          ` the clues were collected carefully, the thief `, B(['was caught', 'caught', 'is catching'], 0, 'Pencuri ditangkap = pasif: <b>was caught</b>.'),
+          ` in the Grand Lobby.`]
+          : [` at 9:40 p.m. `, B(['Although', 'Because of', 'Despite'], 0, '<b>Although</b> + klausa (S + V) menunjukkan pertentangan.'),
+            ` many guests were questioned, the real thief, ${nm}, `, B(['was not caught', 'did not caught', 'was not catch'], 0, 'Pasif negatif: <b>was not + V3</b>.'),
+            `.`]),
+        ` "If you `, B(['visit', 'visited', 'will visit'], 0, 'Conditional tipe 1: <b>If + present simple</b>, will + V1.'),
+        ` the museum next week, you will see our collection again," said the curator.`,
+      ],
+    };
+  }
+
+  if (v === 1) return {
+    title: 'Case report · Formal report',
     parts: [
-      `Last night, ${item} `, B(['disappeared', 'disappears', 'disappearing'], 0, 'Kejadian lampau (last night) memakai <b>Simple Past</b>: disappeared.'),
-      ` from the ${room}. While the guests `, B(['were enjoying', 'enjoyed', 'are enjoying'], 0, '<b>While</b> + Past Continuous untuk kegiatan yang sedang berlangsung: were enjoying.'),
-      ` the party, the lights went out and the thief `, B(['broke', 'breaks', 'broken'], 0, 'Simple Past dari break adalah <b>broke</b> (broken = V3).'),
-      ` the glass case. Detective ${det} `, B(['found', 'finds', 'founded'], 0, 'Find - <b>found</b> - found. "Founded" artinya mendirikan.'),
-      ` ${cs.clueCount} clues and finally caught ${nm}, `, B(['who', 'which', 'what'], 0, 'Untuk orang, gunakan <b>who</b>.'),
-      ` was hiding among the guests.`,
-    ],
-  };
-  if (lv.grade === 11) return {
-    title: 'Case report · News item',
-    parts: [
-      `${cap(item)} `, B(['was stolen', 'stole', 'was steal'], 0, 'Benda dicuri = pasif: <b>was + V3</b> (stolen).'),
-      ` from the ${room} during the museum gala. The lights `, B(['were switched off', 'switched off by', 'were switch off'], 0, 'Pasif: <b>were + V3</b> (switched).'),
-      ` at 9:40 p.m. `, B(['Because', 'Although', 'Despite'], 0, '<b>Because</b> menunjukkan sebab: karena petunjuknya dikumpulkan dengan teliti.'),
-      ` the clues were collected carefully, the thief `, B(['was caught', 'caught', 'is catching'], 0, 'Pencuri ditangkap = pasif: <b>was caught</b>.'),
-      ` in the Grand Lobby. "If you `, B(['visit', 'visited', 'will visit'], 0, 'Conditional tipe 1: <b>If + present simple</b>, will + V1.'),
-      ` the museum next week, you will see ${item} again," said the curator.`,
+      `The curator reported that ${item} `, B(['had disappeared', 'have disappeared', 'disappears'], 0, 'Reported speech: kejadiannya mundur menjadi <b>had + V3</b>.'),
+      ` during the gala. If the lights `, B(['had not gone', 'did not went', 'have not gone'], 0, 'Conditional tipe 3: <b>If + had + V3</b>.'),
+      ` out, somebody `, B(['would have seen', 'will see', 'would saw'], 0, 'Tipe 3, induk kalimat: <b>would have + V3</b>.'),
+      ` the theft. Detective ${det} had the staff `, B(['describe', 'to describe', 'described'], 0, 'Kausatif: <b>have + orang + V1</b>.'),
+      ` what they had seen. The thief, ${nm}, `, B(['who', 'which', 'whom'], 0, 'Orang sebagai subjek klausa: <b>who</b>.'),
+      ...(win ? [` had planned everything carefully, `, B(['was arrested', 'arrested', 'was arrest'], 0, 'Pasif: <b>was + V3</b>.'), ` before sunrise.`]
+        : [` had planned everything carefully, `, B(['managed', 'manages', 'had manage'], 0, 'Simple Past: <b>managed</b> to escape.'), ` to escape before sunrise.`]),
     ],
   };
   return {
     title: 'Case report · Formal report',
     parts: [
-      `By the time the guard arrived, the thief `, B(['had already taken', 'already took', 'has already taken'], 0, '<b>By the time</b> + past: kejadian yang lebih dulu memakai Past Perfect (had taken).'),
-      ` ${item}. The curator said that she `, B(['had never seen', 'has never seen', 'never sees'], 0, 'Reported speech: present perfect mundur menjadi <b>past perfect</b>.'),
-      ` such a clever plan. If the detective `, B(['had not found', 'did not find', 'has not found'], 0, 'Conditional tipe 3: <b>If + had + V3</b>.'),
-      ` the clues, the thief `, B(['would have escaped', 'will escape', 'would escape'], 0, 'Tipe 3, induk kalimat: <b>would have + V3</b>.'),
+      `By the time the guard arrived, the thief `, B(['had already taken', 'already takes', 'has already taken'], 0, '<b>By the time</b> + past: kejadian yang lebih dulu memakai Past Perfect (had taken).'),
+      ` ${item}. The curator said that she `, B(['had never seen', 'have never seen', 'never sees'], 0, 'Reported speech: present perfect mundur menjadi <b>past perfect</b>.'),
+      ` such a clever plan. If the detective `,
+      ...(win ? [B(['had not found', 'did not found', 'has not found'], 0, 'Conditional tipe 3: <b>If + had + V3</b>.'),
+        ` the clues, the thief `, B(['would have escaped', 'will escape', 'would escaped'], 0, 'Tipe 3, induk kalimat: <b>would have + V3</b>.')]
+        : [B(['had read', 'reads', 'has read'], 0, 'Conditional tipe 3: <b>If + had + V3</b>.'),
+          ` the clues more carefully, the thief `, B(['would not have escaped', 'will not escape', 'would not escaped'], 0, 'Tipe 3, induk kalimat: <b>would have + V3</b>.')]),
       `. ${nm}, `, B(['whose', 'who', 'which'], 0, '<b>Whose</b> = kepemilikan: rencana milik si pencuri.'),
-      ` plan seemed perfect, `, B(['must have', 'can\'t have', 'should'], 0, '<b>Must have + V3</b>: kesimpulan kuat tentang masa lalu.'),
+      ` plan seemed perfect, `, B(['must have', 'must had', 'must has'], 0, '<b>Must have + V3</b>: kesimpulan kuat tentang masa lalu.'),
       ` practised it for months.`,
     ],
   };
